@@ -35,7 +35,7 @@
     coding: { label: '코딩·문서 작업', questionTokens: 4000, answerTokens: 1500, desc: '질문 ~4,000 토큰 · 답변 ~1,500 토큰' },
   };
   const EASY_LIMITS = { questionsMin: 0, questionsMax: 200, daysMin: 1, daysMax: 31 };
-  const SW_CACHE_HINT = 'llm-calc-v2-1';
+  const SW_CACHE_HINT = 'llm-calc-v2-2';
 
   const MS_DAY = 86400000;
 
@@ -1342,7 +1342,7 @@
       state.rawData = null;
       state.data = null;
       state.loadError = String((err && err.message) || err);
-      els.loadError.textContent = '가격 데이터(prices.json)를 불러오지 못했어요. 모든 가격은 ‘재확인 필요’ 상태로 표시되며, 확정 비교에서 제외됩니다.';
+      els.loadError.textContent = '가격 정보를 불러오지 못했어요. 모든 가격은 ‘재확인 필요’ 상태로 표시되며, 확정 비교에서 제외됩니다.';
       els.loadError.hidden = false;
       populateSelects();
       renderNotes();

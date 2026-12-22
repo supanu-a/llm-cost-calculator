@@ -730,8 +730,17 @@ def _responsive_checks(page, c, label):
     c.contains(f'{label}: 고지 ① 별도 청구', notice, '구독과 API는 별도 청구 상품')
     c.contains(f'{label}: 고지 ② 검증일·출처·재확인 필요', notice, '재확인 필요')
     c.contains(f'{label}: 고지 ② 확정 비교 제외', notice, '확정 비교에서 제외')
-    c.contains(f'{label}: 고지 ③ 텍스트 일반 과금만', notice, '텍스트 일반 과금만')
+    c.contains(f'{label}: 고지 ③ 텍스트 일반 과금 기준', notice, '텍스트 일반 과금 기준')
     c.contains(f'{label}: 고지 ③ 제외 항목', notice, '추론 토큰')
+
+    # 내부/AI 티 문구 비노출 (화면·푸터)
+    visible = page.evaluate('() => document.body.innerText')
+    footer = txt(page, '.site-footer')
+    for leaked in ['prices.json', '데이터 파일', 'v2는']:
+        c.check(f'{label}: 화면에 "{leaked}" 비노출', leaked not in visible, leaked)
+        c.check(f'{label}: 푸터에 "{leaked}" 비노출', leaked not in footer, footer[:300])
+    c.contains(f'{label}: 푸터 가격 기준 라벨 유지', footer, '가격 기준:')
+    c.contains(f'{label}: 푸터 텍스트 일반 과금 기준', footer, '텍스트 일반 과금 기준입니다.')
 
     # 표 13행 + 상태 배지
     c.eq(f'{label}: 모델별 비교표 13행', page.locator('#priceTableBody tr').count(), 13)
@@ -860,6 +869,8 @@ def t10(browser, c, shots):
     try:
         c.eq('로드 실패 배너 표시', page.locator('#loadError').is_visible(), True)
         c.contains('로드 실패 배너 문구', txt(page, '#loadError'), '재확인 필요')
+        c.contains('로드 실패 배너 새 문구', txt(page, '#loadError'), '가격 정보를 불러오지 못했어요')
+        c.check('로드 실패 배너에 prices.json 비노출', 'prices.json' not in txt(page, '#loadError'), txt(page, '#loadError')[:300])
         c.contains('헤더 배지 재확인 필요', txt(page, '#dataBadge'), '재확인 필요')
         r = result(page)
         c.eq('로드 실패: 데이터 없음', state(page)['hasData'], False)
@@ -899,6 +910,15 @@ def t11(browser, c, shots):
         c.eq('dataLayer 초기화됨', page.evaluate('Array.isArray(window.dataLayer)'), True)
         c.eq('gtag 함수 훅 존재', page.evaluate('typeof window.gtag'), 'function')
         c.contains('로드 성공 시 배너 숨김', str(page.locator('#loadError').is_visible()), 'False')
+
+        # 내부/AI 티 문구가 화면에 노출되지 않음 (푸터 포함)
+        visible = page.evaluate('() => document.body.innerText')
+        footer = txt(page, '.site-footer')
+        for leaked in ['prices.json', '데이터 파일', 'v2는', '가격 데이터(']:
+            c.check(f'화면 텍스트에 "{leaked}" 비노출', leaked not in visible, leaked)
+            c.check(f'푸터에 "{leaked}" 비노출', leaked not in footer, footer[:300])
+        c.contains('푸터 가격 기준 라벨 유지', footer, '가격 기준:')
+        c.contains('푸터 텍스트 일반 과금 기준', footer, '텍스트 일반 과금 기준입니다.')
 
         # 실데이터 검증: 13개 API 전부 유효, 구독 10개 중 ChatGPT 3개만 미검증
         real = page.evaluate("""() => {
@@ -1268,6 +1288,9 @@ def t16(browser, c, shots):
         st = state(page)
         c.eq('서비스 워커 등록 성공', st['swRegistered'], True)
         c.eq('서비스 워커 등록 오류 없음', st['swError'], None)
+        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-2', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-2')
+        sw_txt = urllib.request.urlopen(BASE + '/sw.js', timeout=15).read().decode('utf-8')
+        c.contains('sw.js CACHE_NAME = llm-calc-v2-2', sw_txt, "const CACHE_NAME = 'llm-calc-v2-2';")
         regs = page.evaluate("async () => (await navigator.serviceWorker.getRegistrations()).map(r => ({scope: r.scope, ok: !!(r.active || r.waiting || r.installing)}))")
         c.check('getRegistrations ≥ 1', len(regs) >= 1, regs)
         c.check('SW scope = 로컬 루트', any(r['scope'].rstrip('/') == BASE.rstrip('/') for r in regs), regs)
@@ -1284,6 +1307,7 @@ def t16(browser, c, shots):
         }""")
         urls = cache_info['urls']
         c.check('SW 캐시 생성', len(cache_info['keys']) >= 1, cache_info['keys'])
+        c.check('SW 캐시 이름 llm-calc-v2-2 포함', 'llm-calc-v2-2' in cache_info['keys'], cache_info['keys'])
         for asset in ['/index.html', '/styles.css', '/app.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png']:
             c.check(f'사전 캐시에 {asset}', any(u.endswith(asset) for u in urls), urls)
         c.check('prices.json은 사전 캐시에 없음(네트워크 우선)', not any(u.endswith('/prices.json') for u in urls), urls)
