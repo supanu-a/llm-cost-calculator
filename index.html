@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM API 요금 계산기 | ChatGPT·Claude·Gemini 구독 vs API, 내 사용량으론 뭐가 쌀까?</title>
+  <meta name="description" content="월 입력·출력 토큰과 환율을 넣으면 모델별 예상 API 비용을 원화로 계산하고, 구독 플랜 가격과 같은 사용량 가정으로 비교합니다. 가격 검증일과 공식 출처를 함께 표시합니다.">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LLM API 요금 계산기">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="LLM API 요금 계산기 | ChatGPT·Claude·Gemini 구독 vs API, 내 사용량으론 뭐가 쌀까?">
+  <meta property="og:description" content="월 입력·출력 토큰과 환율을 넣으면 모델별 예상 API 비용을 원화로 계산하고, 구독 플랜 가격과 같은 사용량 가정으로 비교합니다. 가격 검증일과 공식 출처를 함께 표시합니다.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="LLM API 요금 계산기 | 구독 vs API, 내 사용량으론 뭐가 쌀까?">
+  <meta name="twitter:description" content="월 입력·출력 토큰과 환율로 모델별 API 비용을 원화로 계산하고 구독 플랜과 비교합니다. 가격 검증일과 공식 출처 표시.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#calcInput">본문 바로가기</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">₩</span>
+        <span class="brand-name">LLM API 요금 계산기</span>
+      </div>
+      <p class="data-badge" id="dataBadge">가격 기준일 확인 중…</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">LLM 구독 vs API · 손익분기 계산</p>
+      <h1>내 사용량으론, 구독이 쌀까 API가 쌀까?</h1>
+      <p class="lede">한 달에 쓰는 토큰량을 넣으면 모델별 예상 비용을 원화로 바로 계산해요.</p>
+    </section>
+
+    <div id="loadError" class="banner" role="alert" hidden>
+      가격 데이터(prices.json)를 불러오지 못했어요. 모든 가격은 ‘재확인 필요’ 상태로 표시되며, 확정 비교에서 제외됩니다.
+    </div>
+
+    <div class="calc-grid">
+      <!-- ===== 입력 ===== -->
+      <section class="panel inputs-panel" aria-labelledby="inputTitle">
+        <h2 id="inputTitle">1. 사용량 입력</h2>
+        <div class="presets" role="group" aria-label="빠른 프리셋">
+          <button type="button" class="chip preset" data-preset="light" aria-pressed="false">가벼운 개인</button>
+          <button type="button" class="chip preset" data-preset="coding" aria-pressed="false">매일 코딩</button>
+          <button type="button" class="chip preset" data-preset="agent" aria-pressed="false">헤비 에이전트</button>
+        </div>
+        <p class="hint">토큰 수를 모르면 대략값으로 시작해도 돼요. 결과는 입력값을 바꿀 때마다 다시 계산됩니다.</p>
+
+        <div class="field" id="fieldInput">
+          <label for="inputTokens">월 입력 토큰</label>
+          <div class="input-row">
+            <input id="inputTokens" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
+                   placeholder="예: 3" aria-describedby="inputTokensHelp inputTokensError">
+            <div class="unit-toggle" role="group" aria-label="월 입력 토큰 단위">
+              <button type="button" class="unit-btn active" data-target="input" data-unit="M" aria-pressed="true">M (백만)</button>
+              <button type="button" class="unit-btn" data-target="input" data-unit="count" aria-pressed="false">개</button>
+            </div>
+          </div>
+          <p class="field-help" id="inputTokensHelp">M = 백만 토큰 (1 = 1,000,000 토큰) · 개 = 1토큰 단위 정수</p>
+          <p class="field-error" id="inputTokensError" role="alert" hidden></p>
+        </div>
+
+        <div class="field" id="fieldOutput">
+          <label for="outputTokens">월 출력 토큰</label>
+          <div class="input-row">
+            <input id="outputTokens" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
+                   placeholder="예: 0.5" aria-describedby="outputTokensHelp outputTokensError">
+            <div class="unit-toggle" role="group" aria-label="월 출력 토큰 단위">
+              <button type="button" class="unit-btn active" data-target="output" data-unit="M" aria-pressed="true">M (백만)</button>
+              <button type="button" class="unit-btn" data-target="output" data-unit="count" aria-pressed="false">개</button>
+            </div>
+          </div>
+          <p class="field-help" id="outputTokensHelp">M = 백만 토큰 (1 = 1,000,000 토큰) · 개 = 1토큰 단위 정수</p>
+          <p class="field-error" id="outputTokensError" role="alert" hidden></p>
+        </div>
+
+        <div class="field" id="fieldFx">
+          <label for="fxRate">환율 (원/달러, 직접 수정 가능)</label>
+          <div class="input-row fx-row">
+            <span class="prefix" aria-hidden="true">₩</span>
+            <input id="fxRate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
+                   value="1400" aria-describedby="fxRateError">
+            <span class="suffix">원 / $1</span>
+          </div>
+          <p class="field-error" id="fxRateError" role="alert" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="modelSelect">API 모델 선택</label>
+          <select id="modelSelect" aria-describedby="modelNote"></select>
+          <div id="modelNote" class="note-box" hidden></div>
+        </div>
+
+        <div class="field">
+          <label for="planSelect">비교할 구독 플랜</label>
+          <select id="planSelect" aria-describedby="planNote"></select>
+          <div id="planNote" class="note-box subtle" hidden></div>
+        </div>
+      </section>
+
+      <!-- ===== 결과 ===== -->
+      <section class="panel result-panel" aria-labelledby="resultTitle" id="resultPanel">
+        <h2 id="resultTitle">2. 비교 결과</h2>
+
+        <div id="resultError" class="result-error" role="alert" hidden></div>
+
+        <div id="resultBody">
+          <p class="verdict" id="verdict" aria-live="polite">계산 중…</p>
+          <p class="verdict-note">단순 가격 비교입니다. 기능·한도가 다르면 그대로 적용되지 않아요.</p>
+
+          <dl class="figures" id="figures">
+            <div class="figure">
+              <dt>예상 API 비용 (월)</dt>
+              <dd id="apiCostKrw">—</dd>
+              <span class="sub" id="apiCostUsd">—</span>
+            </div>
+            <div class="figure">
+              <dt>구독 플랜 (월) · <span id="subPlanName">—</span></dt>
+              <dd id="subCostKrw">—</dd>
+              <span class="sub" id="subCostUsd">—</span>
+            </div>
+            <div class="figure highlight">
+              <dt>차이 (구독 − API)</dt>
+              <dd id="diffKrw">—</dd>
+              <span class="sub" id="diffUsd">—</span>
+              <span class="sub" id="diffLabel"></span>
+            </div>
+          </dl>
+
+          <dl class="breakeven" id="breakEvenBox">
+            <dt>현재 입력/출력 비율 고정 시 손익분기 총 토큰</dt>
+            <dd id="breakEvenValue">—</dd>
+            <p class="be-detail" id="breakEvenDetail"></p>
+            <p class="be-hint" id="breakEvenHint" hidden></p>
+          </dl>
+
+          <div class="result-badges" id="resultBadges" hidden></div>
+          <div class="result-sources" id="resultSources"></div>
+        </div>
+
+        <aside class="notice" id="noticeBox" aria-label="비교 전 꼭 확인해 주세요">
+          <h3>⚠ 꼭 확인해 주세요</h3>
+          <ul>
+            <li>구독과 API는 별도 청구 상품입니다. 이 계산기는 기능·한도·사용량이 같다고 가정한 비용 비교이며, 실제 청구액은 캐시·배치·추론 토큰·세금·환율에 따라 달라질 수 있습니다.</li>
+            <li>가격 정보는 모델별 검증일과 공식 출처를 함께 표시합니다. 검증 기한(7일)이 지났거나 미래 날짜·미검증·단종·출처 누락·확인 실패 가격은 ‘재확인 필요’로 표시하고 확정 비교에서 제외합니다.</li>
+            <li>v1은 텍스트 일반 과금만 계산합니다. 캐시·배치·도구 호출·추론 토큰·세금은 포함되지 않았습니다.</li>
+          </ul>
+        </aside>
+      </section>
+    </div>
+
+    <!-- ===== 모델별 비교표 ===== -->
+    <section class="panel table-panel" id="compareSection" aria-labelledby="compareTitle">
+      <h2 id="compareTitle">모델별 단가 비교표</h2>
+      <p class="section-sub">공식 가격표 기준 Standard tier(짧은 컨텍스트) 입력·출력 단가입니다. 단가는 1M(백만) 토큰당 금액이며, 캐시 단가는 참고용으로 표시하고 v1 계산에는 넣지 않습니다. 0원과 미확인(null)은 구분해서 표시합니다.</p>
+      <div class="table-wrap">
+        <table class="price-table" id="priceTable">
+          <caption>API 모델 전체 · 2026-12-22 검증 기준 · 7일 초과 시 자동으로 ‘재확인 필요’ 표시</caption>
+          <thead>
+            <tr>
+              <th scope="col">모델</th>
+              <th scope="col">입력 ($/1M)</th>
+              <th scope="col">출력 ($/1M)</th>
+              <th scope="col">캐시 읽기</th>
+              <th scope="col">캐시 쓰기</th>
+              <th scope="col">내 사용량 월 비용</th>
+              <th scope="col">검증일</th>
+              <th scope="col">출처</th>
+              <th scope="col">상태</th>
+            </tr>
+          </thead>
+          <tbody id="priceTableBody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="sub-table-title">구독 플랜 가격</h3>
+      <div class="table-wrap">
+        <table class="price-table" id="planTable">
+          <caption>미국(US) 월 정가 · 세금 별도 · 검증되지 않은 플랜은 ‘재확인 필요’로 표시</caption>
+          <thead>
+            <tr>
+              <th scope="col">플랜</th>
+              <th scope="col">제공사</th>
+              <th scope="col">월 가격</th>
+              <th scope="col">검증일</th>
+              <th scope="col">출처</th>
+              <th scope="col">상태</th>
+            </tr>
+          </thead>
+          <tbody id="planTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="faq" aria-labelledby="faqTitle">
+      <h2 id="faqTitle">자주 묻는 질문</h2>
+      <div class="faq-list">
+        <details>
+          <summary>토큰 100만 개는 얼마인가요?</summary>
+          <p>모델마다 단가가 달라요. 비교표의 ‘입력·출력 ($/1M)’이 100만 토큰당 미국 달러 가격입니다. 예를 들어 입력 $2 / 출력 $10인 모델은 100만 입력 토큰에 $2, 원화로는 환율 1,400원 기준 2,800원이에요.</p>
+        </details>
+        <details>
+          <summary>구독하면 API도 무료인가요?</summary>
+          <p>아니요. 구독과 API는 별도 청구 상품이에요. 구독 한도 안에서 쓰면 API 요금이 따로 나오지 않는 경우가 많지만, 이 계산기는 같은 사용량을 가정한 단순 가격 비교만 보여 줍니다. 기능·한도·제공량이 다르면 그대로 적용되지 않아요.</p>
+        </details>
+        <details>
+          <summary>환율이 바뀌면 비용은 어떻게 달라지나요?</summary>
+          <p>달러 금액은 그대로이고 원화 표시만 환율에 비례해 달라져요. 기본 1,400원/달러를 기준으로 하며 직접 수정할 수 있습니다. 원화(₩)로 표시된 구독 플랜은 환율을 다시 곱하지 않아요.</p>
+        </details>
+        <details>
+          <summary>가격은 언제 다시 확인하나요?</summary>
+          <p>공식 가격표를 기준으로 7일마다 재검증하고 모델별 검증일을 표시해요. 검증일이 7일을 넘기거나, 미래 날짜·미검증·단종·출처 누락인 가격은 ‘재확인 필요’로 바꿔 확정 비교에서 제외합니다. 유리한 쪽으로 판정하지 않도록 하기 위해서예요.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===== 하단 자료팩 관심 클릭 ===== -->
+    <section class="panel pack-panel" id="packSection" aria-labelledby="packTitle">
+      <h2 id="packTitle">계산 결과를 실무에 바로 쓰고 싶다면</h2>
+      <p class="pack-desc">LLM 비용 비교표·토큰 사용량 기록표·모델 선택 체크리스트를 묶은 자료팩을 준비 중이에요.</p>
+      <button type="button" class="btn-primary" id="packBtn">자료팩 나오면 알려주세요</button>
+      <p class="pack-thanks" id="packThanks" role="status" hidden>관심 감사해요! 자료팩이 나오면 이 화면에서 알려 드릴게요.</p>
+      <p class="pack-sub">지금은 관심 여부만 확인합니다. 결제나 이메일 수집은 하지 않아요.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span><strong id="footerBasis">가격 기준: 확인 중</strong> · 데이터 파일 <code>prices.json</code></span>
+      <span>구독과 API는 별도 청구 상품이며, 이 계산기는 기능·한도·사용량이 같다고 가정한 단순 가격 비교입니다. v1은 텍스트 일반 과금만 계산합니다(캐시·배치·도구 호출·추론 토큰·세금 제외).</span>
+      <span>표시된 가격은 공식 출처의 미국 달러(USD) 정가 기준이며 실제 청구액과 다를 수 있습니다.</span>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
