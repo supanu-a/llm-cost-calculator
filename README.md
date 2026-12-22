@@ -1,21 +1,38 @@
-# 💰 LLM API 요금 계산기 (llm-cost-calculator)
+# 💰 LLM API 요금 계산기 (llm-cost-calculator) — v2
 
 한국어 **LLM API·구독 플랜 손익분기 계산기** 정적 웹앱입니다.
 월 입력·출력 토큰과 환율을 넣으면 모델별 예상 API 비용을 원화로 계산하고, 구독 플랜 가격과 **같은 사용량 가정**으로 비교합니다. 가격 데이터는 UI와 완전히 분리된 `prices.json`에서 불러오며, 검증일·공식 출처를 함께 표시합니다.
 
 - 라이브: https://supanu-a.github.io/llm-cost-calculator/
-- 저장소: `supanu-a/llm-cost-calculator` (공개, GitHub Pages 활성 — **배포 원본: `gh-pages` 브랜치**)
+- 저장소: `supanu-a/llm-cost-calculator` (공개, GitHub Pages 활성 — **배포 원본: `gh-pages` 브랜치**, `main`과 항상 동일)
 - 데이터 기준일: **2026-12-22** (`prices.json`의 `verifiedDateDefault`, 모델별 `verifiedAt`)
+
+## v2에서 새로 추가된 것
+
+1. **💬 대화량으로 계산 (쉬운 모드)** — 기본 탭. 하루 질문 횟수(기본 20회) · 한 달 사용 일수(기본 25일, 1~31) · 보통 대화 길이 3종 가정치(짧은 채팅 300/400 · 긴 글·요약 1,500/800 · 코딩·문서 작업 4,000/1,500 토큰)로 월 예상 입력/출력 토큰을 실시간 환산하고, **“토큰 직접 입력으로 넘겨서 미세 조정”** 버튼으로 토큰 탭에 값을 그대로 넘깁니다.
+2. **내 토큰 사용량 어디서 보나요?** — 입력 영역 접이식 `<details>` 가이드 + FAQ 연결. OpenAI(`platform.openai.com/usage`), Anthropic(`platform.claude.com/settings/usage` 또는 `console.anthropic.com`), Google AI Studio(`aistudio.google.com`) 공식 대시보드와 “구독만 쓰면 API 사용량이 0원이라 숫자가 안 뜬다” 안내.
+3. **팀 검수 4건 반영**
+   - ① **모든 요청이 Short / 100k 이하 가정** 고지 (입력 영역 바로 아래 + 결과 고지)
+   - ② **Gemini 3.8 Flash 기준일 단가 토글** — 2026-12-31까지 특가($0.75/$3.75) ↔ 2027-01-01부터 정상가($1.50/$7.50). 모델 선택 시 바로 전환해 비교 가능하며 “선택 기준일 단가의 월 환산” 명시. 오늘 날짜 기준 자동(2026년에는 특가, 2027-01-01부터 정상가).
+   - ③ 출력 토큰 라벨 **`월 과금 출력 토큰 (추론 포함 시 합산)`**
+   - ④ **구독 API 크레딧 차감 전 비교** 고지 (예: Claude Max 월 $100 / Claude Ultra 월 $200 API 크레딧)
+4. **PWA(앱처럼 설치, 비용 0원)** — `manifest.json`(상대경로 `start_url: "./"`, `scope: "./"`, `display: standalone`), `icons/` 앱 아이콘(192·512·maskable·apple-touch-icon), `sw.js` 서비스 워커(앱 셸 캐시 + `prices.json` 네트워크 우선·실패 시 캐시 폴백).
+5. **Cloudflare Pages 이전 준비** — `_headers`(보안 헤더 + `prices.json` `Cache-Control: no-cache, must-revalidate`) 추가. 실제 배포는 찬우님 Cloudflare 계정 연결·승인 후 진행.
+6. **카피 다이어트** — “토큰 수를 모르면 대략값으로 시작해도 돼요”, “결과는 입력값을 바꿀 때마다 다시 계산됩니다” 같은 튜토리얼성 안내 문구를 걷어내고 라벨·숫자·단위·핵심 고지(짧은 배너 + 접이식 가이드) 중심으로 정리했습니다. 과한 배지·부연 설명은 뺐습니다.
 
 ## 파일 구성
 
 | 파일 | 설명 |
 | --- | --- |
-| `index.html` | 정적 페이지 (SEO 메타, 입력/결과/비교표/FAQ/자료팩 관심 클릭) |
+| `index.html` | 정적 페이지 (SEO·PWA 메타, 쉬운 모드/토큰 탭, 입력/결과/비교표/FAQ/자료팩 관심 클릭) |
 | `styles.css` | 화이트·슬레이트·블루 핀테크/개발자 툴 스타일. 모바일 우선(390px 가로 스크롤 없음), 980px 이상 2컬럼 |
-| `app.js` | 파싱·검증·계산·렌더링, GA4 이벤트 훅, 테스트용 `window.LLMCalc` API |
-| `prices.json` | 가격 데이터 (API 13개 모델 + 구독 10개 플랜, 2026-12-22 기준) |
-| `tests/verify.py` | Dots 필수 테스트 9개 + 보너스 2개 자동 검증 (Playwright, Python) |
+| `app.js` | 파싱·검증·계산·렌더링, 쉬운 모드 환산, 기준일 단가 토글, 서비스 워커 등록, GA4 이벤트 훅, 테스트용 `window.LLMCalc` API |
+| `prices.json` | 가격 데이터 (API 13개 모델 + 구독 10개 플랜, 2026-12-22 기준 · `gemini-3.8-flash`에 `datePricing` 2구간) |
+| `manifest.json` | PWA 매니페스트 (한국어 이름 `LLM API 요금 계산기`, 짧은 이름 `LLM 계산기`, 테마 `#2563eb`, 배경 `#ffffff`) |
+| `sw.js` | 서비스 워커 — 앱 셸·아이콘 캐시 우선, `prices.json`은 네트워크 우선(실패 시에만 캐시 폴백) |
+| `icons/` | `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png`, `apple-touch-icon.png`(180×180) |
+| `_headers` | Cloudflare Pages 응답 헤더(보안 헤더 + 캐시 제어). GitHub Pages에서는 무시됨 |
+| `tests/verify.py` | Dots 필수 테스트 9개 + 보너스 2개 + v2 테스트 6개 = 17개 자동 검증 (Playwright, Python) |
 | `tests/last-run.json` | 마지막 테스트 실행 리포트 (테스트가 생성) |
 | `README.md` | 이 문서 |
 
@@ -28,8 +45,9 @@ python3 -m http.server 8000
 ```
 
 `prices.json`은 `fetch('./prices.json')`로 불러오므로 `file://`이 아니라 **HTTP 서버**로 열어야 합니다.
+서비스 워커는 https 또는 `http://127.0.0.1`·`http://localhost`에서만 등록됩니다.
 
-### 테스트 (Dots 필수 9개 + 보너스 2개)
+### 테스트 (필수 9 + 보너스 2 + v2 6 = 17개)
 
 ```bash
 python3 tests/verify.py            # 저장소 루트 기준
@@ -41,6 +59,8 @@ python3 tests/verify.py            # 저장소 루트 기준
 - 상세 리포트: `tests/last-run.json` (저장소 루트 기준, 로컬에서는 `work/llm-calc/tests/last-run.json`)
 - 이 환경의 chromium은 시스템에 `libnspr4` 등이 없어 `tmp/chromedeps/root/usr/lib/x86_64-linux-gnu`를 `LD_LIBRARY_PATH`에 자동으로 붙입니다(스크립트 내 처리). 다른 환경에서는 일반 Playwright 설치(`python3 -m playwright install chromium`) 후 그대로 실행하면 됩니다.
 - 테스트 날짜는 `?today=YYYY-MM-DD` 쿼리 또는 `window.LLMCalc.setToday('YYYY-MM-DD')`로 고정할 수 있습니다(기본은 Asia/Seoul 오늘).
+- v2 테스트(⑫~⑰): 쉬운 모드 환산 정확도·탭 전환·미세 조정 넘기기 / 토큰 확인 가이드 렌더링·FAQ 연결 / Gemini 3.8 Flash 기준일 토글 / 팀 검수 4건 문구 / PWA manifest·아이콘·서비스 워커 등록 오류 0·`_headers` / v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0.
+- ⑩(prices.json 로드 실패) 테스트는 라우트 차단으로 실패를 재현해야 하므로 해당 컨텍스트에서만 서비스 워커를 차단(`service_workers='block'`)합니다.
 
 ## 계산 공식 (Dots 명세)
 
@@ -51,6 +71,21 @@ python3 tests/verify.py            # 저장소 루트 기준
   - 현재 입력/출력 비율 고정. 입력·출력이 모두 0이면 비율을 정할 수 없어 **손익분기 미정**. 단가가 0이면 손익분기 없음.
 - 중간 반올림 없음. 마지막 원 단위 표시에서만 `Math.round`.
 
+### 쉬운 모드 환산 (가정치)
+
+```
+월 입력 토큰 = 하루 질문 횟수 × 한 달 사용 일수 × 대화 길이별 질문 토큰
+월 출력 토큰 = 하루 질문 횟수 × 한 달 사용 일수 × 대화 길이별 답변 토큰
+```
+
+| 대화 길이 | 질문 토큰 | 답변 토큰 |
+| --- | --- | --- |
+| 짧은 채팅 | ~300 | ~400 |
+| 긴 글·요약 | ~1,500 | ~800 |
+| 코딩·문서 작업 | ~4,000 | ~1,500 |
+
+기본값(20회 × 25일 × 짧은 채팅) → 월 입력 150,000 · 출력 200,000 토큰. 위 수치는 **가정치**이며 실제 사용량·컨텍스트 누적에 따라 크게 달라질 수 있습니다.
+
 ### 검증 규칙 — ‘재확인 필요’ 배지 + 확정 비교 제외
 
 `prices.json` 항목은 아래 중 하나라도 해당하면 `재확인 필요`로 표시되고 **확정 비교(판정·손익분기)에서 제외**됩니다.
@@ -59,7 +94,7 @@ python3 tests/verify.py            # 저장소 루트 기준
 - `verifiedAt` 누락·형식 오류, **미래 날짜**, 또는 기준일로부터 **7일 초과**(7일째는 유효, 8일째부터 무효)
 - `sourceUrl` 누락 또는 `http(s)` URL 형식 오류
 - `currency`가 `USD`/`KRW`가 아님
-- API: `input`/`output`이 0 이상의 유한한 숫자가 아님(`null`은 0원이 아니라 오류), `cacheRead`/`cacheWrite`가 null도 숫자도 아님, `unitTokens` 오류
+- API: `input`/`output`이 0 이상의 유한한 숫자가 아님(`null`은 0원이 아니라 오류), `cacheRead`/`cacheWrite`가 null도 숫자도 아님, `unitTokens` 오류, `datePricing` 형식 오류
 - 구독: `monthlyPrice`가 0 이상의 유한한 숫자가 아님
 - `provider + modelId + tier`(API) 또는 `provider + planId`(구독) **중복 ID** — 중복된 모든 행이 무효
 - `prices.json` 로드 실패·스키마 오류 → 전체 ‘재확인 필요’, 확정 비교 제외
@@ -74,20 +109,24 @@ python3 tests/verify.py            # 저장소 루트 기준
   "verifiedDateDefault": "2026-12-22",
   "notes": "USD per 1M tokens, Standard tier (short context) ...",
   "api": [{
-    "provider": "anthropic",
-    "modelId": "claude-sonnet-5-6",
-    "displayName": "Claude Sonnet 5.6",
-    "tier": "standard-global",
+    "provider": "google",
+    "modelId": "gemini-3.8-flash",
+    "displayName": "Gemini 3.8 Flash (~2026-12-31 특가)",
+    "tier": "standard-paid-promo",
     "currency": "USD",
     "unitTokens": 1000000,
-    "input": 2.0,
-    "output": 10.0,
-    "cacheRead": 0.1,
-    "cacheWrite": 2.5,
+    "input": 0.75,
+    "output": 3.75,
+    "cacheRead": 0.075,
+    "cacheWrite": null,
     "verifiedAt": "2026-12-22",
-    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
     "status": "verified",
-    "note": "선택: 가격 변동 예정 등 눈에 띄게 표시할 메모"
+    "note": "2027-01-01부터 input $1.50 / output $7.50 / cacheRead $0.15 인상 예정 ...",
+    "datePricing": [
+      { "id": "promo", "label": "2026-12-31까지 특가", "until": "2026-12-31", "input": 0.75, "output": 3.75, "cacheRead": 0.075, "cacheWrite": null },
+      { "id": "regular", "label": "2027-01-01부터 정상가", "from": "2027-01-01", "input": 1.5, "output": 7.5, "cacheRead": 0.15, "cacheWrite": null }
+    ]
   }],
   "subscriptions": [{
     "provider": "anthropic",
@@ -98,12 +137,13 @@ python3 tests/verify.py            # 저장소 루트 기준
     "verifiedAt": "2026-12-22",
     "sourceUrl": "https://claude.com/pricing",
     "status": "verified",
-    "note": "선택"
+    "note": "연간 결제 시 월 $17 ($200 선결제)"
   }]
 }
 ```
 
-- `note`가 있는 모델은 선택 시 선택 상자 아래 노란 메모 상자에 눈에 띄게 표시됩니다(예: `gemini-3.8-flash` — 2027-01-01부터 input $1.50 / output $7.50 / cacheRead $0.15 인상 예정). 비교표에도 `⚠ 메모`로 표시됩니다.
+- `datePricing`이 있는 모델은 선택 시 **기준일 단가 토글**이 나타납니다. `state.priceBasis = 'auto'`면 오늘 날짜(`?today=` 기준)로 `until`/`from`에 맞는 구간이 자동 선택됩니다.
+- `note`가 있는 모델은 선택 시 선택 상자 아래 노란 메모 상자에 눈에 띄게 표시됩니다(예: `gemini-3.8-flash`).
 - 현재 `status: "unverified"`인 항목: ChatGPT Go / Plus / Pro(시작가) — 2026-12-06 확인본(재확인 필요).
 
 ### 운영 규칙 (가격 갱신)
@@ -112,16 +152,21 @@ python3 tests/verify.py            # 저장소 루트 기준
 2. 7일이 지나면 앱이 자동으로 해당 가격을 `재확인 필요`로 바꾸고 확정 비교에서 제외합니다(코드 수정 불필요).
 3. 가격을 확인하지 못했거나 공식 출처가 불명확하면 `status: "unverified"` 또는 `retired`로 둡니다.
 4. 공식 가격표와 다른 제3자 집계만 있는 플랜은 `unverified` + `note`에 근거를 적습니다.
+5. 서비스 워커 캐시는 `prices.json`에 대해 네트워크 우선이므로 가격 갱신이 캐시에 막히지 않습니다. 앱 셸을 바꿨을 때는 `sw.js`의 `CACHE_NAME`을 올리세요.
 
-## 화면 구성 · 카피 (뮤지 안)
+## 화면 구성 · 카피 (v2)
 
 - `<title>`: `LLM API 요금 계산기 | ChatGPT·Claude·Gemini 구독 vs API, 내 사용량으론 뭐가 쌀까?`
 - H1: `내 사용량으론, 구독이 쌀까 API가 쌀까?` / 보조문구: `한 달에 쓰는 토큰량을 넣으면 모델별 예상 비용을 원화로 바로 계산해요.`
-- 입력: 월 입력 토큰·월 출력 토큰(각각 `M (백만)` / `개` 토글), 환율(원/달러, 기본 1400, 직접 수정), API 모델 선택, 비교할 구독 플랜, 빠른 프리셋 3개(가벼운 개인 3M/0.5M · 매일 코딩 30M/5M · 헤비 에이전트 150M/20M)
-- 결과: 예상 API 비용(원·달러), 구독 플랜(원·달러), 차이(구독−API), 손익분기 총 토큰, 판정 문구(단순 가격 비교 명시)
-- 결과 바로 아래 고정 고지 3항목: 별도 청구·동일 사용량 가정 / 검증일·공식 출처·`재확인 필요` 제외 / v1은 텍스트 일반 과금만(캐시·배치·도구 호출·추론 토큰·세금 제외)
+- 입력 상단 탭: `💬 대화량으로 계산 (쉬운 모드)`(기본) / `🔢 토큰 직접 입력`
+- 쉬운 모드: 하루 질문 횟수(0~200, 기본 20) · 한 달 사용 일수(1~31, 기본 25) · 보통 대화 길이 3종 · 월 예상 입력/출력 미리보기 · `토큰 직접 입력으로 넘겨서 미세 조정` 버튼 · 가정치 고지(1줄)
+- 토큰 직접 입력: 빠른 프리셋 3개(가벼운 개인 3M/0.5M · 매일 코딩 30M/5M · 헤비 에이전트 150M/20M), 월 입력 토큰, **월 과금 출력 토큰 (추론 포함 시 합산)**(각각 `M (백만)` / `개` 토글)
+- 공통: 환율(원/달러, 기본 1400, 직접 수정), API 모델 선택(+ 기준일 단가 토글), 비교할 구독 플랜
+- 입력 영역 아래: **모든 요청이 Short / 100k 이하 가정** 배너 · `내 토큰 사용량 어디서 보나요?` 접이식 가이드
+- 결과: 예상 API 비용(원·달러), 구독 플랜(원·달러), 차이(구독−API), 손익분기 총 토큰, 판정 문구, 적용 단가(기준일 단가 토글 사용 시)
+- 결과 하단 고지: 별도 청구·동일 사용량 가정 / 검증일·공식 출처·`재확인 필요` 제외 / **Short/100k 이하 가정** / **구독 API 크레딧 차감 전 비교** / v2 텍스트 일반 과금만(추론 토큰은 과금 시 출력 토큰에 합산)
 - 모델별 비교표: API 13개 모델의 입력·출력·캐시 단가, 내 사용량 월 비용, 검증일, 출처 링크, 상태 배지 + 구독 10개 플랜 표
-- FAQ 4개, 하단 자료팩 관심 클릭 섹션: 제목 `계산 결과를 실무에 바로 쓰고 싶다면` / 버튼 `자료팩 나오면 알려주세요` / 보조문구 `지금은 관심 여부만 확인합니다. 결제나 이메일 수집은 하지 않아요.`
+- FAQ 5개(‘내 토큰 사용량 어디서 보나요?’ 포함), 하단 자료팩 관심 클릭 섹션
 
 ## GA4 이벤트 훅
 
@@ -129,14 +174,14 @@ python3 tests/verify.py            # 저장소 루트 기준
 
 | 이벤트 | 발생 시점 | 주요 파라미터 |
 | --- | --- | --- |
-| `calc_run` | 유효한 입력으로 계산이 갱신될 때(같은 입력 중복 제외) | `model`, `plan`, `input_tokens`, `output_tokens`, `fx_rate`, `api_usd`, `sub_usd`, `confirmed` |
-| `compare_switch` | 모델·구독 플랜·프리셋 변경 | `type`(model/plan/preset), `value`, `model`, `plan` |
+| `calc_run` | 유효한 입력으로 계산이 갱신될 때(같은 입력 중복 제외) | `mode`, `model`, `plan`, `input_tokens`, `output_tokens`, `fx_rate`, `api_usd`, `sub_usd`, `confirmed`, `price_basis` |
+| `compare_switch` | 모델·구독 플랜·프리셋·입력 모드/기준일 단가 변경 | `type`(model/plan/preset/mode/price_basis), `value`, `model`, `plan` |
 | `source_click` | 비교표·결과의 공식 가격표 출처 링크 클릭 | `url`, `kind`(api/sub), `key`, `placement` |
 | `pack_interest_click` | 자료팩 관심 버튼 클릭 | `source`, `first_click` |
 
-## 테스트 9개 매핑 (`tests/verify.py`)
+## 테스트 매핑 (`tests/verify.py`, 17개)
 
-| # | Dots 필수 테스트 | 구현 |
+| # | 테스트 | 구현 |
 | --- | --- | --- |
 | ① | 0/0 → 0원, 손익분기 비율 미정 | `t1` |
 | ② | 1M 입력+0.2M 출력(가상 $2/$10) → $4, 환율 1,400 → 5,600원 | `t2` |
@@ -149,20 +194,45 @@ python3 tests/verify.py            # 저장소 루트 기준
 | ⑨ | 모바일 390px·데스크톱 1280px 계산·비교 고지·관심 클릭 + 스크린샷 | `t9` |
 | ⑩ | (보너스) prices.json 로드 실패 → 재확인 필요·확정 비교 제외 | `t10` |
 | ⑪ | (보너스) 실데이터 무결성(13/10)·메타/카피 계약·GA4 훅·프리셋·환율 | `t11` |
+| ⑫ | (v2) 쉬운 모드 대화량 환산 정확도·기본 탭·탭 전환·토큰으로 미세 조정 | `t12` |
+| ⑬ | (v2) 내 토큰 사용량 가이드 렌더링·접이식·FAQ 연결 | `t13` |
+| ⑭ | (v2) Gemini 3.8 Flash 기준일 토글(특가↔정상가)·날짜 기본값·datePricing 검증 | `t14` |
+| ⑮ | (v2) 팀 검수 4건 문구(Short/100k·출력 라벨·구독 API 크레딧 차감 전) | `t15` |
+| ⑯ | (v2) PWA manifest·아이콘·서비스 워커 등록 오류 0·`_headers` | `t16` |
+| ⑰ | (v2) v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0 | `t17` |
 
-## 배포 (GitHub Pages) — 2026-12-22 배포 완료
+⑨~⑪은 v1 검증을 유지하되, v2에서 기본 탭이 쉬운 모드로 바뀐 만큼 토큰 입력 검증 전에 `#tabTokens`로 전환합니다.
+
+## 배포 (GitHub Pages) — 2026-12-22 v2 배포
 
 - 정적 파일만으로 동작합니다(빌드 단계 없음).
-- **Pages가 서빙하는 원본은 `gh-pages` 브랜치(루트)** 입니다. 2026-12-22 GitHub Pages API가 Claude Code 프록시에서 403으로 막히고 Actions `GITHUB_TOKEN`으로는 Pages 사이트를 처음 생성할 수 없어(`Resource not accessible by integration`), `gh-pages` 브랜치 푸시로 Pages를 활성화했습니다.
+- **Pages가 서빙하는 원본은 `gh-pages` 브랜치(루트)** 입니다. `main`과 `gh-pages`를 항상 같은 커밋으로 맞춥니다.
 - **수정 반영 방법:** `main`을 고친 뒤 `git push origin main:gh-pages`로 두 브랜치를 같게 유지합니다. (`main`만 고치면 라이브에 반영되지 않음)
-- `main`과 `gh-pages`는 같은 커밋을 가리킵니다(초기 배포: `f402ba8`). Pages는 `Deploy from a branch` · `gh-pages` · `/ (root)` 설정으로 동작합니다.
-- 실패한 `.github/workflows/pages.yml`은 제거했습니다(Pages 활성화 후에는 필요 없음).
-- Pickle의 `@supanu-a` GitHub 연결은 읽기 전용(Code 쓰기 권한 없음)이라 직접 `git push`/`gh repo create`는 하지 않았고, 배포는 Claude Code(`https://claude.ai/code`) 클라우드 세션에서 진행했습니다.
-- 기존 `supanu-a/whiriny-site`, `supanu-a/ai-study-note` 저장소와는 무관하며 건드리지 않았습니다.
+- Pages는 `Deploy from a branch` · `gh-pages` · `/ (root)` 설정으로 동작합니다. v1 때 Pages API가 Claude Code 프록시에서 403으로 막혀 `gh-pages` 브랜치 푸시로 활성화했습니다.
+- Pickle의 `@supanu-a` GitHub 연결은 읽기 전용(Code 쓰기 권한 없음)이라 직접 `git push`/`gh repo create`는 하지 않고, 배포는 Claude Code(`https://claude.ai/code`) 클라우드 세션에서 진행합니다.
+- 기존 `supanu-a/whiriny-site`, `supanu-a/ai-study-note` 저장소와는 무관하며 건드리지 않습니다.
+
+## Cloudflare Pages 무료 이전 (GitHub 연결) — 3줄 가이드
+
+1. Cloudflare 대시보드 → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → `supanu-a/llm-cost-calculator` 저장소 선택
+2. 빌드 설정: Framework preset **None** · **Build command 없음(비움)** · **Build output directory `/`** (루트)
+3. **Save and Deploy** → `https://<프로젝트명>.pages.dev` 생성. `_headers`의 보안·캐시 헤더와 PWA(상대경로 `start_url: "./"`)가 루트 경로에서 그대로 동작합니다.
+
+> 실제 Cloudflare 계정 연결·승인은 찬우님 몫이며, 이 저장소에는 이전 준비 파일(`_headers`, 상대경로 PWA)만 포함되어 있습니다.
+
+## PWA · 서비스 워커
+
+- `manifest.json`: `name: LLM API 요금 계산기`, `short_name: LLM 계산기`, `display: standalone`, `theme_color: #2563eb`, `background_color: #ffffff`, `start_url: "./"`, `scope: "./"` — GitHub Pages 하위 경로(`/llm-cost-calculator/`)와 Cloudflare Pages 루트(`/`) 모두에서 동작합니다.
+- 아이콘: `icons/icon-192.png`·`icon-512.png`(any), `icon-maskable-192.png`·`icon-maskable-512.png`(maskable), `apple-touch-icon.png`(180×180).
+- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선·오프라인 시 캐시된 `index.html`. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`을 올리면 이전 캐시가 정리됩니다.
+- 앱 셸을 수정한 뒤 배포하면 방문자의 서비스 워커가 백그라운드에서 새 버전을 받아 `skipWaiting` + `clients.claim`으로 갱신합니다.
 
 ## 한계 · 고지
 
 - 구독과 API는 **별도 청구 상품**입니다. 이 계산기는 기능·한도·사용량이 같다고 가정한 **단순 가격 비교**입니다.
-- v1은 **텍스트 일반 과금만** 계산합니다. 캐시·배치·도구 호출·추론 토큰·세금은 제외합니다.
+- 모든 요청이 **Short(짧은 컨텍스트) / 100k 이하** 구간이라고 가정합니다. Long(장문 컨텍스트)·100k 초과 구간은 별도 단가가 적용됩니다.
+- **구독 API 크레딧 차감 전 비교**입니다(예: Claude Max 월 $100, Claude Ultra 월 $200 API 크레딧은 차감하지 않음).
+- v2는 **텍스트 일반 과금만** 계산합니다. 캐시·배치·도구 호출·세금은 제외합니다. 추론 토큰이 과금되는 모델은 ‘월 과금 출력 토큰 (추론 포함 시 합산)’에 합산해 입력해 주세요.
 - 표시 단가는 미국 달러(USD) 정가, Standard tier(짧은 컨텍스트) 기준이며 실제 청구액과 다를 수 있습니다.
+- 쉬운 모드의 대화 길이별 토큰 수는 **가정치**이며 실제 사용량·컨텍스트 누적에 따라 크게 달라질 수 있습니다.
 - 자료팩 버튼은 **관심 여부만** 기록합니다(결제·이메일 수집 없음).

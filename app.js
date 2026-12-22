@@ -1,10 +1,12 @@
-/* LLM API 요금 계산기 — app.js
+/* LLM API 요금 계산기 — app.js (v2)
  *
  * 원칙
  *  - 가격 데이터(prices.json)는 UI와 완전히 분리되어 fetch('./prices.json')로만 불러온다.
  *  - 검증 실패 · 파일 로드 실패 · 7일 초과 · 미래 날짜 · 출처 누락 · unverified · retired 가격은
  *    '재확인 필요' 배지로 표시하고 확정 비교에서 제외한다.
- *  - v1은 텍스트 일반 과금만 계산한다(캐시·배치·도구 호출·추론 토큰·세금 제외).
+ *  - v2는 텍스트 일반 과금만 계산한다(캐시·배치·도구 호출·세금 제외 · 추론 토큰은 과금 시 출력 토큰에 합산).
+ *  - v2 추가: 💬 대화량으로 계산(쉬운 모드) 기본 탭 · 토큰 확인 가이드 · Gemini 3.8 Flash 기준일 단가 토글 ·
+ *    Short/100k 이하 가정 고지 · 구독 API 크레딧 차감 전 비교 고지 · PWA(manifest + service worker).
  */
 (() => {
   'use strict';
@@ -25,6 +27,15 @@
     coding: { label: '매일 코딩', input: '30', output: '5' },
     agent: { label: '헤비 에이전트', input: '150', output: '20' },
   };
+
+  // 쉬운 모드(대화량으로 계산) 가정치 — 대화 길이 3종
+  const CHAT_LENGTHS = {
+    short: { label: '짧은 채팅', questionTokens: 300, answerTokens: 400, desc: '질문 ~300 토큰 · 답변 ~400 토큰' },
+    long: { label: '긴 글·요약', questionTokens: 1500, answerTokens: 800, desc: '질문 ~1,500 토큰 · 답변 ~800 토큰' },
+    coding: { label: '코딩·문서 작업', questionTokens: 4000, answerTokens: 1500, desc: '질문 ~4,000 토큰 · 답변 ~1,500 토큰' },
+  };
+  const EASY_LIMITS = { questionsMin: 0, questionsMax: 200, daysMin: 1, daysMax: 31 };
+  const SW_CACHE_HINT = 'llm-calc-v2-1';
 
   const MS_DAY = 86400000;
 
@@ -158,6 +169,40 @@
     return { ok: true, value: v };
   }
 
+  // 쉬운 모드(대화량으로 계산) 입력 검증 · 환산
+  function parseEasyCount(raw, min, max, label) {
+    const s0 = raw == null ? '' : String(raw).trim();
+    if (s0 === '') return { ok: false, message: `${label}을 입력해 주세요.` };
+    if (!/^-?[0-9]+$/.test(s0)) return { ok: false, message: `${label}은 ${min}~${max} 사이 정수로 입력해 주세요.` };
+    const n = Number(s0);
+    if (!Number.isSafeInteger(n) || n < min || n > max) {
+      return { ok: false, message: `${label}은 ${min}~${max} 사이 정수로 입력해 주세요.` };
+    }
+    return { ok: true, value: n };
+  }
+
+  function parseEasyValues(qRaw, dRaw, lenId) {
+    const q = parseEasyCount(qRaw, EASY_LIMITS.questionsMin, EASY_LIMITS.questionsMax, '하루 질문 횟수');
+    const d = parseEasyCount(dRaw, EASY_LIMITS.daysMin, EASY_LIMITS.daysMax, '한 달 사용 일수');
+    const lengthId = CHAT_LENGTHS[lenId] ? lenId : 'short';
+    const length = CHAT_LENGTHS[lengthId];
+    const ok = q.ok && d.ok;
+    const exchanges = ok ? q.value * d.value : null;
+    const inTokens = ok ? exchanges * length.questionTokens : null;
+    const outTokens = ok ? exchanges * length.answerTokens : null;
+    return {
+      ok, q, d, lengthId, length,
+      questions: q.ok ? q.value : null, days: d.ok ? d.value : null,
+      exchanges, inTokens, outTokens,
+    };
+  }
+
+  function tokensToMillionString(tokens) {
+    const n = Number(tokens) / UNIT;
+    if (!Number.isFinite(n)) return '';
+    return n.toFixed(6).replace(/\.?0+$/, '') || '0';
+  }
+
   // ---------------------------------------------------------------------------
   // Price data validation
   // ---------------------------------------------------------------------------
@@ -229,6 +274,7 @@
       if (currency !== 'USD' && currency !== 'KRW') reasons.push('통화 미확인');
 
       let unitTokens = null;
+      let datePricing = null;
       if (kind === 'api') {
         if (typeof raw.unitTokens === 'number' && Number.isFinite(raw.unitTokens) && raw.unitTokens > 0) {
           unitTokens = raw.unitTokens;
@@ -239,6 +285,38 @@
         if (!isPriceNumber(raw.output)) reasons.push('출력 단가 누락·오류');
         if (!isNullablePrice(raw.cacheRead)) reasons.push('캐시 읽기 단가 오류');
         if (!isNullablePrice(raw.cacheWrite)) reasons.push('캐시 쓰기 단가 오류');
+
+        // 기준일별 단가(datePricing): 예) Gemini 3.8 Flash 2026-12-31까지 특가 ↔ 2027-01-01부터 정상가
+        if (raw.datePricing !== undefined) {
+          if (!Array.isArray(raw.datePricing) || raw.datePricing.length < 2) {
+            reasons.push('기준일 단가(datePricing) 오류');
+          } else {
+            let dpBad = false;
+            const dpList = [];
+            for (const opt of raw.datePricing) {
+              const o = opt && typeof opt === 'object' ? opt : {};
+              const oid = String(o.id == null ? '' : o.id).trim();
+              const olabel = String(o.label == null ? '' : o.label).trim();
+              const datesOk = (o.until === undefined || parseISODate(o.until) !== null)
+                && (o.from === undefined || parseISODate(o.from) !== null);
+              if (!oid || !olabel || !datesOk || !isPriceNumber(o.input) || !isPriceNumber(o.output)
+                  || !isNullablePrice(o.cacheRead) || !isNullablePrice(o.cacheWrite)) {
+                dpBad = true;
+                break;
+              }
+              dpList.push({
+                id: oid, label: olabel,
+                from: typeof o.from === 'string' ? o.from : null,
+                until: typeof o.until === 'string' ? o.until : null,
+                input: o.input, output: o.output,
+                cacheRead: o.cacheRead === undefined ? null : o.cacheRead,
+                cacheWrite: o.cacheWrite === undefined ? null : o.cacheWrite,
+              });
+            }
+            if (dpBad) reasons.push('기준일 단가(datePricing) 오류');
+            else datePricing = dpList;
+          }
+        }
       } else if (!isPriceNumber(raw.monthlyPrice)) {
         reasons.push('월 구독료 누락·오류');
       }
@@ -269,6 +347,7 @@
         entry.output = typeof raw.output === 'number' ? raw.output : null;
         entry.cacheRead = raw.cacheRead === undefined ? null : raw.cacheRead;
         entry.cacheWrite = raw.cacheWrite === undefined ? null : raw.cacheWrite;
+        entry.datePricing = datePricing;
       } else {
         entry.monthlyPrice = typeof raw.monthlyPrice === 'number' ? raw.monthlyPrice : null;
       }
@@ -290,9 +369,42 @@
   // ---------------------------------------------------------------------------
   // Calculation (중간 반올림 없음 — 표시할 때만 원 단위로 반올림)
   // ---------------------------------------------------------------------------
-  function apiCost(entry, inTok, outTok, fx) {
+  // 기준일 단가(datePricing) 해석 — 기준일 미선택(auto)이면 오늘(state.today) 기준
+  function autoBasisId(entry, today) {
+    if (!entry || !Array.isArray(entry.datePricing) || !entry.datePricing.length) return null;
+    const t = today || state.today;
+    for (const opt of entry.datePricing) { if (opt.until && t <= opt.until) return opt.id; }
+    for (const opt of entry.datePricing) { if (opt.from && t >= opt.from) return opt.id; }
+    return entry.datePricing[0].id;
+  }
+  function resolveBasisId(entry, basis, today) {
+    if (!entry || !Array.isArray(entry.datePricing) || !entry.datePricing.length) return null;
+    const auto = autoBasisId(entry, today);
+    const wanted = (basis && basis !== 'auto') ? basis : auto;
+    return entry.datePricing.some((o) => o.id === wanted) ? wanted : (auto || entry.datePricing[0].id);
+  }
+  function ratesFor(entry, basis, today) {
+    if (!entry) return null;
+    const id = resolveBasisId(entry, basis, today);
+    if (id) {
+      const opt = entry.datePricing.find((o) => o.id === id);
+      return {
+        input: opt.input, output: opt.output, cacheRead: opt.cacheRead, cacheWrite: opt.cacheWrite,
+        basisId: opt.id, basisLabel: opt.label,
+      };
+    }
+    return {
+      input: entry.input, output: entry.output,
+      cacheRead: entry.cacheRead === undefined ? null : entry.cacheRead,
+      cacheWrite: entry.cacheWrite === undefined ? null : entry.cacheWrite,
+      basisId: null, basisLabel: null,
+    };
+  }
+
+  function apiCost(entry, inTok, outTok, fx, basis) {
+    const rt = ratesFor(entry, basis);
     const unit = entry.unitTokens && entry.unitTokens > 0 ? entry.unitTokens : UNIT;
-    const native = (inTok * entry.input + outTok * entry.output) / unit;
+    const native = (inTok * rt.input + outTok * rt.output) / unit;
     if (entry.currency === 'KRW') return { native, usd: native / fx, krw: native };
     return { native, usd: native, krw: native * fx };
   }
@@ -303,7 +415,7 @@
     return { native: p, usd: p, krw: p * fx };
   }
 
-  function breakEven(inTok, outTok, entry, subUsd, fx) {
+  function breakEven(inTok, outTok, entry, subUsd, fx, basis) {
     const total = inTok + outTok;
     if (!(total > 0)) {
       return {
@@ -311,10 +423,11 @@
         reason: '입력·출력 토큰이 모두 0이라 입력/출력 비율을 정할 수 없어요. (손익분기 미정)',
       };
     }
+    const rt = ratesFor(entry, basis);
     const unit = entry.unitTokens && entry.unitTokens > 0 ? entry.unitTokens : UNIT;
     const inShare = inTok / total;
     const outShare = outTok / total;
-    const perUnitNative = inShare * entry.input + outShare * entry.output;
+    const perUnitNative = inShare * rt.input + outShare * rt.output;
     if (!(perUnitNative > 0)) {
       return {
         status: 'no_price', tokens: null, inTokens: null, outTokens: null, inShare, outShare,
@@ -396,6 +509,11 @@
     modelKey: '',
     planKey: '',
     preset: null,
+    mode: 'easy',            // 'easy' = 💬 대화량으로 계산(기본) / 'tokens' = 🔢 토큰 직접 입력
+    easy: { questions: '20', days: '25', length: 'short' },
+    priceBasis: 'auto',      // 'auto' = 오늘 기준 · 또는 datePricing id(예: 'promo'/'regular')
+    swRegistered: false,
+    swError: null,
     lastResult: null,
     lastCalcSig: '',
   };
@@ -418,19 +536,36 @@
   // ---------------------------------------------------------------------------
   function computeResult(opts) {
     const o = opts || {};
+    const mode = o.mode !== undefined ? o.mode : state.mode;
     const inRaw = o.inRaw !== undefined ? o.inRaw : (els ? els.inputTokens.value : '');
     const outRaw = o.outRaw !== undefined ? o.outRaw : (els ? els.outputTokens.value : '');
     const fxRaw = o.fxRaw !== undefined ? o.fxRaw : (els ? els.fxRate.value : '');
     const inUnit = o.inUnit || state.units.input;
     const outUnit = o.outUnit || state.units.output;
 
-    const pi = parseTokenField(inRaw, inUnit);
-    const po = parseTokenField(outRaw, outUnit);
-    const pf = parseFx(fxRaw);
-
     const inputErrors = {};
-    if (!pi.ok) inputErrors.input = pi.message;
-    if (!po.ok) inputErrors.output = po.message;
+    let inTokens = null;
+    let outTokens = null;
+    let easyInfo = null;
+
+    if (mode === 'easy') {
+      const qRaw = o.easyQuestions !== undefined ? o.easyQuestions : (els ? els.dailyQuestions.value : state.easy.questions);
+      const dRaw = o.easyDays !== undefined ? o.easyDays : (els ? els.daysPerMonth.value : state.easy.days);
+      const lenId = o.easyLength !== undefined ? o.easyLength : state.easy.length;
+      const ez = parseEasyValues(qRaw, dRaw, lenId);
+      easyInfo = ez;
+      if (!ez.q.ok) inputErrors.easyQuestions = ez.q.message;
+      if (!ez.d.ok) inputErrors.easyDays = ez.d.message;
+      if (ez.ok) { inTokens = ez.inTokens; outTokens = ez.outTokens; }
+    } else {
+      const pi = parseTokenField(inRaw, inUnit);
+      const po = parseTokenField(outRaw, outUnit);
+      if (!pi.ok) inputErrors.input = pi.message;
+      if (!po.ok) inputErrors.output = po.message;
+      if (pi.ok) inTokens = pi.tokens;
+      if (po.ok) outTokens = po.tokens;
+    }
+    const pf = parseFx(fxRaw);
     if (!pf.ok) inputErrors.fx = pf.message;
     const validInputs = Object.keys(inputErrors).length === 0;
 
@@ -438,22 +573,35 @@
     const planKey = o.planKey !== undefined ? o.planKey : state.planKey;
     const model = findApi(modelKey);
     const plan = findSub(planKey);
+    const mRates = model ? ratesFor(model, state.priceBasis, state.today) : null;
 
     const summarize = (e) => (e ? {
       key: e.key, displayName: e.displayName, provider: e.provider,
       valid: e.valid, reasons: e.reasons.slice(), badge: e.badge,
       note: e.note, sourceUrl: e.sourceUrl, verifiedAt: e.verifiedAt, currency: e.currency,
       input: e.input, output: e.output, monthlyPrice: e.monthlyPrice, tier: e.tier,
+      datePricing: e.datePricing || null,
+      appliedRates: (e === model && mRates) ? {
+        input: mRates.input, output: mRates.output,
+        basisId: mRates.basisId, basisLabel: mRates.basisLabel,
+      } : null,
     } : null);
 
     const out = {
+      mode,
       validInputs,
       inputErrors,
-      inTokens: pi.ok ? pi.tokens : null,
-      outTokens: po.ok ? po.tokens : null,
+      inTokens,
+      outTokens,
       fx: pf.ok ? pf.value : null,
       model: summarize(model),
       plan: summarize(plan),
+      easy: easyInfo ? {
+        ok: easyInfo.ok,
+        questions: easyInfo.questions, days: easyInfo.days,
+        lengthId: easyInfo.lengthId, lengthLabel: easyInfo.length.label,
+        exchanges: easyInfo.exchanges, inTokens: easyInfo.inTokens, outTokens: easyInfo.outTokens,
+      } : null,
       datasetFailed: state.loadFailed,
       api: null,
       sub: null,
@@ -475,7 +623,7 @@
       return out;
     }
 
-    out.api = apiCost(model, pi.tokens, po.tokens, pf.value);
+    out.api = apiCost(model, inTokens, outTokens, pf.value, state.priceBasis);
     out.sub = subCost(plan, pf.value);
     out.diff = { usd: out.sub.usd - out.api.usd, krw: out.sub.krw - out.api.krw };
 
@@ -497,7 +645,7 @@
     } else {
       out.verdict = `이 사용량 가정에서는 구독이 월 ${formatKRW(-out.diff.krw)} 저렴해요.`;
     }
-    out.breakEven = breakEven(pi.tokens, po.tokens, model, out.sub.usd, pf.value);
+    out.breakEven = breakEven(inTokens, outTokens, model, out.sub.usd, pf.value, state.priceBasis);
     return out;
   }
 
@@ -642,6 +790,30 @@
     } else {
       pn.hidden = true;
     }
+
+    renderBasisToggle(model);
+  }
+
+  // Gemini 3.8 Flash 등 기준일별 단가(datePricing)가 있는 모델의 기준일 토글
+  function renderBasisToggle(model) {
+    const box = els && els.geminiBasisToggle;
+    if (!box) return;
+    const has = model && Array.isArray(model.datePricing) && model.datePricing.length;
+    if (!has) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+    const activeId = resolveBasisId(model, state.priceBasis, state.today);
+    const activeOpt = model.datePricing.find((o) => o.id === activeId) || model.datePricing[0];
+    const btns = model.datePricing.map((o) => {
+      const active = o.id === activeId;
+      return `<button type="button" class="basis-btn${active ? ' active' : ''}" data-basis="${escapeHtml(o.id)}" aria-pressed="${active ? 'true' : 'false'}">${escapeHtml(o.label)}<small>입 ${formatUnitPrice(o.input, model.currency)} / 출 ${formatUnitPrice(o.output, model.currency)} · 1M</small></button>`;
+    }).join('');
+    box.innerHTML = `<span class="basis-title">기준일 단가</span>
+      <div class="basis-btns" role="group" aria-label="기준일 단가 선택">${btns}</div>
+      <p class="basis-note" id="geminiBasisNote">선택 기준일 단가의 월 환산 · 적용: <strong>${escapeHtml(activeOpt.label)}</strong></p>`;
+    box.hidden = false;
   }
 
   function sourceCell(e, placement) {
@@ -660,30 +832,34 @@
   function usageCell(e, usage) {
     if (!e.valid) return '<span class="muted">제외(재확인 필요)</span>';
     if (!usage) return '<span class="muted">—</span>';
-    const c = apiCost(e, usage.inTok, usage.outTok, usage.fx);
+    const c = apiCost(e, usage.inTok, usage.outTok, usage.fx, usage.basis);
     return `<span class="num">${escapeHtml(formatKRW(c.krw))}</span>`;
   }
 
   function renderTables(usage) {
     const api = state.data ? state.data.api : [];
     const subs = state.data ? state.data.subscriptions : [];
+    const basis = usage && usage.basis !== undefined ? usage.basis : state.priceBasis;
 
     els.priceTableBody.innerHTML = api.map((e) => {
       const noteFlag = e.note ? `<span class="model-note-flag">⚠ 메모: ${escapeHtml(e.note)}</span>` : '';
       const retiredChip = e.isRetired ? ' <span class="badge badge-retired">단종</span>' : '';
       const invalidCls = e.valid ? '' : ' class="is-invalid"';
+      const rt = ratesFor(e, basis, state.today);
+      const basisFlag = rt && rt.basisId ? `<span class="basis-flag">적용 단가: ${escapeHtml(rt.basisLabel)}</span>` : '';
       return `<tr${invalidCls} data-model-key="${escapeHtml(e.key)}">
         <td class="cell-model" data-label="모델">
           <div class="model-cell">
             <span class="model-name">${escapeHtml(e.displayName)}${retiredChip}</span>
             <span class="model-meta">${escapeHtml(providerLabel(e.provider))} · ${escapeHtml(e.tier || '-')} · ${escapeHtml(e.modelId)}</span>
+            ${basisFlag}
             ${noteFlag}
           </div>
         </td>
-        <td class="num" data-label="입력 ($/1M)">${escapeHtml(formatUnitPrice(e.input, e.currency))}</td>
-        <td class="num" data-label="출력 ($/1M)">${escapeHtml(formatUnitPrice(e.output, e.currency))}</td>
-        <td class="num" data-label="캐시 읽기">${e.cacheRead === null ? '<span class="cache-na">미확인</span>' : escapeHtml(formatUnitPrice(e.cacheRead, e.currency))}</td>
-        <td class="num" data-label="캐시 쓰기">${e.cacheWrite === null ? '<span class="cache-na">미확인</span>' : escapeHtml(formatUnitPrice(e.cacheWrite, e.currency))}</td>
+        <td class="num" data-label="입력 ($/1M)">${escapeHtml(formatUnitPrice(rt.input, e.currency))}</td>
+        <td class="num" data-label="출력 ($/1M)">${escapeHtml(formatUnitPrice(rt.output, e.currency))}</td>
+        <td class="num" data-label="캐시 읽기">${rt.cacheRead === null ? '<span class="cache-na">미확인</span>' : escapeHtml(formatUnitPrice(rt.cacheRead, e.currency))}</td>
+        <td class="num" data-label="캐시 쓰기">${rt.cacheWrite === null ? '<span class="cache-na">미확인</span>' : escapeHtml(formatUnitPrice(rt.cacheWrite, e.currency))}</td>
         <td class="num" data-label="내 사용량 월 비용">${usageCell(e, usage)}</td>
         <td class="num" data-label="검증일">${escapeHtml(e.verifiedAt || '누락')}</td>
         <td data-label="출처">${sourceCell(e, 'table_api')}</td>
@@ -793,6 +969,10 @@
         ? `<a class="source-link" href="${escapeHtml(r.model.sourceUrl)}" target="_blank" rel="noopener noreferrer" data-source-kind="api" data-source-key="${escapeHtml(r.model.key)}" data-placement="result">${escapeHtml(providerLabel(r.model.provider))} 공식 가격표 ↗</a>`
         : '출처 없음';
       src.push(`모델 단가 출처: ${link} · 검증일 ${escapeHtml(r.model.verifiedAt || '누락')}`);
+      if (r.model.appliedRates && r.model.appliedRates.basisId) {
+        const ar = r.model.appliedRates;
+        src.push(`적용 단가: ${escapeHtml(ar.basisLabel)} (입력 ${escapeHtml(formatUnitPrice(ar.input, r.model.currency))} · 출력 ${escapeHtml(formatUnitPrice(ar.output, r.model.currency))} / 1M) · 선택 기준일 단가의 월 환산`);
+      }
     }
     if (r.plan) {
       const link = isValidSourceUrl(r.plan.sourceUrl)
@@ -808,13 +988,15 @@
       renderTables(null);
       return;
     }
-    renderTables({ inTok: r.inTokens, outTok: r.outTokens, fx: r.fx });
+    renderTables({ inTok: r.inTokens, outTok: r.outTokens, fx: r.fx, basis: state.priceBasis });
   }
 
   function showResultError(r) {
     const lines = [];
+    if (r.inputErrors.easyQuestions) lines.push(r.inputErrors.easyQuestions);
+    if (r.inputErrors.easyDays) lines.push(r.inputErrors.easyDays);
     if (r.inputErrors.input) lines.push(`월 입력 토큰: ${r.inputErrors.input}`);
-    if (r.inputErrors.output) lines.push(`월 출력 토큰: ${r.inputErrors.output}`);
+    if (r.inputErrors.output) lines.push(`월 과금 출력 토큰 (추론 포함 시 합산): ${r.inputErrors.output}`);
     if (r.inputErrors.fx) lines.push(`환율: ${r.inputErrors.fx}`);
     els.resultError.innerHTML = `<strong>계산을 막았어요. 입력값을 확인해 주세요.</strong><ul>${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>`;
     els.resultError.hidden = false;
@@ -831,11 +1013,22 @@
       inRaw: els.inputTokens.value,
       outRaw: els.outputTokens.value,
       fxRaw: els.fxRate.value,
+      mode: state.mode,
+      easyQuestions: els.dailyQuestions.value,
+      easyDays: els.daysPerMonth.value,
+      easyLength: state.easy.length,
     });
     state.lastResult = r;
 
-    setFieldError('input', r.inputErrors.input);
-    setFieldError('output', r.inputErrors.output);
+    updateEasyPreview(parseEasyValues(els.dailyQuestions.value, els.daysPerMonth.value, state.easy.length));
+
+    if (state.mode === 'easy') {
+      setFieldError('input', '');
+      setFieldError('output', '');
+    } else {
+      setFieldError('input', r.inputErrors.input);
+      setFieldError('output', r.inputErrors.output);
+    }
     setFieldError('fx', r.inputErrors.fx);
 
     if (!r.validInputs) {
@@ -846,12 +1039,16 @@
 
     hideResultError();
     renderResult(r);
-    renderTables({ inTok: r.inTokens, outTok: r.outTokens, fx: r.fx });
+    renderTables({ inTok: r.inTokens, outTok: r.outTokens, fx: r.fx, basis: state.priceBasis });
 
-    const sig = [state.modelKey, state.planKey, r.inTokens, r.outTokens, r.fx].join('|');
+    const sig = [
+      state.mode, state.modelKey, state.planKey, r.inTokens, r.outTokens, r.fx, state.priceBasis,
+      state.mode === 'easy' ? `${els.dailyQuestions.value}x${els.daysPerMonth.value}x${state.easy.length}` : '',
+    ].join('|');
     if (sig !== state.lastCalcSig) {
       state.lastCalcSig = sig;
       track('calc_run', {
+        mode: state.mode,
         model: state.modelKey,
         plan: state.planKey,
         input_tokens: r.inTokens,
@@ -860,6 +1057,7 @@
         api_usd: r.api ? Number(r.api.usd.toFixed(6)) : null,
         sub_usd: r.sub ? Number(r.sub.usd.toFixed(6)) : null,
         confirmed: r.confirmed,
+        price_basis: (r.model && r.model.appliedRates && r.model.appliedRates.basisId) || null,
       });
     }
     return r;
@@ -879,8 +1077,8 @@
     });
     const help = target === 'input' ? els.inputTokensHelp : els.outputTokensHelp;
     help.textContent = unit === 'M'
-      ? 'M = 백만 토큰 (1 = 1,000,000 토큰) · 소수점 6자리까지 입력 가능'
-      : '개 = 1토큰 단위 정수 (소수 토큰은 입력 불가)';
+      ? 'M = 백만 토큰 · 소수점 6자리까지'
+      : '개 = 1토큰 단위 정수';
     if (!silent) update();
   }
 
@@ -907,6 +1105,133 @@
     });
     track('compare_switch', { type: 'preset', value: name, model: state.modelKey, plan: state.planKey });
     update();
+  }
+
+  // ---------------------------------------------------------------------------
+  // v2: 쉬운 모드(대화량으로 계산) · 탭 전환 · 기준일 토글 · PWA
+  // ---------------------------------------------------------------------------
+  function setEasyFieldError(which, message) {
+    const input = which === 'questions' ? els.dailyQuestions : els.daysPerMonth;
+    const box = which === 'questions' ? els.dailyQuestionsError : els.daysPerMonthError;
+    if (!input || !box) return;
+    if (message) {
+      input.setAttribute('aria-invalid', 'true');
+      box.textContent = message;
+      box.hidden = false;
+    } else {
+      input.removeAttribute('aria-invalid');
+      box.textContent = '';
+      box.hidden = true;
+    }
+  }
+
+  function updateEasyPreview(ez) {
+    if (!els || !els.easyPreview) return;
+    if (ez.ok) {
+      els.easyPreview.textContent = `월 예상 입력 ${formatTokens(ez.inTokens)} 토큰 · 출력 ${formatTokens(ez.outTokens)} 토큰`;
+      els.easyPreview.dataset.inTokens = String(ez.inTokens);
+      els.easyPreview.dataset.outTokens = String(ez.outTokens);
+    } else {
+      els.easyPreview.textContent = '월 예상 입력 — 토큰 · 출력 — 토큰';
+      els.easyPreview.dataset.inTokens = '';
+      els.easyPreview.dataset.outTokens = '';
+    }
+    setEasyFieldError('questions', ez.q.ok ? '' : ez.q.message);
+    setEasyFieldError('days', ez.d.ok ? '' : ez.d.message);
+    if (els.toTokenModeBtn) els.toTokenModeBtn.disabled = !ez.ok;
+  }
+
+  function applyModeUI() {
+    const mode = state.mode;
+    if (els.tabEasy) {
+      const on = mode === 'easy';
+      els.tabEasy.classList.toggle('active', on);
+      els.tabEasy.setAttribute('aria-selected', on ? 'true' : 'false');
+      els.tabEasy.tabIndex = on ? 0 : -1;
+    }
+    if (els.tabTokens) {
+      const on = mode === 'tokens';
+      els.tabTokens.classList.toggle('active', on);
+      els.tabTokens.setAttribute('aria-selected', on ? 'true' : 'false');
+      els.tabTokens.tabIndex = on ? 0 : -1;
+    }
+    if (els.panelEasy) els.panelEasy.hidden = mode !== 'easy';
+    if (els.panelTokens) els.panelTokens.hidden = mode !== 'tokens';
+  }
+
+  function setMode(mode, silent) {
+    if (mode !== 'easy' && mode !== 'tokens') return state.lastResult;
+    state.mode = mode;
+    applyModeUI();
+    if (silent) return state.lastResult;
+    track('compare_switch', { type: 'mode', value: mode, model: state.modelKey, plan: state.planKey });
+    return update();
+  }
+
+  function getEasyLengthFromDom() {
+    const checked = document.querySelector('input[name="chatLength"]:checked');
+    return checked && CHAT_LENGTHS[checked.value] ? checked.value : state.easy.length;
+  }
+
+  function syncEasyLengthRadios() {
+    document.querySelectorAll('input[name="chatLength"]').forEach((el) => {
+      el.checked = el.value === state.easy.length;
+    });
+  }
+
+  function setEasy(o) {
+    const opt = o || {};
+    if (opt.questions !== undefined) {
+      els.dailyQuestions.value = String(opt.questions);
+      els.dailyQuestionsRange.value = String(opt.questions);
+      state.easy.questions = String(opt.questions);
+    }
+    if (opt.days !== undefined) {
+      els.daysPerMonth.value = String(opt.days);
+      els.daysPerMonthRange.value = String(opt.days);
+      state.easy.days = String(opt.days);
+    }
+    if (opt.length !== undefined && CHAT_LENGTHS[opt.length]) {
+      state.easy.length = opt.length;
+      syncEasyLengthRadios();
+    }
+    return update();
+  }
+
+  function transferEasyToTokens() {
+    const ez = parseEasyValues(els.dailyQuestions.value, els.daysPerMonth.value, state.easy.length);
+    if (!ez.ok) { updateEasyPreview(ez); return; }
+    setUnit('input', 'M', true);
+    setUnit('output', 'M', true);
+    els.inputTokens.value = tokensToMillionString(ez.inTokens);
+    els.outputTokens.value = tokensToMillionString(ez.outTokens);
+    clearPresetChips();
+    setMode('tokens');
+  }
+
+  function setPriceBasis(id, silent) {
+    state.priceBasis = id || 'auto';
+    renderNotes();
+    if (silent) return state.lastResult;
+    track('compare_switch', { type: 'price_basis', value: state.priceBasis, model: state.modelKey, plan: state.planKey });
+    return update();
+  }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+    const run = () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+        state.swRegistered = true;
+        state.swError = null;
+        if (reg && reg.scope) state.swScope = reg.scope;
+      }).catch((err) => {
+        state.swRegistered = false;
+        state.swError = String((err && err.message) || err);
+        if (window.console && console.warn) console.warn('[llm-calc:sw] registration failed', state.swError);
+      });
+    };
+    if (document.readyState === 'complete') run();
+    else window.addEventListener('load', run, { once: true });
   }
 
   function restorePackInterest() {
@@ -1047,6 +1372,50 @@
     els.outputTokens.addEventListener('input', () => { clearPresetChips(); update(); });
     els.fxRate.addEventListener('input', () => { update(); });
 
+    // 쉬운 모드 탭 · 입력
+    els.tabEasy.addEventListener('click', () => setMode('easy'));
+    els.tabTokens.addEventListener('click', () => setMode('tokens'));
+    els.dailyQuestions.addEventListener('input', () => {
+      state.easy.questions = els.dailyQuestions.value;
+      const n = Number(els.dailyQuestions.value);
+      if (els.dailyQuestions.value !== '' && Number.isFinite(n)) {
+        els.dailyQuestionsRange.value = String(Math.min(EASY_LIMITS.questionsMax, Math.max(EASY_LIMITS.questionsMin, n)));
+      }
+      update();
+    });
+    els.dailyQuestionsRange.addEventListener('input', () => {
+      els.dailyQuestions.value = els.dailyQuestionsRange.value;
+      state.easy.questions = els.dailyQuestionsRange.value;
+      update();
+    });
+    els.daysPerMonth.addEventListener('input', () => {
+      state.easy.days = els.daysPerMonth.value;
+      const n = Number(els.daysPerMonth.value);
+      if (els.daysPerMonth.value !== '' && Number.isFinite(n)) {
+        els.daysPerMonthRange.value = String(Math.min(EASY_LIMITS.daysMax, Math.max(EASY_LIMITS.daysMin, n)));
+      }
+      update();
+    });
+    els.daysPerMonthRange.addEventListener('input', () => {
+      els.daysPerMonth.value = els.daysPerMonthRange.value;
+      state.easy.days = els.daysPerMonthRange.value;
+      update();
+    });
+    document.querySelectorAll('input[name="chatLength"]').forEach((el) => {
+      el.addEventListener('change', () => {
+        if (!el.checked) return;
+        state.easy.length = CHAT_LENGTHS[el.value] ? el.value : 'short';
+        update();
+      });
+    });
+    els.toTokenModeBtn.addEventListener('click', transferEasyToTokens);
+
+    // 기준일 단가 토글 (Gemini 3.8 Flash)
+    els.geminiBasisToggle.addEventListener('click', (ev) => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest('.basis-btn') : null;
+      if (!btn) return;
+      setPriceBasis(btn.dataset.basis);
+    });
     document.querySelectorAll('.unit-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         setUnit(btn.dataset.target, btn.dataset.unit);
@@ -1090,10 +1459,14 @@
     ready: false,
     GA4_ID,
     events: eventLog,
-    constants: { GA4_ID, MAX_VERIFY_AGE_DAYS, MAX_TOKENS_PER_MONTH, MAX_FX, UNIT },
+    constants: { GA4_ID, MAX_VERIFY_AGE_DAYS, MAX_TOKENS_PER_MONTH, MAX_FX, UNIT, EASY_LIMITS, SW_CACHE_HINT },
     presets: PRESETS,
+    chatLengths: CHAT_LENGTHS,
     parseTokenField,
     parseFx,
+    parseEasyValues,
+    ratesFor,
+    resolveBasisId,
     evaluateRecords,
     validateRecords: (list, kind, today) => evaluateRecords(list, kind || 'api', today || state.today),
     buildDataset: (raw, today) => buildDataset(raw, today || state.today),
@@ -1101,11 +1474,18 @@
     subCost,
     breakEven,
     computeResult,
-    computeFromState: () => computeResult({ inRaw: els.inputTokens.value, outRaw: els.outputTokens.value, fxRaw: els.fxRate.value }),
+    computeFromState: () => computeResult({
+      inRaw: els.inputTokens.value, outRaw: els.outputTokens.value, fxRaw: els.fxRate.value,
+      mode: state.mode, easyQuestions: els.dailyQuestions.value, easyDays: els.daysPerMonth.value, easyLength: state.easy.length,
+    }),
     loadData: (raw, today) => { applyRawData(raw, today); return state.lastResult; },
     setToday: (iso) => { state.today = String(iso); window.__LLM_CALC_TODAY__ = String(iso); refreshFromToday(); return state.lastResult; },
+    setMode: (mode) => setMode(mode),
+    setEasy: (o) => setEasy(o),
+    setPriceBasis: (id) => setPriceBasis(id),
     setInputs: (o) => {
       const opt = o || {};
+      if (state.mode !== 'tokens') { state.mode = 'tokens'; applyModeUI(); }
       if (opt.inUnit) setUnit('input', opt.inUnit, true);
       if (opt.outUnit) setUnit('output', opt.outUnit, true);
       if (opt.fx !== undefined) els.fxRate.value = String(opt.fx);
@@ -1121,11 +1501,22 @@
       planKey: state.planKey,
       loadFailed: state.loadFailed,
       preset: state.preset,
+      mode: state.mode,
+      easy: Object.assign({}, state.easy),
+      priceBasis: state.priceBasis,
+      resolvedBasisId: state.data ? (() => { const m = findApi(state.modelKey); return m ? resolveBasisId(m, state.priceBasis, state.today) : null; })() : null,
+      swRegistered: state.swRegistered,
+      swError: state.swError,
+      swScope: state.swScope || null,
       hasData: !!state.data,
       apiCount: state.data ? state.data.api.length : 0,
       subCount: state.data ? state.data.subscriptions.length : 0,
     }),
     getResult: () => state.lastResult,
+    getEasyDerived: () => {
+      const ez = parseEasyValues(els.dailyQuestions.value, els.daysPerMonth.value, state.easy.length);
+      return { ok: ez.ok, questions: ez.questions, days: ez.days, lengthId: ez.lengthId, exchanges: ez.exchanges, inTokens: ez.inTokens, outTokens: ez.outTokens };
+    },
     format: { krw: formatKRW, usd: formatUSD, tokens: formatTokens, unitPrice: formatUnitPrice },
   };
   window.LLMCalc = api;
@@ -1168,6 +1559,19 @@
       packBtn: $('packBtn'),
       packThanks: $('packThanks'),
       footerBasis: $('footerBasis'),
+      tabEasy: $('tabEasy'),
+      tabTokens: $('tabTokens'),
+      panelEasy: $('panelEasy'),
+      panelTokens: $('panelTokens'),
+      dailyQuestions: $('dailyQuestions'),
+      dailyQuestionsRange: $('dailyQuestionsRange'),
+      dailyQuestionsError: $('dailyQuestionsError'),
+      daysPerMonth: $('daysPerMonth'),
+      daysPerMonthRange: $('daysPerMonthRange'),
+      daysPerMonthError: $('daysPerMonthError'),
+      easyPreview: $('easyPreview'),
+      toTokenModeBtn: $('toTokenModeBtn'),
+      geminiBasisToggle: $('geminiBasisToggle'),
     };
 
     state.today = todaySeoul();
@@ -1184,6 +1588,15 @@
       c.classList.toggle('active', active);
       c.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+
+    // v2: 기본 탭은 💬 대화량으로 계산(쉬운 모드)
+    state.easy.questions = els.dailyQuestions.value;
+    state.easy.days = els.daysPerMonth.value;
+    state.easy.length = getEasyLengthFromDom();
+    state.mode = 'easy';
+    applyModeUI();
+    updateEasyPreview(parseEasyValues(els.dailyQuestions.value, els.daysPerMonth.value, state.easy.length));
+    registerServiceWorker();
 
     loadPrices().then(() => { api.ready = true; });
   }

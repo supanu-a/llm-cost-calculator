@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""LLM API 요금 계산기 — Dots 필수 테스트 9개 + 보너스 검증 (Playwright, Python)
+"""LLM API 요금 계산기 — Dots 필수 테스트 9개 + 보너스 2개 + v2 테스트 6개 (Playwright, Python)
 
 실행:
     python3 work/llm-calc/tests/verify.py
@@ -8,6 +8,8 @@
 - 로컬 정적 서버(127.0.0.1 임의 포트)로 work/llm-calc 를 띄우고 headless Chromium으로 검증한다.
 - 스크린샷은 기본으로 downloads/llm-cost-calculator/screenshots/ 에 저장한다(SCREENSHOT_DIR 환경변수로 변경 가능).
 - 결과 요약은 stdout, 상세는 tests/last-run.json 에 남긴다.
+- v2 추가 검증: 대화량(쉬운) 모드 환산·탭 전환·토큰 확인 가이드·Gemini 3.8 Flash 기준일 토글·팀 검수 4건 문구·
+  PWA(manifest·아이콘·서비스 워커 등록 오류 0)·v2 UI 390/1280 가로 스크롤 0.
 """
 from __future__ import annotations
 
@@ -16,10 +18,12 @@ import http.server
 import json
 import os
 import socketserver
+import struct
 import sys
 import threading
 import time
 import traceback
+import urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -188,7 +192,12 @@ BASE = ''
 
 
 def open_page(browser, viewport=None, today=TODAY, abort_prices=False, abort_external=True):
-    ctx = browser.new_context(viewport=viewport or {'width': 1280, 'height': 900}, locale='ko-KR')
+    # t10처럼 라우트 차단으로 prices.json 로드 실패를 재현하는 테스트는 서비스 워커를 막는다
+    # (서비스 워커의 자체 fetch 는 context.route 가 가로채지 않을 수 있기 때문).
+    ctx = browser.new_context(
+        viewport=viewport or {'width': 1280, 'height': 900}, locale='ko-KR',
+        service_workers='block' if abort_prices else 'allow',
+    )
     page = ctx.new_page()
     page_errors = []
     page.on('pageerror', lambda e: page_errors.append(str(e)))
@@ -208,7 +217,9 @@ def wait_ready(page):
     page.wait_for_function('window.LLMCalc && window.LLMCalc.ready === true', timeout=15000)
 
 
-def load_fixture(page, data, today=TODAY):
+def load_fixture(page, data, today=TODAY, tokens_mode=True):
+    if tokens_mode:
+        page.evaluate("() => { if (window.LLMCalc.getState().mode !== 'tokens') window.LLMCalc.setMode('tokens'); }")
     page.evaluate("([d, t]) => window.LLMCalc.loadData(d, t)", [data, today])
     return page.evaluate('window.LLMCalc.getResult()')
 
@@ -778,6 +789,8 @@ def t9(browser, c, shots):
     try:
         c.eq('모바일 뷰포트 390px', page.evaluate('window.innerWidth'), 390)
         shot(page, 'mobile-390-top.png', shots, full_page=False)
+        # v2: 기본 탭은 쉬운 모드이므로, v1 토큰 계산 검증은 토큰 직접 입력 탭에서 수행한다
+        page.click('#tabTokens')
         _responsive_checks(page, c, '모바일 390')
         page.evaluate('window.scrollTo(0, 0)')
         page.locator('#resultPanel').scroll_into_view_if_needed()
@@ -808,6 +821,7 @@ def t9(browser, c, shots):
         c.eq('데스크톱 뷰포트 1280px', page.evaluate('window.innerWidth'), 1280)
         cols = page.evaluate("getComputedStyle(document.querySelector('.calc-grid')).gridTemplateColumns")
         c.eq('데스크톱: 2컬럼 레이아웃', len(cols.split()), 2)
+        page.click('#tabTokens')
         shot(page, 'desktop-1280-top.png', shots, full_page=False)
         _responsive_checks(page, c, '데스크톱 1280')
         page.evaluate('window.scrollTo(0, 0)')
@@ -914,6 +928,7 @@ def t11(browser, c, shots):
         c.contains('실데이터: gemini-3.8-flash 메모 표시', valid['noteRow'] or '', '2027-01-01')
 
         # 프리셋 동작: 매일 코딩 → 30M/5M → API $110=154,000원, 구독이 126,000원 저렴
+        page.click('#tabTokens')
         page.click('.chip.preset[data-preset="coding"]')
         r = result(page)
         c.eq('프리셋 매일 코딩: 입력 30M', r['inTokens'], 30000000)
@@ -949,6 +964,414 @@ def t11(browser, c, shots):
         ctx.close()
 
 
+# ---------------------------------------------------------------------------
+# ⑫(v2) 쉬운 모드(대화량으로 계산) 기본 탭 · 환산 정확도 · 탭 전환 · 토큰으로 미세 조정
+# ---------------------------------------------------------------------------
+def t12(browser, c, shots):
+    ctx, page, errs, _ = open_page(browser, today=TODAY)
+    try:
+        st0 = state(page)
+        c.eq('기본 입력 모드 easy', st0['mode'], 'easy')
+        c.eq('기본 탭 aria-selected true', page.get_attribute('#tabEasy', 'aria-selected'), 'true')
+        c.eq('토큰 탭 aria-selected false', page.get_attribute('#tabTokens', 'aria-selected'), 'false')
+        c.eq('쉬운 모드 패널 보임', page.locator('#panelEasy').is_visible(), True)
+        c.eq('토큰 패널 숨김', page.locator('#panelTokens').is_visible(), False)
+        c.eq('탭 1 라벨', txt(page, '#tabEasy'), '💬 대화량으로 계산 (쉬운 모드)')
+        c.eq('탭 2 라벨', txt(page, '#tabTokens'), '🔢 토큰 직접 입력')
+        c.eq('하루 질문 횟수 기본 20', page.input_value('#dailyQuestions'), '20')
+        c.eq('한 달 사용 일수 기본 25', page.input_value('#daysPerMonth'), '25')
+        c.eq('기본 대화 길이 short', page.evaluate("document.querySelector('input[name=chatLength]:checked').value"), 'short')
+        c.eq('하루 질문 슬라이더 0~200', [page.get_attribute('#dailyQuestionsRange', 'min'), page.get_attribute('#dailyQuestionsRange', 'max')], ['0', '200'])
+        c.eq('한 달 사용 일수 슬라이더 1~31', [page.get_attribute('#daysPerMonthRange', 'min'), page.get_attribute('#daysPerMonthRange', 'max')], ['1', '31'])
+
+        ltxt = page.locator('.length-field').inner_text()
+        for needle in ['짧은 채팅', '질문 ~300 토큰 · 답변 ~400 토큰', '긴 글·요약', '질문 ~1,500 토큰 · 답변 ~800 토큰', '코딩·문서 작업', '질문 ~4,000 토큰 · 답변 ~1,500 토큰']:
+            c.contains(f'대화 길이 옵션 "{needle}"', ltxt, needle)
+        c.contains('가정치 고지', txt(page, '#easyAssumption'), '가정치')
+        c.contains('실제 사용량·컨텍스트 누적 고지', txt(page, '#easyAssumption'), '컨텍스트 누적')
+
+        # 기본 환산: 20회 × 25일 × 300/400 = 150,000 / 200,000
+        prev = txt(page, '#easyPreview')
+        c.contains('미리보기 월 예상 입력', prev, '월 예상 입력 150,000 토큰')
+        c.contains('미리보기 출력 200,000', prev, '출력 200,000 토큰')
+        c.eq('미리보기 data-in-tokens', page.get_attribute('#easyPreview', 'data-in-tokens'), '150000')
+        c.eq('미리보기 data-out-tokens', page.get_attribute('#easyPreview', 'data-out-tokens'), '200000')
+        c.eq('버튼 라벨', txt(page, '#toTokenModeBtn'), '토큰 직접 입력으로 넘겨서 미세 조정')
+
+        load_fixture(page, dataset(), tokens_mode=False)
+        r = result(page)
+        c.eq('쉬운 모드 결과 mode=easy', r['mode'], 'easy')
+        c.eq('기본 환산 입력 150,000', r['inTokens'], 150000)
+        c.eq('기본 환산 출력 200,000', r['outTokens'], 200000)
+        c.close('기본 API $2.30', r['api']['usd'], 2.3)
+        c.close('기본 API 3,220원', r['api']['krw'], 3220.0)
+        c.eq('화면 API 비용 3,220원', txt(page, '#apiCostKrw'), '3,220원')
+        c.contains('판정 API가 월 24,780원 저렴', r['verdict'], 'API가 월 24,780원 저렴해요')
+
+        # 하루 질문 10, 30일, 긴 글·요약 (1,500/800) → 450,000 / 240,000
+        page.fill('#dailyQuestions', '10')
+        page.fill('#daysPerMonth', '30')
+        page.check('input[name="chatLength"][value="long"]')
+        r = result(page)
+        c.eq('10회·30일·긴글 입력 450,000', r['inTokens'], 450000)
+        c.eq('10회·30일·긴글 출력 240,000', r['outTokens'], 240000)
+        c.close('긴글 API $3.30', r['api']['usd'], 3.3)
+        c.eq('긴글 API 4,620원', r['api']['krw'], 4620.0)
+        prev = txt(page, '#easyPreview')
+        c.contains('긴글 미리보기 입력 450,000', prev, '450,000')
+        c.contains('긴글 미리보기 출력 240,000', prev, '240,000')
+
+        # 슬라이더 → 숫자 입력 동기화
+        page.evaluate("() => { const el = document.getElementById('dailyQuestionsRange'); el.value = '25'; el.dispatchEvent(new Event('input', {bubbles: true})); }")
+        c.eq('슬라이더 → 질문 횟수 동기화', page.input_value('#dailyQuestions'), '25')
+        c.eq('슬라이더 변경 반영 25×30×1500=1,125,000', result(page)['inTokens'], 1125000)
+
+        # 코딩·문서 작업 20회 × 25일 → 2,000,000 / 750,000
+        page.fill('#dailyQuestions', '20')
+        page.fill('#daysPerMonth', '25')
+        page.check('input[name="chatLength"][value="coding"]')
+        r = result(page)
+        c.eq('코딩 20회·25일 입력 2,000,000', r['inTokens'], 2000000)
+        c.eq('코딩 20회·25일 출력 750,000', r['outTokens'], 750000)
+        c.close('코딩 API $11.50', r['api']['usd'], 11.5)
+        c.eq('코딩 API 16,100원', txt(page, '#apiCostKrw'), '16,100원')
+
+        # "토큰 직접 입력으로 넘겨서 미세 조정" 버튼
+        page.click('#toTokenModeBtn')
+        c.eq('탭 전환 → 토큰 모드', state(page)['mode'], 'tokens')
+        c.eq('토큰 패널 보임', page.locator('#panelTokens').is_visible(), True)
+        c.eq('쉬운 패널 숨김', page.locator('#panelEasy').is_visible(), False)
+        c.eq('inputTokens 로 넘김 = 2 (M)', page.input_value('#inputTokens'), '2')
+        c.eq('outputTokens 로 넘김 = 0.75 (M)', page.input_value('#outputTokens'), '0.75')
+        r2 = result(page)
+        c.eq('넘긴 뒤 입력 토큰 동일', r2['inTokens'], 2000000)
+        c.eq('넘긴 뒤 출력 토큰 동일', r2['outTokens'], 750000)
+        c.eq('넘긴 뒤 API 비용 동일', r2['api']['krw'], r['api']['krw'])
+
+        # 토큰 직접 미세 조정
+        page.fill('#inputTokens', '3')
+        c.eq('미세 조정 후 입력 3,000,000', result(page)['inTokens'], 3000000)
+
+        # 탭 클릭으로 쉬운 모드 복귀 (쉬운 입력값 유지)
+        page.click('#tabEasy')
+        c.eq('탭 클릭 복귀 easy', state(page)['mode'], 'easy')
+        c.eq('복귀 시 easy 값 유지 2,000,000', result(page)['inTokens'], 2000000)
+
+        # 쉬운 모드 검증: 한 달 사용 일수 32 → 차단
+        page.fill('#daysPerMonth', '32')
+        r3 = result(page)
+        c.eq('일수 32 범위 초과 차단', r3['validInputs'], False)
+        c.eq('결과 오류 표시', page.locator('#resultError').is_visible(), True)
+        c.contains('일수 오류 안내', page.locator('#daysPerMonthError').inner_text(), '1~31')
+        c.eq('미세조정 버튼 비활성', page.locator('#toTokenModeBtn').is_disabled(), True)
+        page.fill('#daysPerMonth', '25')
+        c.eq('일수 복구 후 계산 재개', result(page)['validInputs'], True)
+        c.eq('미세조정 버튼 재활성', page.locator('#toTokenModeBtn').is_disabled(), False)
+        c.eq('쉬운 모드 pageerror 0', errs, [])
+        shot(page, 'v2-easy-desktop-1280.png', shots, full_page=False)
+    finally:
+        ctx.close()
+
+
+# ---------------------------------------------------------------------------
+# ⑬(v2) "내 토큰 사용량 어디서 보나요?" 접이식 가이드 렌더링 + FAQ 연결
+# ---------------------------------------------------------------------------
+def t13(browser, c, shots):
+    ctx, page, errs, _ = open_page(browser, today=TODAY)
+    try:
+        c.eq('가이드가 입력 패널 안에 있음', page.locator('.inputs-panel #tokenUsageGuide').count(), 1)
+        c.eq('가이드 summary 문구', txt(page, '#tokenUsageGuide summary'), '내 토큰 사용량 어디서 보나요?')
+        c.eq('가이드 기본 접힘(open=false)', page.evaluate("document.getElementById('tokenUsageGuide').open"), False)
+        c.eq('접힌 상태 본문 안 보임', page.locator('#tokenUsageGuide .token-guide-body').is_visible(), False)
+
+        page.click('#tokenUsageGuide summary')
+        c.eq('클릭 후 펼쳐짐', page.evaluate("document.getElementById('tokenUsageGuide').open"), True)
+        c.eq('펼친 본문 보임', page.locator('#tokenUsageGuide .token-guide-body').is_visible(), True)
+        body = txt(page, '#tokenUsageGuide')
+        for needle in ['OpenAI API', 'Anthropic API', 'Google AI Studio', '로그인 필요', '구독만', 'API 사용량이 0원', '숫자가 안 뜹니다', '대화량으로 계산']:
+            c.contains(f'가이드 문구 "{needle}"', body, needle)
+
+        links = page.eval_on_selector_all('#tokenUsageGuide a', "els => els.map(a => ({href: a.getAttribute('href'), text: a.innerText.trim(), target: a.target, rel: a.rel}))")
+        hrefs = [l['href'] for l in links]
+        for url in ['https://platform.openai.com/usage', 'https://platform.claude.com/settings/usage', 'https://console.anthropic.com/', 'https://aistudio.google.com/']:
+            c.check(f'공식 사용량 링크 {url}', url in hrefs, hrefs)
+        ext = [l for l in links if l['href'].startswith('https://')]
+        c.check('외부 링크 모두 새 탭 + noopener', all(l['target'] == '_blank' and 'noopener' in (l['rel'] or '') for l in ext), ext)
+        c.contains('가이드에서 쉬운 모드로 연결', body, '대화량으로 계산')
+
+        # FAQ 연결
+        faq_summaries = [t.strip() for t in page.locator('.faq summary').all_inner_texts()]
+        c.check('FAQ에 "내 토큰 사용량 어디서 보나요?" 질문', '내 토큰 사용량 어디서 보나요?' in faq_summaries, faq_summaries)
+        c.check('FAQ에서 가이드로 가는 링크', page.locator('.faq a[href="#tokenUsageGuide"]').count() >= 1, page.locator('.faq a[href="#tokenUsageGuide"]').count())
+        faq_txt = page.locator('.faq').text_content()
+        for needle in ['내 토큰 사용량 어디서 보나요?', 'platform.openai.com/usage', 'platform.claude.com/settings/usage', 'aistudio.google.com']:
+            c.contains(f'FAQ 토큰 안내 "{needle}"', faq_txt, needle)
+        c.eq('가이드 pageerror 0', errs, [])
+    finally:
+        ctx.close()
+
+
+# ---------------------------------------------------------------------------
+# ⑭(v2) Gemini 3.8 Flash 기준일 단가 토글 (2026-12-31까지 특가 ↔ 2027-01-01부터 정상가)
+# ---------------------------------------------------------------------------
+def t14(browser, c, shots):
+    ctx, page, errs, _ = open_page(browser, today=TODAY)
+    try:
+        page.evaluate("() => window.LLMCalc.setInputs({in:'3', out:'0.5', inUnit:'M', outUnit:'M', fx:'1400'})")
+        page.select_option('#modelSelect', GEMINI_KEY)
+        c.eq('기준일 토글 표시', page.locator('#geminiBasisToggle').is_visible(), True)
+        c.eq('기본 기준일 auto → promo (2026-12-22)', state(page)['resolvedBasisId'], 'promo')
+        c.eq('promo 버튼 aria-pressed true', page.get_attribute('#geminiBasisToggle .basis-btn[data-basis="promo"]', 'aria-pressed'), 'true')
+        c.eq('기준일 버튼 2개', page.locator('#geminiBasisToggle .basis-btn').count(), 2)
+        btxt = page.locator('#geminiBasisToggle').inner_text()
+        for needle in ['2026-12-31까지 특가', '입 $0.75 / 출 $3.75', '2027-01-01부터 정상가', '입 $1.5 / 출 $7.5', '선택 기준일 단가의 월 환산']:
+            c.contains(f'기준일 토글 문구 "{needle}"', btxt, needle)
+
+        r = result(page)
+        c.close('특가 API 3M*0.75+0.5M*3.75=$4.125', r['api']['usd'], 4.125)
+        c.eq('특가 화면 5,775원', txt(page, '#apiCostKrw'), '5,775원')
+
+        # 2027-01-01부터 정상가로 전환
+        page.click('#geminiBasisToggle .basis-btn[data-basis="regular"]')
+        c.eq('regular 선택 state', state(page)['priceBasis'], 'regular')
+        c.eq('regular 버튼 aria-pressed true', page.get_attribute('#geminiBasisToggle .basis-btn[data-basis="regular"]', 'aria-pressed'), 'true')
+        r = result(page)
+        c.close('정상가 API 3M*1.5+0.5M*7.5=$8.25', r['api']['usd'], 8.25)
+        c.eq('정상가 KRW 11,550원', r['api']['krw'], 11550.0)
+        c.eq('정상가 화면 11,550원', txt(page, '#apiCostKrw'), '11,550원')
+        c.contains('결과 출처에 적용 단가', txt(page, '#resultSources'), '2027-01-01부터 정상가')
+        c.contains('결과 출처에 선택 기준일 단가의 월 환산', txt(page, '#resultSources'), '선택 기준일 단가의 월 환산')
+        row = page.locator('tr[data-model-key="google|gemini-3.8-flash|standard-paid-promo"]')
+        c.eq('표 입력 단가 $1.5 반영', row.locator('td[data-label="입력 ($/1M)"]').inner_text().strip(), '$1.5')
+        c.eq('표 출력 단가 $7.5 반영', row.locator('td[data-label="출력 ($/1M)"]').inner_text().strip(), '$7.5')
+
+        # 다시 특가로 전환
+        page.click('#geminiBasisToggle .basis-btn[data-basis="promo"]')
+        r = result(page)
+        c.close('특가 복귀 API $4.125', r['api']['usd'], 4.125)
+        c.eq('특가 복귀 화면 5,775원', txt(page, '#apiCostKrw'), '5,775원')
+        row = page.locator('tr[data-model-key="google|gemini-3.8-flash|standard-paid-promo"]')
+        c.eq('표 입력 단가 $0.75 복귀', row.locator('td[data-label="입력 ($/1M)"]').inner_text().strip(), '$0.75')
+
+        # 다른 모델 선택 시 토글 숨김
+        page.select_option('#modelSelect', DEFAULT_MODEL)
+        c.eq('다른 모델에서 기준일 토글 숨김', page.locator('#geminiBasisToggle').is_visible(), False)
+
+        # auto 기준일: 2027-01-01 → regular, 2026-12-31 → promo
+        page.evaluate("() => window.LLMCalc.setPriceBasis('auto')")
+        page.select_option('#modelSelect', GEMINI_KEY)
+        page.evaluate("() => window.LLMCalc.setToday('2027-01-01')")
+        c.eq('2027-01-01 auto → regular', state(page)['resolvedBasisId'], 'regular')
+        c.close('2027-01-01 기본 정상가 $8.25', result(page)['api']['usd'], 8.25)
+        page.evaluate("() => window.LLMCalc.setToday('2026-12-31')")
+        c.eq('2026-12-31 auto → promo', state(page)['resolvedBasisId'], 'promo')
+        c.close('2026-12-31 기본 특가 $4.125', result(page)['api']['usd'], 4.125)
+
+        # datePricing 검증: 잘못된 기준일 단가는 재확인 필요
+        bad = page.evaluate("""() => {
+          const base = {provider:'t', modelId:'dp-model', displayName:'DP', tier:'s', currency:'USD', unitTokens:1000000,
+            input:1, output:2, cacheRead:null, cacheWrite:null, verifiedAt:'2026-12-22', sourceUrl:'https://example.com', status:'verified'};
+          const badRec = Object.assign({}, base, {datePricing:[{id:'a', label:'A', input:1, output:2}]});
+          const badRec2 = Object.assign({}, base, {datePricing:[{id:'a', label:'A', from:'2026-13-99', input:1, output:2},{id:'b', label:'B', input:2, output:4}]});
+          return [window.LLMCalc.validateRecords([badRec], 'api', '2026-12-22')[0],
+                  window.LLMCalc.validateRecords([badRec2], 'api', '2026-12-22')[0]].map(e => ({valid: e.valid, reasons: e.reasons}));
+        }""")
+        c.eq('datePricing 항목 1개 → 무효', bad[0]['valid'], False)
+        c.check('datePricing 오류 사유', any('datePricing' in r for r in bad[0]['reasons']), bad[0]['reasons'])
+        c.eq('datePricing 날짜 형식 오류 → 무효', bad[1]['valid'], False)
+        c.eq('기준일 토글 pageerror 0', errs, [])
+    finally:
+        ctx.close()
+
+
+# ---------------------------------------------------------------------------
+# ⑮(v2) 팀 검수 4건 문구 — Short/100k 가정 · 출력 라벨 · 구독 API 크레딧 차감 전 비교
+# ---------------------------------------------------------------------------
+def t15(browser, c, shots):
+    ctx, page, errs, _ = open_page(browser, today=TODAY)
+    try:
+        # ③ 출력 토큰 라벨
+        page.click('#tabTokens')
+        c.eq('출력 토큰 라벨 정확히', txt(page, 'label[for="outputTokens"]'), '월 과금 출력 토큰 (추론 포함 시 합산)')
+
+        # ① 모든 요청이 Short / 100k 이하 가정 (입력 영역 바로 아래, 눈에 띄게)
+        c.eq('Short/100k 고지 표시', page.locator('#shortContextNotice').is_visible(), True)
+        c.eq('Short/100k 고지가 입력 패널 안', page.locator('.inputs-panel #shortContextNotice').count(), 1)
+        notice = txt(page, '#shortContextNotice')
+        for needle in ['모든 요청이 Short', '100k 이하', '가정', 'Long', '초과 구간']:
+            c.contains(f'Short/100k 고지 "{needle}"', notice, needle)
+
+        # ④ 구독 API 크레딧 차감 전 비교 + ① 결과 고지 (결과 패널 하단 noticeBox)
+        c.eq('고지 박스가 결과 패널 안', page.locator('#resultPanel #noticeBox').count(), 1)
+        nbox = txt(page, '#noticeBox')
+        for needle in ['구독 API 크레딧 차감 전 비교', 'Claude Max', 'Claude Ultra', '$100', '$200', '100k 이하', 'Short', '추론 포함 시 합산', 'Long']:
+            c.contains(f'결과 고지 "{needle}"', nbox, needle)
+        c.eq('결과 고지 박스 표시', page.locator('#noticeBox').is_visible(), True)
+        c.eq('문구 4건 pageerror 0', errs, [])
+    finally:
+        ctx.close()
+
+
+# ---------------------------------------------------------------------------
+# ⑯(v2) PWA — manifest·아이콘·서비스 워커 등록 오류 0 · _headers(Cloudflare Pages)
+# ---------------------------------------------------------------------------
+def t16(browser, c, shots):
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR')
+    page = ctx.new_page()
+    page_errors = []
+    console_errors = []
+    page.on('pageerror', lambda e: page_errors.append(str(e)))
+    page.on('console', lambda m: console_errors.append(m.text) if m.type == 'error' else None)
+    try:
+        page.goto(f'{BASE}/?today={TODAY}', wait_until='load')
+        wait_ready(page)
+
+        c.eq('theme-color meta #2563eb', page.get_attribute('meta[name="theme-color"]', 'content'), '#2563eb')
+        manifest_href = page.evaluate("document.querySelector('link[rel=\"manifest\"]').href")
+        c.check('manifest 링크 연결', manifest_href.endswith('/manifest.json'), manifest_href)
+        apple_href = page.evaluate("document.querySelector('link[rel=\"apple-touch-icon\"]').href")
+        c.check('apple-touch-icon 연결', apple_href.endswith('/icons/apple-touch-icon.png'), apple_href)
+        c.eq('apple-mobile-web-app-capable', page.get_attribute('meta[name="apple-mobile-web-app-capable"]', 'content'), 'yes')
+
+        m = page.evaluate("async () => (await fetch(document.querySelector('link[rel=\"manifest\"]').href)).json()")
+        c.eq('manifest name', m.get('name'), 'LLM API 요금 계산기')
+        c.eq('manifest short_name', m.get('short_name'), 'LLM 계산기')
+        c.eq('manifest display', m.get('display'), 'standalone')
+        c.eq('manifest theme_color', m.get('theme_color'), '#2563eb')
+        c.eq('manifest background_color', m.get('background_color'), '#ffffff')
+        c.eq('manifest start_url 상대경로', m.get('start_url'), './')
+        c.eq('manifest scope 상대경로', m.get('scope'), './')
+        icons = m.get('icons') or []
+        c.eq('manifest 아이콘 4개', len(icons), 4)
+        c.eq('manifest 아이콘 사이즈 192/512', sorted({i.get('sizes') for i in icons}), ['192x192', '512x512'])
+        purposes = sorted({i.get('purpose') for i in icons})
+        c.check('manifest 아이콘 purpose any+maskable', 'any' in purposes and 'maskable' in purposes, purposes)
+        c.check('manifest 아이콘 src 상대경로 icons/', all(str(i.get('src', '')).startswith('icons/') for i in icons), [i.get('src') for i in icons])
+
+        for ic in icons:
+            with urllib.request.urlopen(BASE + '/' + ic['src'], timeout=15) as r:
+                data = r.read()
+                status = r.status
+            w, h = struct.unpack('>II', data[16:24]) if data[:8] == b'\x89PNG\r\n\x1a\n' else (0, 0)
+            c.check(f"아이콘 {ic['src']} 200·PNG {ic['sizes']}", status == 200 and f'{w}x{h}' == ic['sizes'], {'status': status, 'dim': f'{w}x{h}'})
+        with urllib.request.urlopen(BASE + '/icons/apple-touch-icon.png', timeout=15) as r:
+            adata = r.read()
+        aw, ah = struct.unpack('>II', adata[16:24])
+        c.eq('apple-touch-icon 180x180', (aw, ah), (180, 180))
+
+        headers_txt = urllib.request.urlopen(BASE + '/_headers', timeout=15).read().decode('utf-8')
+        for needle in ['X-Content-Type-Options: nosniff', 'X-Frame-Options: DENY', 'Referrer-Policy:', 'Permissions-Policy:', '/prices.json', 'Cache-Control: no-cache, must-revalidate']:
+            c.contains(f'_headers "{needle}"', headers_txt, needle)
+
+        # 서비스 워커 등록
+        page.wait_for_function("() => window.LLMCalc.getState().swRegistered === true", timeout=15000)
+        st = state(page)
+        c.eq('서비스 워커 등록 성공', st['swRegistered'], True)
+        c.eq('서비스 워커 등록 오류 없음', st['swError'], None)
+        regs = page.evaluate("async () => (await navigator.serviceWorker.getRegistrations()).map(r => ({scope: r.scope, ok: !!(r.active || r.waiting || r.installing)}))")
+        c.check('getRegistrations ≥ 1', len(regs) >= 1, regs)
+        c.check('SW scope = 로컬 루트', any(r['scope'].rstrip('/') == BASE.rstrip('/') for r in regs), regs)
+        page.wait_for_function("async () => { const r = await navigator.serviceWorker.ready; return !!(r && (r.active || r.waiting)); }", timeout=15000)
+        cache_info = page.evaluate("""async () => {
+          const keys = await caches.keys();
+          const out = {keys, urls: []};
+          if (keys.length) {
+            const cache = await caches.open(keys[0]);
+            const reqs = await cache.keys();
+            out.urls = reqs.map(r => new URL(r.url).pathname);
+          }
+          return out;
+        }""")
+        urls = cache_info['urls']
+        c.check('SW 캐시 생성', len(cache_info['keys']) >= 1, cache_info['keys'])
+        for asset in ['/index.html', '/styles.css', '/app.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png']:
+            c.check(f'사전 캐시에 {asset}', any(u.endswith(asset) for u in urls), urls)
+        c.check('prices.json은 사전 캐시에 없음(네트워크 우선)', not any(u.endswith('/prices.json') for u in urls), urls)
+
+        # 새로고침(서비스 워커 제어) 후 prices.json 성공 시 캐시에 저장되는지 확인
+        page.reload(wait_until='load')
+        wait_ready(page)
+        page.wait_for_timeout(800)
+        cached_after = page.evaluate("""async () => {
+          const keys = await caches.keys();
+          for (const k of keys) {
+            const cache = await caches.open(k);
+            const reqs = await cache.keys();
+            if (reqs.some(r => new URL(r.url).pathname.endsWith('/prices.json'))) return true;
+          }
+          return false;
+        }""")
+        c.eq('SW가 prices.json을 네트워크에서 가져와 캐시함', cached_after, True)
+
+        c.eq('페이지 예외 0건', page_errors, [])
+        c.eq('콘솔 오류 0건', console_errors, [])
+    finally:
+        ctx.close()
+
+
+# ---------------------------------------------------------------------------
+# ⑰(v2) v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0 (쉬운 모드·가이드 펼침·기준일 토글)
+# ---------------------------------------------------------------------------
+def t17(browser, c, shots):
+    def dims(page):
+        return page.evaluate("() => ({iw: window.innerWidth, dw: document.documentElement.scrollWidth, bw: document.body.scrollWidth})")
+
+    # ---- 모바일 390px ----
+    ctx, page, errs, _ = open_page(browser, viewport={'width': 390, 'height': 844}, today=TODAY)
+    try:
+        page.evaluate('window.scrollTo(0, 0)')
+        shot(page, 'v2-mobile-390-top.png', shots, full_page=False)
+        d = dims(page)
+        c.check('v2 모바일 390 쉬운 모드: 가로 스크롤 없음', d['dw'] <= d['iw'] and d['bw'] <= d['iw'], d)
+        c.eq('v2 모바일 390: 쉬운 모드 패널 보임', page.locator('#panelEasy').is_visible(), True)
+        page.click('#tokenUsageGuide summary')
+        page.wait_for_timeout(100)
+        d = dims(page)
+        c.check('v2 모바일 390 가이드 펼침: 가로 스크롤 없음', d['dw'] <= d['iw'] and d['bw'] <= d['iw'], d)
+        page.click('#tokenUsageGuide summary')
+        page.click('#tabTokens')
+        page.select_option('#modelSelect', GEMINI_KEY)
+        page.wait_for_timeout(100)
+        c.eq('v2 모바일 390: 기준일 토글 보임', page.locator('#geminiBasisToggle').is_visible(), True)
+        d = dims(page)
+        c.check('v2 모바일 390 기준일 토글: 가로 스크롤 없음', d['dw'] <= d['iw'] and d['bw'] <= d['iw'], d)
+        page.click('#geminiBasisToggle .basis-btn[data-basis="regular"]')
+        page.wait_for_timeout(100)
+        d = dims(page)
+        c.check('v2 모바일 390 정상가 전환: 가로 스크롤 없음', d['dw'] <= d['iw'] and d['bw'] <= d['iw'], d)
+        page.locator('#geminiBasisToggle').scroll_into_view_if_needed()
+        shot(page, 'v2-mobile-390-gemini-toggle.png', shots, full_page=False)
+        page.evaluate('window.scrollTo(0, 0)')
+        shot(page, 'v2-mobile-390-full.png', shots, full_page=True)
+        c.eq('v2 모바일 390: pageerror 0', errs, [])
+    finally:
+        ctx.close()
+
+    # ---- 데스크톱 1280px ----
+    ctx, page, errs, _ = open_page(browser, viewport={'width': 1280, 'height': 900}, today=TODAY)
+    try:
+        page.evaluate('window.scrollTo(0, 0)')
+        shot(page, 'v2-desktop-1280-top.png', shots, full_page=False)
+        d = dims(page)
+        c.check('v2 데스크톱 1280 쉬운 모드: 가로 스크롤 없음', d['dw'] <= d['iw'] and d['bw'] <= d['iw'], d)
+        page.click('#tokenUsageGuide summary')
+        page.wait_for_timeout(100)
+        d = dims(page)
+        c.check('v2 데스크톱 1280 가이드 펼침: 가로 스크롤 없음', d['dw'] <= d['iw'] and d['bw'] <= d['iw'], d)
+        page.click('#tokenUsageGuide summary')
+        page.click('#tabTokens')
+        page.select_option('#modelSelect', GEMINI_KEY)
+        page.wait_for_timeout(100)
+        d = dims(page)
+        c.check('v2 데스크톱 1280 기준일 토글: 가로 스크롤 없음', d['dw'] <= d['iw'] and d['bw'] <= d['iw'], d)
+        shot(page, 'v2-desktop-1280-gemini-toggle.png', shots, full_page=False)
+        page.evaluate('window.scrollTo(0, 0)')
+        shot(page, 'v2-desktop-1280-full.png', shots, full_page=True)
+        c.eq('v2 데스크톱 1280: pageerror 0', errs, [])
+    finally:
+        ctx.close()
+
+
 def main():
     global BASE
     SHOT_DIR.mkdir(parents=True, exist_ok=True)
@@ -968,6 +1391,12 @@ def main():
         ('⑨ 모바일 390·데스크톱 1280 계산·고지·관심 클릭 + 스크린샷', t9),
         ('⑩(보너스) prices.json 로드 실패 → 재확인 필요·확정 비교 제외', t10),
         ('⑪(보너스) 실데이터 무결성·메타/카피 계약·GA4 훅·프리셋·환율', t11),
+        ('⑫(v2) 쉬운 모드 대화량 환산·기본 탭·탭 전환·토큰으로 미세 조정', t12),
+        ('⑬(v2) 내 토큰 사용량 가이드 렌더링·접이식·FAQ 연결', t13),
+        ('⑭(v2) Gemini 3.8 Flash 기준일 토글(특가↔정상가)·날짜 기본값', t14),
+        ('⑮(v2) 팀 검수 4건 문구(Short/100k·출력 라벨·크레딧 차감 전)', t15),
+        ('⑯(v2) PWA manifest·아이콘·서비스 워커 등록 오류 0 + _headers', t16),
+        ('⑰(v2) v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0', t17),
     ]
     try:
         with sync_playwright() as p:

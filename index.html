@@ -15,6 +15,13 @@
   <meta name="twitter:title" content="LLM API 요금 계산기 | 구독 vs API, 내 사용량으론 뭐가 쌀까?">
   <meta name="twitter:description" content="월 입력·출력 토큰과 환율로 모델별 API 비용을 원화로 계산하고 구독 플랜과 비교합니다. 가격 검증일과 공식 출처 표시.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LLM 계산기">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -45,43 +52,98 @@
       <!-- ===== 입력 ===== -->
       <section class="panel inputs-panel" aria-labelledby="inputTitle">
         <h2 id="inputTitle">1. 사용량 입력</h2>
-        <div class="presets" role="group" aria-label="빠른 프리셋">
-          <button type="button" class="chip preset" data-preset="light" aria-pressed="false">가벼운 개인</button>
-          <button type="button" class="chip preset" data-preset="coding" aria-pressed="false">매일 코딩</button>
-          <button type="button" class="chip preset" data-preset="agent" aria-pressed="false">헤비 에이전트</button>
-        </div>
-        <p class="hint">토큰 수를 모르면 대략값으로 시작해도 돼요. 결과는 입력값을 바꿀 때마다 다시 계산됩니다.</p>
 
-        <div class="field" id="fieldInput">
-          <label for="inputTokens">월 입력 토큰</label>
-          <div class="input-row">
-            <input id="inputTokens" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
-                   placeholder="예: 3" aria-describedby="inputTokensHelp inputTokensError">
-            <div class="unit-toggle" role="group" aria-label="월 입력 토큰 단위">
-              <button type="button" class="unit-btn active" data-target="input" data-unit="M" aria-pressed="true">M (백만)</button>
-              <button type="button" class="unit-btn" data-target="input" data-unit="count" aria-pressed="false">개</button>
-            </div>
-          </div>
-          <p class="field-help" id="inputTokensHelp">M = 백만 토큰 (1 = 1,000,000 토큰) · 개 = 1토큰 단위 정수</p>
-          <p class="field-error" id="inputTokensError" role="alert" hidden></p>
+        <div class="mode-tabs" role="tablist" aria-label="사용량 입력 방식">
+          <button type="button" class="mode-tab active" id="tabEasy" role="tab" aria-selected="true" aria-controls="panelEasy">💬 대화량으로 계산 (쉬운 모드)</button>
+          <button type="button" class="mode-tab" id="tabTokens" role="tab" aria-selected="false" aria-controls="panelTokens" tabindex="-1">🔢 토큰 직접 입력</button>
         </div>
 
-        <div class="field" id="fieldOutput">
-          <label for="outputTokens">월 출력 토큰</label>
-          <div class="input-row">
-            <input id="outputTokens" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
-                   placeholder="예: 0.5" aria-describedby="outputTokensHelp outputTokensError">
-            <div class="unit-toggle" role="group" aria-label="월 출력 토큰 단위">
-              <button type="button" class="unit-btn active" data-target="output" data-unit="M" aria-pressed="true">M (백만)</button>
-              <button type="button" class="unit-btn" data-target="output" data-unit="count" aria-pressed="false">개</button>
+        <!-- 쉬운 모드: 대화량으로 계산 -->
+        <div class="mode-panel" id="panelEasy" role="tabpanel" aria-labelledby="tabEasy">
+          <div class="field">
+            <label for="dailyQuestions">하루 질문 횟수</label>
+            <div class="range-row">
+              <input id="dailyQuestionsRange" type="range" min="0" max="200" step="1" value="20" aria-label="하루 질문 횟수 슬라이더">
+              <div class="num-with-unit">
+                <input id="dailyQuestions" type="number" min="0" max="200" step="1" value="20" inputmode="numeric" aria-describedby="dailyQuestionsError">
+                <span>회</span>
+              </div>
             </div>
+            <p class="field-error" id="dailyQuestionsError" role="alert" hidden></p>
           </div>
-          <p class="field-help" id="outputTokensHelp">M = 백만 토큰 (1 = 1,000,000 토큰) · 개 = 1토큰 단위 정수</p>
-          <p class="field-error" id="outputTokensError" role="alert" hidden></p>
+
+          <div class="field">
+            <label for="daysPerMonth">한 달 사용 일수</label>
+            <div class="range-row">
+              <input id="daysPerMonthRange" type="range" min="1" max="31" step="1" value="25" aria-label="한 달 사용 일수 슬라이더">
+              <div class="num-with-unit">
+                <input id="daysPerMonth" type="number" min="1" max="31" step="1" value="25" inputmode="numeric" aria-describedby="daysPerMonthError">
+                <span>일</span>
+              </div>
+            </div>
+            <p class="field-error" id="daysPerMonthError" role="alert" hidden></p>
+          </div>
+
+          <fieldset class="field length-field">
+            <legend>보통 대화 길이 <span class="legend-sub">(가정치)</span></legend>
+            <label class="length-option">
+              <input type="radio" name="chatLength" value="short" checked>
+              <span class="len-text"><strong class="len-title">짧은 채팅</strong><span class="len-desc">질문 ~300 토큰 · 답변 ~400 토큰</span></span>
+            </label>
+            <label class="length-option">
+              <input type="radio" name="chatLength" value="long">
+              <span class="len-text"><strong class="len-title">긴 글·요약</strong><span class="len-desc">질문 ~1,500 토큰 · 답변 ~800 토큰</span></span>
+            </label>
+            <label class="length-option">
+              <input type="radio" name="chatLength" value="coding">
+              <span class="len-text"><strong class="len-title">코딩·문서 작업</strong><span class="len-desc">질문 ~4,000 토큰 · 답변 ~1,500 토큰</span></span>
+            </label>
+          </fieldset>
+
+          <div class="easy-preview" id="easyPreview" aria-live="polite">월 예상 입력 — 토큰 · 출력 — 토큰</div>
+          <button type="button" class="btn-secondary" id="toTokenModeBtn">토큰 직접 입력으로 넘겨서 미세 조정</button>
+          <p class="assumption-note" id="easyAssumption">대화 길이별 토큰 수는 가정치이며, 실제 사용량·컨텍스트 누적에 따라 달라질 수 있어요.</p>
+        </div>
+
+        <!-- 토큰 직접 입력 -->
+        <div class="mode-panel" id="panelTokens" role="tabpanel" aria-labelledby="tabTokens" hidden>
+          <div class="presets" role="group" aria-label="빠른 프리셋">
+            <button type="button" class="chip preset" data-preset="light" aria-pressed="false">가벼운 개인</button>
+            <button type="button" class="chip preset" data-preset="coding" aria-pressed="false">매일 코딩</button>
+            <button type="button" class="chip preset" data-preset="agent" aria-pressed="false">헤비 에이전트</button>
+          </div>
+
+          <div class="field" id="fieldInput">
+            <label for="inputTokens">월 입력 토큰</label>
+            <div class="input-row">
+              <input id="inputTokens" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
+                     placeholder="예: 3" aria-describedby="inputTokensHelp inputTokensError">
+              <div class="unit-toggle" role="group" aria-label="월 입력 토큰 단위">
+                <button type="button" class="unit-btn active" data-target="input" data-unit="M" aria-pressed="true">M (백만)</button>
+                <button type="button" class="unit-btn" data-target="input" data-unit="count" aria-pressed="false">개</button>
+              </div>
+            </div>
+            <p class="field-help" id="inputTokensHelp">M = 백만 토큰 · 개 = 1토큰 단위 정수</p>
+            <p class="field-error" id="inputTokensError" role="alert" hidden></p>
+          </div>
+
+          <div class="field" id="fieldOutput">
+            <label for="outputTokens">월 과금 출력 토큰 (추론 포함 시 합산)</label>
+            <div class="input-row">
+              <input id="outputTokens" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
+                     placeholder="예: 0.5" aria-describedby="outputTokensHelp outputTokensError">
+              <div class="unit-toggle" role="group" aria-label="월 출력 토큰 단위">
+                <button type="button" class="unit-btn active" data-target="output" data-unit="M" aria-pressed="true">M (백만)</button>
+                <button type="button" class="unit-btn" data-target="output" data-unit="count" aria-pressed="false">개</button>
+              </div>
+            </div>
+            <p class="field-help" id="outputTokensHelp">M = 백만 토큰 · 개 = 1토큰 단위 정수</p>
+            <p class="field-error" id="outputTokensError" role="alert" hidden></p>
+          </div>
         </div>
 
         <div class="field" id="fieldFx">
-          <label for="fxRate">환율 (원/달러, 직접 수정 가능)</label>
+          <label for="fxRate">환율 (원/달러)</label>
           <div class="input-row fx-row">
             <span class="prefix" aria-hidden="true">₩</span>
             <input id="fxRate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
@@ -95,6 +157,7 @@
           <label for="modelSelect">API 모델 선택</label>
           <select id="modelSelect" aria-describedby="modelNote"></select>
           <div id="modelNote" class="note-box" hidden></div>
+          <div id="geminiBasisToggle" class="basis-toggle" hidden></div>
         </div>
 
         <div class="field">
@@ -102,6 +165,26 @@
           <select id="planSelect" aria-describedby="planNote"></select>
           <div id="planNote" class="note-box subtle" hidden></div>
         </div>
+
+        <!-- 검수 ①: Short / 100k 이하 가정 고지 (입력 영역 바로 아래) -->
+        <div class="assumption-banner" id="shortContextNotice" role="note">
+          <strong>모든 요청이 Short / 100k 이하 가정</strong>
+          <span>모든 요청이 Short(짧은 컨텍스트) · 100k 이하 구간이라고 가정합니다. Long(장문 컨텍스트)·100k 초과 구간은 별도 단가입니다.</span>
+        </div>
+
+        <!-- 토큰 확인 가이드 -->
+        <details class="token-guide" id="tokenUsageGuide">
+          <summary>내 토큰 사용량 어디서 보나요?</summary>
+          <div class="token-guide-body">
+            <p>제공사 사용량 대시보드 (로그인 필요)</p>
+            <ul>
+              <li><strong>OpenAI API</strong>: <a href="https://platform.openai.com/usage" target="_blank" rel="noopener noreferrer">platform.openai.com/usage</a></li>
+              <li><strong>Anthropic API</strong>: <a href="https://platform.claude.com/settings/usage" target="_blank" rel="noopener noreferrer">platform.claude.com/settings/usage</a> (또는 <a href="https://console.anthropic.com/" target="_blank" rel="noopener noreferrer">console.anthropic.com</a>)</li>
+              <li><strong>Google AI Studio</strong>: <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">aistudio.google.com</a></li>
+            </ul>
+            <p class="token-guide-note">ChatGPT·Claude·Gemini <strong>구독만</strong> 쓰시는 분은 API 사용량이 0원이라 위 대시보드에 숫자가 안 뜹니다. <a href="#tabEasy">대화량으로 계산</a> 모드로 어림잡아 비교해 보세요.</p>
+          </div>
+        </details>
       </section>
 
       <!-- ===== 결과 ===== -->
@@ -145,11 +228,13 @@
         </div>
 
         <aside class="notice" id="noticeBox" aria-label="비교 전 꼭 확인해 주세요">
-          <h3>⚠ 꼭 확인해 주세요</h3>
+          <h3>꼭 확인해 주세요</h3>
           <ul>
-            <li>구독과 API는 별도 청구 상품입니다. 이 계산기는 기능·한도·사용량이 같다고 가정한 비용 비교이며, 실제 청구액은 캐시·배치·추론 토큰·세금·환율에 따라 달라질 수 있습니다.</li>
-            <li>가격 정보는 모델별 검증일과 공식 출처를 함께 표시합니다. 검증 기한(7일)이 지났거나 미래 날짜·미검증·단종·출처 누락·확인 실패 가격은 ‘재확인 필요’로 표시하고 확정 비교에서 제외합니다.</li>
-            <li>v1은 텍스트 일반 과금만 계산합니다. 캐시·배치·도구 호출·추론 토큰·세금은 포함되지 않았습니다.</li>
+            <li>구독과 API는 별도 청구 상품입니다. 기능·한도·사용량이 같다고 가정한 단순 가격 비교이며, 실제 청구액은 캐시·배치·추론 토큰·세금·환율에 따라 달라질 수 있습니다.</li>
+            <li>검증일 7일 경과·미래 날짜·미검증·단종·출처 누락 가격은 ‘재확인 필요’로 표시하고 확정 비교에서 제외합니다.</li>
+            <li id="shortContextNoticeResult">모든 요청이 Short / 100k 이하 구간이라고 가정합니다. Long(장문 컨텍스트)·100k 초과 구간은 별도 단가입니다.</li>
+            <li id="creditNotice">구독 API 크레딧 차감 전 비교입니다. (예: Claude Max 월 $100, Claude Ultra 월 $200 API 크레딧 미차감)</li>
+            <li>v2는 텍스트 일반 과금만 계산합니다. 캐시·배치·도구 호출·세금은 제외하며, 추론 토큰이 과금되면 ‘월 과금 출력 토큰 (추론 포함 시 합산)’에 합산해 입력해 주세요.</li>
           </ul>
         </aside>
       </section>
@@ -158,7 +243,7 @@
     <!-- ===== 모델별 비교표 ===== -->
     <section class="panel table-panel" id="compareSection" aria-labelledby="compareTitle">
       <h2 id="compareTitle">모델별 단가 비교표</h2>
-      <p class="section-sub">공식 가격표 기준 Standard tier(짧은 컨텍스트) 입력·출력 단가입니다. 단가는 1M(백만) 토큰당 금액이며, 캐시 단가는 참고용으로 표시하고 v1 계산에는 넣지 않습니다. 0원과 미확인(null)은 구분해서 표시합니다.</p>
+      <p class="section-sub">공식 가격표 기준 Standard tier(짧은 컨텍스트), 1M 토큰당 단가입니다. 캐시 단가는 참고용이며 계산에는 넣지 않습니다.</p>
       <div class="table-wrap">
         <table class="price-table" id="priceTable">
           <caption>API 모델 전체 · 2026-12-22 검증 기준 · 7일 초과 시 자동으로 ‘재확인 필요’ 표시</caption>
@@ -218,6 +303,10 @@
           <summary>가격은 언제 다시 확인하나요?</summary>
           <p>공식 가격표를 기준으로 7일마다 재검증하고 모델별 검증일을 표시해요. 검증일이 7일을 넘기거나, 미래 날짜·미검증·단종·출처 누락인 가격은 ‘재확인 필요’로 바꿔 확정 비교에서 제외합니다. 유리한 쪽으로 판정하지 않도록 하기 위해서예요.</p>
         </details>
+        <details>
+          <summary>내 토큰 사용량 어디서 보나요?</summary>
+          <p>API를 쓰고 있다면 각 제공사 사용량 대시보드에서 확인할 수 있어요. OpenAI는 platform.openai.com/usage, Anthropic은 platform.claude.com/settings/usage, Google은 aistudio.google.com에서 볼 수 있습니다. 자세한 링크는 <a href="#tokenUsageGuide">입력 영역의 가이드</a>를 펼쳐 보세요.</p>
+        </details>
       </div>
     </section>
 
@@ -234,7 +323,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <span><strong id="footerBasis">가격 기준: 확인 중</strong> · 데이터 파일 <code>prices.json</code></span>
-      <span>구독과 API는 별도 청구 상품이며, 이 계산기는 기능·한도·사용량이 같다고 가정한 단순 가격 비교입니다. v1은 텍스트 일반 과금만 계산합니다(캐시·배치·도구 호출·추론 토큰·세금 제외).</span>
+      <span>구독과 API는 별도 청구 상품이며, 기능·한도·사용량이 같다고 가정한 단순 가격 비교입니다. v2는 텍스트 일반 과금만 계산합니다.</span>
       <span>표시된 가격은 공식 출처의 미국 달러(USD) 정가 기준이며 실제 청구액과 다를 수 있습니다.</span>
     </div>
   </footer>
