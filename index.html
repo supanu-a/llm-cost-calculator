@@ -168,8 +168,8 @@
 
         <!-- 검수 ①: Short / 100k 이하 가정 고지 (입력 영역 바로 아래) -->
         <div class="assumption-banner" id="shortContextNotice" role="note">
-          <strong>모든 요청이 Short / 100k 이하 가정</strong>
-          <span>모든 요청이 Short(짧은 컨텍스트) · 100k 이하 구간이라고 가정합니다. Long(장문 컨텍스트)·100k 초과 구간은 별도 단가입니다.</span>
+          <strong>모든 요청이 Short(짧은 요청) 구간이라고 가정</strong>
+          <span>OpenAI는 요청당 입력 272,000토큰 이하(캐시 포함), Claude Haiku 5.5는 요청당 프롬프트 100k 이하가 Short 구간입니다. 이 기준을 넘는 Long 요청(초과 구간)은 그 요청 전체에 더 높은 단가가 붙습니다.</span>
         </div>
 
         <!-- 토큰 확인 가이드 -->
@@ -232,7 +232,7 @@
           <ul>
             <li>구독과 API는 별도 청구 상품입니다. 기능·한도·사용량이 같다고 가정한 단순 가격 비교이며, 실제 청구액은 캐시·배치·추론 토큰·세금·환율에 따라 달라질 수 있습니다.</li>
             <li>검증일 7일 경과·미래 날짜·미검증·단종·출처 누락 가격은 ‘재확인 필요’로 표시하고 확정 비교에서 제외합니다.</li>
-            <li id="shortContextNoticeResult">모든 요청이 Short / 100k 이하 구간이라고 가정합니다. Long(장문 컨텍스트)·100k 초과 구간은 별도 단가입니다.</li>
+            <li id="shortContextNoticeResult">모든 요청이 Short 구간(OpenAI 요청당 입력 272,000토큰 이하, Claude Haiku 5.5 요청당 100k 이하)이라고 가정합니다. Long 요청은 그 요청 전체에 별도 단가가 적용됩니다.</li>
             <li id="creditNotice">구독 API 크레딧 차감 전 비교입니다. (예: Claude Max 월 $100, Claude Ultra 월 $200 API 크레딧 미차감)</li>
             <li>텍스트 일반 과금 기준입니다. 캐시·배치·도구 호출·세금은 제외하며, 추론 토큰이 과금되면 ‘월 과금 출력 토큰 (추론 포함 시 합산)’에 합산해 입력해 주세요.</li>
           </ul>

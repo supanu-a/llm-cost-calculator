@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "verifiedDateDefault": "2026-12-22",
+  "verifiedDateDefault": "2026-12-23",
   "notes": "USD per 1M tokens, Standard tier (short context). Subscription prices are US monthly list prices before tax. Separate billing from API.",
   "api": [
     {
@@ -14,7 +14,7 @@
       "output": 40.0,
       "cacheRead": 0.4,
       "cacheWrite": 10.0,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
       "status": "verified"
     },
@@ -29,7 +29,7 @@
       "output": 10.0,
       "cacheRead": 0.1,
       "cacheWrite": 2.5,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
       "status": "verified"
     },
@@ -44,7 +44,7 @@
       "output": 5.0,
       "cacheRead": 0.05,
       "cacheWrite": 1.25,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
       "status": "verified"
     },
@@ -59,7 +59,7 @@
       "output": 0.5,
       "cacheRead": 0.01,
       "cacheWrite": 0.125,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
       "status": "verified"
     },
@@ -74,7 +74,7 @@
       "output": 40.0,
       "cacheRead": 0.2,
       "cacheWrite": 10.0,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
       "status": "verified"
     },
@@ -89,7 +89,7 @@
       "output": 20.0,
       "cacheRead": 0.2,
       "cacheWrite": 5.0,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
       "status": "verified"
     },
@@ -104,7 +104,7 @@
       "output": 10.0,
       "cacheRead": 0.1,
       "cacheWrite": 2.5,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
       "status": "verified"
     },
@@ -119,7 +119,7 @@
       "output": 0.5,
       "cacheRead": 0.01,
       "cacheWrite": 0.125,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
       "status": "verified"
     },
@@ -134,7 +134,7 @@
       "output": 20.0,
       "cacheRead": null,
       "cacheWrite": null,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "status": "verified"
     },
@@ -149,7 +149,7 @@
       "output": 15.0,
       "cacheRead": null,
       "cacheWrite": null,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "status": "verified"
     },
@@ -164,7 +164,7 @@
       "output": 7.5,
       "cacheRead": null,
       "cacheWrite": null,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "status": "verified"
     },
@@ -179,7 +179,7 @@
       "output": 3.75,
       "cacheRead": 0.075,
       "cacheWrite": null,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "status": "verified",
       "note": "2027-01-01부터 input $1.50 / output $7.50 / cacheRead $0.15 인상 예정",
@@ -215,7 +215,7 @@
       "output": 2.5,
       "cacheRead": null,
       "cacheWrite": null,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "status": "verified"
     }
@@ -260,7 +260,7 @@
       "displayName": "Claude Pro (월결제)",
       "currency": "USD",
       "monthlyPrice": 20,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://claude.com/pricing",
       "status": "verified",
       "note": "연간 결제 시 월 $17 ($200 선결제)"
@@ -271,7 +271,7 @@
       "displayName": "Claude Max",
       "currency": "USD",
       "monthlyPrice": 100,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://claude.com/pricing",
       "status": "verified",
       "note": "월 $100 API 크레딧 포함"
@@ -282,7 +282,7 @@
       "displayName": "Claude Ultra",
       "currency": "USD",
       "monthlyPrice": 200,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://claude.com/pricing",
       "status": "verified",
       "note": "월 $200 API 크레딧 포함"
@@ -293,7 +293,7 @@
       "displayName": "Google AI Plus",
       "currency": "USD",
       "monthlyPrice": 4.99,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://gemini.google/subscriptions/",
       "status": "verified"
     },
@@ -303,7 +303,7 @@
       "displayName": "Google AI Pro",
       "currency": "USD",
       "monthlyPrice": 19.99,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://gemini.google/subscriptions/",
       "status": "verified"
     },
@@ -313,7 +313,7 @@
       "displayName": "Google AI Ultra 5x",
       "currency": "USD",
       "monthlyPrice": 99.99,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://gemini.google/subscriptions/",
       "status": "verified"
     },
@@ -323,7 +323,7 @@
       "displayName": "Google AI Ultra 20x",
       "currency": "USD",
       "monthlyPrice": 199.99,
-      "verifiedAt": "2026-12-22",
+      "verifiedAt": "2026-12-23",
       "sourceUrl": "https://gemini.google/subscriptions/",
       "status": "verified"
     }

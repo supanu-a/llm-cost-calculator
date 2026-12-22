@@ -32,7 +32,8 @@ SITE_DIR = HERE.parent                      # work/llm-calc
 WORKSPACE = HERE.parents[2]                 # /workspace
 SHOT_DIR = Path(os.environ.get('SCREENSHOT_DIR', str(WORKSPACE / 'downloads' / 'llm-cost-calculator' / 'screenshots')))
 REPORT_PATH = HERE / 'last-run.json'
-TODAY = '2026-12-22'
+# 실제 prices.json의 검증일을 '오늘'로 써서, 가격 재검증 후에도 실데이터 테스트가 그대로 돌게 한다.
+TODAY = json.loads((Path(__file__).resolve().parent.parent / 'prices.json').read_text(encoding='utf-8')).get('verifiedDateDefault') or '2026-12-22'
 KST = timezone(timedelta(hours=9))
 
 
