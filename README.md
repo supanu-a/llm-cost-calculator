@@ -3,8 +3,8 @@
 한국어 **LLM API·구독 플랜 손익분기 계산기** 정적 웹앱입니다.
 월 입력·출력 토큰과 환율을 넣으면 모델별 예상 API 비용을 원화로 계산하고, 구독 플랜 가격과 **같은 사용량 가정**으로 비교합니다. 가격 데이터는 UI와 완전히 분리된 `prices.json`에서 불러오며, 검증일·공식 출처를 함께 표시합니다.
 
-- 라이브(배포 후): https://supanu-a.github.io/llm-cost-calculator/
-- 저장소: `supanu-a/llm-cost-calculator` (공개, GitHub Pages)
+- 라이브: https://supanu-a.github.io/llm-cost-calculator/
+- 저장소: `supanu-a/llm-cost-calculator` (공개, GitHub Pages 활성 — **배포 원본: `gh-pages` 브랜치**)
 - 데이터 기준일: **2026-12-22** (`prices.json`의 `verifiedDateDefault`, 모델별 `verifiedAt`)
 
 ## 파일 구성
@@ -22,7 +22,7 @@
 ## 로컬 실행
 
 ```bash
-cd work/llm-calc          # 또는 이 폴더
+# 저장소 루트(또는 로컬 작업 폴더 work/llm-calc)에서
 python3 -m http.server 8000
 # 브라우저에서 http://127.0.0.1:8000/ 열기
 ```
@@ -32,12 +32,13 @@ python3 -m http.server 8000
 ### 테스트 (Dots 필수 9개 + 보너스 2개)
 
 ```bash
-python3 work/llm-calc/tests/verify.py
+python3 tests/verify.py            # 저장소 루트 기준
+# 로컬 작업 폴더에서는: python3 work/llm-calc/tests/verify.py
 ```
 
 - 로컬 정적 서버를 임의 포트로 띄우고 headless Chromium(Playwright)으로 검사합니다.
 - 스크린샷: `downloads/llm-cost-calculator/screenshots/` (환경변수 `SCREENSHOT_DIR`로 변경 가능)
-- 상세 리포트: `work/llm-calc/tests/last-run.json`
+- 상세 리포트: `tests/last-run.json` (저장소 루트 기준, 로컬에서는 `work/llm-calc/tests/last-run.json`)
 - 이 환경의 chromium은 시스템에 `libnspr4` 등이 없어 `tmp/chromedeps/root/usr/lib/x86_64-linux-gnu`를 `LD_LIBRARY_PATH`에 자동으로 붙입니다(스크립트 내 처리). 다른 환경에서는 일반 Playwright 설치(`python3 -m playwright install chromium`) 후 그대로 실행하면 됩니다.
 - 테스트 날짜는 `?today=YYYY-MM-DD` 쿼리 또는 `window.LLMCalc.setToday('YYYY-MM-DD')`로 고정할 수 있습니다(기본은 Asia/Seoul 오늘).
 
@@ -149,12 +150,15 @@ python3 work/llm-calc/tests/verify.py
 | ⑩ | (보너스) prices.json 로드 실패 → 재확인 필요·확정 비교 제외 | `t10` |
 | ⑪ | (보너스) 실데이터 무결성(13/10)·메타/카피 계약·GA4 훅·프리셋·환율 | `t11` |
 
-## 배포 (GitHub Pages)
+## 배포 (GitHub Pages) — 2026-12-22 배포 완료
 
-- 정적 파일만으로 동작합니다(빌드 단계 없음). 저장소 루트에 `index.html`, `styles.css`, `app.js`, `prices.json`을 두고 Pages를 `main` / `/`에서 활성화합니다.
-- `.nojekyll` 불필요(밑줄로 시작하는 파일 없음).
-- Pickle의 `@supanu-a` GitHub 연결은 읽기 전용이라, 초기 배포는 Claude Code(`https://claude.ai/code`) 클라우드 세션에서 `supanu-a/llm-cost-calculator` 저장소를 새로 만들어 진행합니다.
-- 기존 `supanu-a/whiriny-site`, `supanu-a/ai-study-note` 저장소와는 무관하며 건드리지 않습니다.
+- 정적 파일만으로 동작합니다(빌드 단계 없음).
+- **Pages가 서빙하는 원본은 `gh-pages` 브랜치(루트)** 입니다. 2026-12-22 GitHub Pages API가 Claude Code 프록시에서 403으로 막히고 Actions `GITHUB_TOKEN`으로는 Pages 사이트를 처음 생성할 수 없어(`Resource not accessible by integration`), `gh-pages` 브랜치 푸시로 Pages를 활성화했습니다.
+- **수정 반영 방법:** `main`을 고친 뒤 `git push origin main:gh-pages`로 두 브랜치를 같게 유지합니다. (`main`만 고치면 라이브에 반영되지 않음)
+- `main`과 `gh-pages`는 같은 커밋을 가리킵니다(초기 배포: `f402ba8`). Pages는 `Deploy from a branch` · `gh-pages` · `/ (root)` 설정으로 동작합니다.
+- 실패한 `.github/workflows/pages.yml`은 제거했습니다(Pages 활성화 후에는 필요 없음).
+- Pickle의 `@supanu-a` GitHub 연결은 읽기 전용(Code 쓰기 권한 없음)이라 직접 `git push`/`gh repo create`는 하지 않았고, 배포는 Claude Code(`https://claude.ai/code`) 클라우드 세션에서 진행했습니다.
+- 기존 `supanu-a/whiriny-site`, `supanu-a/ai-study-note` 저장소와는 무관하며 건드리지 않았습니다.
 
 ## 한계 · 고지
 
