@@ -23,6 +23,7 @@ import sys
 import threading
 import time
 import traceback
+import xml.etree.ElementTree as ET
 import urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -1300,9 +1301,9 @@ def t16(browser, c, shots):
         st = state(page)
         c.eq('서비스 워커 등록 성공', st['swRegistered'], True)
         c.eq('서비스 워커 등록 오류 없음', st['swError'], None)
-        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-5', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-5')
+        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-6', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-6')
         sw_txt = urllib.request.urlopen(BASE + '/sw.js', timeout=15).read().decode('utf-8')
-        c.contains('sw.js CACHE_NAME = llm-calc-v2-5', sw_txt, "const CACHE_NAME = 'llm-calc-v2-5';")
+        c.contains('sw.js CACHE_NAME = llm-calc-v2-6', sw_txt, "const CACHE_NAME = 'llm-calc-v2-6';")
         regs = page.evaluate("async () => (await navigator.serviceWorker.getRegistrations()).map(r => ({scope: r.scope, ok: !!(r.active || r.waiting || r.installing)}))")
         c.check('getRegistrations ≥ 1', len(regs) >= 1, regs)
         c.check('SW scope = 로컬 루트', any(r['scope'].rstrip('/') == BASE.rstrip('/') for r in regs), regs)
@@ -1319,7 +1320,7 @@ def t16(browser, c, shots):
         }""")
         urls = cache_info['urls']
         c.check('SW 캐시 생성', len(cache_info['keys']) >= 1, cache_info['keys'])
-        c.check('SW 캐시 이름 llm-calc-v2-5 포함', 'llm-calc-v2-5' in cache_info['keys'], cache_info['keys'])
+        c.check('SW 캐시 이름 llm-calc-v2-6 포함', 'llm-calc-v2-6' in cache_info['keys'], cache_info['keys'])
         for asset in ['/index.html', '/styles.css', '/app.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png']:
             c.check(f'사전 캐시에 {asset}', any(u.endswith(asset) for u in urls), urls)
         c.check('prices.json은 사전 캐시에 없음(네트워크 우선)', not any(u.endswith('/prices.json') for u in urls), urls)
@@ -1579,6 +1580,51 @@ def t18(browser, c, shots):
         ctx.close()
 
 
+# ---------------------------------------------------------------------------
+# ⑲(v2-6) 대표 주소(canonical·og:url·sitemap·robots) · 푸터 허브 링크
+# ---------------------------------------------------------------------------
+CF_URL = 'https://llm-cost-calculator-9bv.pages.dev/'
+
+
+def t19(browser, c, shots):
+    ctx, page, errs, _ = open_page(browser, viewport={'width': 390, 'height': 844})
+    try:
+        c.eq('canonical 1개·정확한 URL', page.eval_on_selector_all('link[rel="canonical"]', 'els => els.map(e => e.getAttribute("href"))'), [CF_URL])
+        c.eq('og:url 1개·정확한 URL', page.eval_on_selector_all('meta[property="og:url"]', 'els => els.map(e => e.getAttribute("content"))'), [CF_URL])
+
+        for name, needle in [('robots.txt', f'Sitemap: {CF_URL}sitemap.xml'), ('sitemap.xml', f'<loc>{CF_URL}</loc>')]:
+            with urllib.request.urlopen(f'{BASE}/{name}', timeout=15) as r:
+                status, body = r.status, r.read().decode('utf-8')
+            c.eq(f'{name} HTTP 200', status, 200)
+            c.contains(f'{name} CF URL', body, needle)
+        robots = (SITE_DIR / 'robots.txt').read_text(encoding='utf-8')
+        c.contains('robots.txt 전체 허용', robots, 'User-agent: *\nAllow: /\n')
+        root = ET.fromstring((SITE_DIR / 'sitemap.xml').read_bytes())
+        ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+        c.eq('sitemap URL 1개', [u.findtext(f'{ns}loc') for u in root.findall(f'{ns}url')], [CF_URL])
+        c.eq('sitemap lastmod', root.findtext(f'{ns}url/{ns}lastmod'), '2026-12-23')
+
+        link = page.locator('.site-footer a.hub-link')
+        c.eq('푸터 허브 링크 1개', link.count(), 1)
+        c.eq('허브 href', link.get_attribute('href'), 'https://tools-123.pages.dev')
+        c.eq('허브 target', link.get_attribute('target'), '_blank')
+        rel = (link.get_attribute('rel') or '').split()
+        c.check('허브 rel noopener·noreferrer', 'noopener' in rel and 'noreferrer' in rel, rel)
+        c.eq('허브 라벨', link.inner_text().strip(), '다른 계산기 보기')
+        link.scroll_into_view_if_needed()
+        c.eq('모바일 390에서 보임', link.is_visible(), True)
+        box = link.bounding_box()
+        c.check('터치 높이 44px 이상', box['height'] >= 44, box)
+        c.check('화면 안에 배치', box['x'] >= 0 and box['x'] + box['width'] <= 390, box)
+        c.contains('가격 기준 라벨 유지', txt(page, '.site-footer'), '가격 기준:')
+        d = page.evaluate('[document.documentElement.scrollWidth, window.innerWidth]')
+        c.check('가로 스크롤 없음', d[0] <= d[1], d)
+        shot(page, 'v2-6-footer-390.png', shots, selector='.site-footer')
+        c.eq('페이지 예외 없음', errs, [])
+    finally:
+        ctx.close()
+
+
 def main():
     global BASE
     SHOT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1605,6 +1651,7 @@ def main():
         ('⑯(v2) PWA manifest·아이콘·서비스 워커 등록 오류 0 + _headers', t16),
         ('⑰(v2) v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0', t17),
         ('⑱(v2-4) 환율 자동 갱신·폴백·수동 우선·타임아웃·SW 비캐시', t18),
+        ('⑲(v2-6) canonical·og:url·sitemap·robots·푸터 허브 링크', t19),
     ]
     try:
         with sync_playwright() as p:

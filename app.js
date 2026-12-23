@@ -35,7 +35,7 @@
     coding: { label: '코딩·문서 작업', questionTokens: 4000, answerTokens: 1500, desc: '질문 ~4,000 토큰 · 답변 ~1,500 토큰' },
   };
   const EASY_LIMITS = { questionsMin: 0, questionsMax: 200, daysMin: 1, daysMax: 31 };
-  const SW_CACHE_HINT = 'llm-calc-v2-5';
+  const SW_CACHE_HINT = 'llm-calc-v2-6';
 
   // 환율(USD→KRW) 자동 갱신. .app 도메인은 CORS 헤더 없는 301 이므로 .dev 주소를 직접 쓴다.
   const FX_URL = 'https://api.frankfurter.dev/v1/latest?from=USD&to=KRW';

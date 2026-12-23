@@ -1286,6 +1286,17 @@ input[type="number"][aria-invalid="true"] {
 .site-footer strong {
   color: var(--ink-soft);
 }
+.site-footer .hub-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 6px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 [hidden] {
   display: none !important;

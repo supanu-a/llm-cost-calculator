@@ -3,7 +3,8 @@
 한국어 **LLM API·구독 플랜 손익분기 계산기** 정적 웹앱입니다.
 월 입력·출력 토큰과 환율을 넣으면 모델별 예상 API 비용을 원화로 계산하고, 구독 플랜 가격과 **같은 사용량 가정**으로 비교합니다. 가격 데이터는 UI와 완전히 분리된 `prices.json`에서 불러오며, 검증일·공식 출처를 함께 표시합니다.
 
-- 라이브: https://supanu-a.github.io/llm-cost-calculator/
+- 라이브(대표 주소, Cloudflare Pages): https://llm-cost-calculator-9bv.pages.dev/
+- 병존 주소(GitHub Pages): https://supanu-a.github.io/llm-cost-calculator/ — 그대로 서비스하며 `canonical`은 대표 주소를 가리킵니다.
 - 저장소: `supanu-a/llm-cost-calculator` (공개, GitHub Pages 활성 — **배포 원본: `gh-pages` 브랜치**, `main`과 항상 동일)
 - 데이터 기준일: **2026-12-22** (`prices.json`의 `verifiedDateDefault`, 모델별 `verifiedAt`)
 
@@ -32,7 +33,7 @@
 | `sw.js` | 서비스 워커 — 앱 셸·아이콘 캐시 우선, `prices.json`은 네트워크 우선(실패 시에만 캐시 폴백) |
 | `icons/` | `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png`, `apple-touch-icon.png`(180×180) |
 | `_headers` | Cloudflare Pages 응답 헤더(보안 헤더 + 캐시 제어). GitHub Pages에서는 무시됨 |
-| `tests/verify.py` | Dots 필수 테스트 9개 + 보너스 2개 + v2 테스트 6개 + v2-4 환율 1개 = 18개 자동 검증 (Playwright, Python) |
+| `tests/verify.py` | Dots 필수 테스트 9개 + 보너스 2개 + v2 테스트 6개 + v2-4 환율 1개 + v2-6 대표 주소 1개 = 19개 자동 검증 (Playwright, Python) |
 | `tests/last-run.json` | 마지막 테스트 실행 리포트 (테스트가 생성) |
 | `README.md` | 이 문서 |
 
@@ -47,7 +48,7 @@ python3 -m http.server 8000
 `prices.json`은 `fetch('./prices.json')`로 불러오므로 `file://`이 아니라 **HTTP 서버**로 열어야 합니다.
 서비스 워커는 https 또는 `http://127.0.0.1`·`http://localhost`에서만 등록됩니다.
 
-### 테스트 (필수 9 + 보너스 2 + v2 6 + v2-4 1 = 18개)
+### 테스트 (필수 9 + 보너스 2 + v2 6 + v2-4 1 + v2-6 1 = 19개)
 
 ```bash
 python3 tests/verify.py            # 저장소 루트 기준
@@ -181,7 +182,7 @@ python3 tests/verify.py            # 저장소 루트 기준
 | `source_click` | 비교표·결과의 공식 가격표 출처 링크 클릭 | `url`, `kind`(api/sub), `key`, `placement` |
 | `pack_interest_click` | 자료팩 관심 버튼 클릭 | `source`, `first_click` |
 
-## 테스트 매핑 (`tests/verify.py`, 18개)
+## 테스트 매핑 (`tests/verify.py`, 19개)
 
 | # | 테스트 | 구현 |
 | --- | --- | --- |
@@ -203,6 +204,7 @@ python3 tests/verify.py            # 저장소 루트 기준
 | ⑯ | (v2) PWA manifest·아이콘·서비스 워커 등록 오류 0·`_headers` | `t16` |
 | ⑰ | (v2) v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0 | `t17` |
 | ⑱ | (v2-4) 환율 자동 갱신·폴백·직접 입력 우선·SW 비캐시 | `t18` |
+| ⑲ | (v2-6) canonical·og:url·sitemap·robots·푸터 허브 링크 | `t19` |
 
 ⑨~⑪은 v1 검증을 유지하되, v2에서 기본 탭이 쉬운 모드로 바뀐 만큼 토큰 입력 검증 전에 `#tabTokens`로 전환합니다.
 
@@ -227,7 +229,7 @@ python3 tests/verify.py            # 저장소 루트 기준
 
 - `manifest.json`: `name: LLM API 요금 계산기`, `short_name: LLM 계산기`, `display: standalone`, `theme_color: #2563eb`, `background_color: #ffffff`, `start_url: "./"`, `scope: "./"` — GitHub Pages 하위 경로(`/llm-cost-calculator/`)와 Cloudflare Pages 루트(`/`) 모두에서 동작합니다.
 - 아이콘: `icons/icon-192.png`·`icon-512.png`(any), `icon-maskable-192.png`·`icon-maskable-512.png`(maskable), `apple-touch-icon.png`(180×180).
-- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선·오프라인 시 캐시된 `index.html`. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`(현재 `llm-calc-v2-5`)을 올리면 이 앱의 이전 캐시(`llm-calc-` 접두사)만 정리됩니다. `app.js`의 `SW_CACHE_HINT`도 같은 값으로 맞추세요. 외부 도메인 요청은 캐시하지 않습니다.
+- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선·오프라인 시 캐시된 `index.html`. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`(현재 `llm-calc-v2-6`)을 올리면 이 앱의 이전 캐시(`llm-calc-` 접두사)만 정리됩니다. `app.js`의 `SW_CACHE_HINT`도 같은 값으로 맞추세요. 외부 도메인 요청은 캐시하지 않습니다.
 - 앱 셸을 수정한 뒤 배포하면 방문자의 서비스 워커가 백그라운드에서 새 버전을 받아 `skipWaiting` + `clients.claim`으로 갱신하고, 열려 있던 화면은 한 번만 새로고침합니다(첫 방문 제외).
 
 ## 환율
