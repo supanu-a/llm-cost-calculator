@@ -848,15 +848,23 @@ def t9(browser, c, shots):
         page.locator('#packSection').scroll_into_view_if_needed()
         shot(page, 'desktop-1280-pack-clicked.png', shots, full_page=False)
 
-        # 실데이터: ChatGPT Plus(unverified) 선택 시 확정 비교 제외
+        # 실데이터: ChatGPT Plus(verified)는 정상 비교 (미검증 제외 경로는 ⑦ 픽스처가 검증)
         page.select_option('#planSelect', 'openai|chatgpt-plus')
         r = result(page)
-        c.eq('실데이터 ChatGPT Plus: confirmed=false', r['confirmed'], False)
-        c.contains('실데이터 ChatGPT Plus: 확정 비교 제외', r['verdict'], '확정 비교에서 제외')
-        c.contains('실데이터 ChatGPT Plus: 사유 미검증', r['verdict'], '미검증')
-        c.contains('실데이터 ChatGPT Plus: 구독 메모 재확인 필요', txt(page, '#planNote'), '재확인 필요')
-        c.contains('실데이터 ChatGPT Plus: 결과 배지', txt(page, '#resultBadges'), '재확인 필요')
-        shot(page, 'desktop-1280-unverified-excluded.png', shots, selector='#resultPanel')
+        c.eq('실데이터 ChatGPT Plus: confirmed=true', r['confirmed'], True)
+        c.eq('실데이터 ChatGPT Plus: 구독 $20', r['sub']['usd'], 20)
+        c.check('실데이터 ChatGPT Plus: 확정 비교 제외 아님', '확정 비교에서 제외' not in r['verdict'], r['verdict'])
+        c.check('실데이터 ChatGPT Plus: 구독 메모에 재확인 필요 없음', '재확인 필요' not in txt(page, '#planNote'), txt(page, '#planNote'))
+        c.eq('실데이터 ChatGPT Plus: 결과 배지 없음', page.locator('#resultBadges').is_visible(), False)
+        shot(page, 'desktop-1280-chatgpt-plus.png', shots, selector='#resultPanel')
+
+        # FAQ 2열: 한 칸을 펼쳐도 옆 칸 높이는 그대로
+        c.eq('FAQ .faq-list align-items: start', page.evaluate("getComputedStyle(document.querySelector('.faq-list')).alignItems"), 'start')
+        items = page.locator('.faq-list > details')
+        closed = items.nth(1).bounding_box()['height']
+        items.nth(0).locator('summary').click()
+        c.eq('FAQ 첫 칸 펼침', items.nth(0).get_attribute('open') is not None, True)
+        c.close('FAQ 옆 칸 높이 유지', items.nth(1).bounding_box()['height'], closed, tol=0.5)
         c.eq('데스크톱: 페이지 예외 없음', errs, [])
     finally:
         for p in popups:
@@ -924,7 +932,7 @@ def t11(browser, c, shots):
         c.contains('푸터 가격 기준 라벨 유지', footer, '가격 기준:')
         c.contains('푸터 텍스트 일반 과금 기준', footer, '텍스트 일반 과금 기준입니다.')
 
-        # 실데이터 검증: 13개 API 전부 유효, 구독 10개 중 ChatGPT 3개만 미검증
+        # 실데이터 검증: 13개 API 전부 유효, 구독 10개 전부 유효
         real = page.evaluate("""() => {
           const st = window.LLMCalc.getState();
           return st;
@@ -942,13 +950,12 @@ def t11(browser, c, shots):
             tr.querySelectorAll('.badge-ok').length ? out.subValid++ : out.subInvalid.push(k);
           });
           const noteRow = document.querySelector('tr[data-model-key="google|gemini-3.8-flash|standard-paid-promo"]');
-          return Object.assign(out, {noteRow: noteRow ? noteRow.innerText : null,
-            chatgptUnverified: ['openai|chatgpt-go','openai|chatgpt-plus','openai|chatgpt-pro-100']});
+          return Object.assign(out, {noteRow: noteRow ? noteRow.innerText : null});
         }""")
         c.eq('실데이터: API 13개 모두 검증 완료', valid['apiValid'], 13)
         c.eq('실데이터: API 무효 0개', valid['apiInvalid'], [])
-        c.eq('실데이터: 구독 검증 완료 7개', valid['subValid'], 7)
-        c.eq('실데이터: 구독 재확인 필요 3개 = ChatGPT 3종', sorted(valid['subInvalid']), sorted(valid['chatgptUnverified']))
+        c.eq('실데이터: 구독 10개 모두 검증 완료', valid['subValid'], 10)
+        c.eq('실데이터: 구독 재확인 필요 0개', valid['subInvalid'], [])
         c.contains('실데이터: gemini-3.8-flash 메모 표시', valid['noteRow'] or '', '2027-01-01')
 
         # 프리셋 동작: 매일 코딩 → 30M/5M → API $110=154,000원, 구독이 126,000원 저렴
@@ -1293,9 +1300,9 @@ def t16(browser, c, shots):
         st = state(page)
         c.eq('서비스 워커 등록 성공', st['swRegistered'], True)
         c.eq('서비스 워커 등록 오류 없음', st['swError'], None)
-        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-4', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-4')
+        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-5', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-5')
         sw_txt = urllib.request.urlopen(BASE + '/sw.js', timeout=15).read().decode('utf-8')
-        c.contains('sw.js CACHE_NAME = llm-calc-v2-4', sw_txt, "const CACHE_NAME = 'llm-calc-v2-4';")
+        c.contains('sw.js CACHE_NAME = llm-calc-v2-5', sw_txt, "const CACHE_NAME = 'llm-calc-v2-5';")
         regs = page.evaluate("async () => (await navigator.serviceWorker.getRegistrations()).map(r => ({scope: r.scope, ok: !!(r.active || r.waiting || r.installing)}))")
         c.check('getRegistrations ≥ 1', len(regs) >= 1, regs)
         c.check('SW scope = 로컬 루트', any(r['scope'].rstrip('/') == BASE.rstrip('/') for r in regs), regs)
@@ -1312,7 +1319,7 @@ def t16(browser, c, shots):
         }""")
         urls = cache_info['urls']
         c.check('SW 캐시 생성', len(cache_info['keys']) >= 1, cache_info['keys'])
-        c.check('SW 캐시 이름 llm-calc-v2-4 포함', 'llm-calc-v2-4' in cache_info['keys'], cache_info['keys'])
+        c.check('SW 캐시 이름 llm-calc-v2-5 포함', 'llm-calc-v2-5' in cache_info['keys'], cache_info['keys'])
         for asset in ['/index.html', '/styles.css', '/app.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png']:
             c.check(f'사전 캐시에 {asset}', any(u.endswith(asset) for u in urls), urls)
         c.check('prices.json은 사전 캐시에 없음(네트워크 우선)', not any(u.endswith('/prices.json') for u in urls), urls)

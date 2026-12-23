@@ -227,10 +227,10 @@
       "displayName": "ChatGPT Go",
       "currency": "USD",
       "monthlyPrice": 8,
-      "verifiedAt": "2026-12-06",
-      "sourceUrl": "https://getstackwatch.com/ai-subscription-prices",
-      "status": "unverified",
-      "note": "OpenAI 공식 US 요금제 12/06 확인본(재확인 필요)"
+      "verifiedAt": "2026-12-23",
+      "sourceUrl": "https://chatgpt.com/pricing/",
+      "status": "verified",
+      "note": "OpenAI 공식 US 요금제 확인 (2026-12-23)"
     },
     {
       "provider": "openai",
@@ -238,10 +238,10 @@
       "displayName": "ChatGPT Plus",
       "currency": "USD",
       "monthlyPrice": 20,
-      "verifiedAt": "2026-12-06",
-      "sourceUrl": "https://getstackwatch.com/ai-subscription-prices",
-      "status": "unverified",
-      "note": "OpenAI 공식 US 요금제 12/06 확인본(재확인 필요)"
+      "verifiedAt": "2026-12-23",
+      "sourceUrl": "https://chatgpt.com/pricing/",
+      "status": "verified",
+      "note": "OpenAI 공식 US 요금제 확인 (2026-12-23)"
     },
     {
       "provider": "openai",
@@ -249,10 +249,10 @@
       "displayName": "ChatGPT Pro (시작가)",
       "currency": "USD",
       "monthlyPrice": 100,
-      "verifiedAt": "2026-12-06",
-      "sourceUrl": "https://getstackwatch.com/ai-subscription-prices",
-      "status": "unverified",
-      "note": "Pro $100/$200/$500 티어 중 시작가(재확인 필요)"
+      "verifiedAt": "2026-12-23",
+      "sourceUrl": "https://chatgpt.com/pricing/",
+      "status": "verified",
+      "note": "Pro $100/$200/$500 티어 중 시작가 (공식 2026-12-23 확인, 월 API 크레딧 혜택은 별도 조건)"
     },
     {
       "provider": "anthropic",
