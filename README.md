@@ -34,6 +34,7 @@
 | `icons/` | `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png`, `apple-touch-icon.png`(180×180) |
 | `_headers` | Cloudflare Pages 응답 헤더(보안 헤더 + 캐시 제어). GitHub Pages에서는 무시됨 |
 | `tests/verify.py` | Dots 필수 테스트 9개 + 보너스 2개 + v2 테스트 6개 + v2-4 환율 1개 + v2-6 대표 주소 1개 = 19개 자동 검증 (Playwright, Python) |
+| `tests/prices-data-test.js` | `prices.json` 23건 데이터 검증(공식 출처 URL·단위·검증일·7일 경계·값 고정표·기준일 단가). 브라우저 없이 Node 표준 라이브러리만 사용 |
 | `tests/last-run.json` | 마지막 테스트 실행 리포트 (테스트가 생성) |
 | `README.md` | 이 문서 |
 
@@ -59,6 +60,17 @@ python3 tests/verify.py            # 저장소 루트 기준
 - 스크린샷: `downloads/llm-cost-calculator/screenshots/` (환경변수 `SCREENSHOT_DIR`로 변경 가능)
 - 상세 리포트: `tests/last-run.json` (저장소 루트 기준, 로컬에서는 `work/llm-calc/tests/last-run.json`)
 - 이 환경의 chromium은 시스템에 `libnspr4` 등이 없어 `tmp/chromedeps/root/usr/lib/x86_64-linux-gnu`를 `LD_LIBRARY_PATH`에 자동으로 붙입니다(스크립트 내 처리). 다른 환경에서는 일반 Playwright 설치(`python3 -m playwright install chromium`) 후 그대로 실행하면 됩니다.
+### 가격 데이터 검증 (브라우저 불필요)
+
+```bash
+node tests/prices-data-test.js            # FAIL이 있으면 종료 코드 1
+node tests/prices-data-test.js --strict   # WARN(화면 하드코딩 날짜·만료 임박)도 실패로 처리
+PRICES_TODAY=2026-12-30 node tests/prices-data-test.js   # 기준 '오늘' 고정
+```
+
+- 가격값을 바꿀 때는 공식 페이지를 다시 확인한 뒤 `prices.json`과 테스트의 값 고정표(`PINNED_API`·`PINNED_SUB`)를 함께 바꿔야 통과합니다.
+- 점검 기록: `docs/audit-2026-12-24.md`
+
 - 테스트 날짜는 `?today=YYYY-MM-DD` 쿼리 또는 `window.LLMCalc.setToday('YYYY-MM-DD')`로 고정할 수 있습니다(기본은 Asia/Seoul 오늘).
 - v2 테스트(⑫~⑰): 쉬운 모드 환산 정확도·탭 전환·미세 조정 넘기기 / 토큰 확인 가이드 렌더링·FAQ 연결 / Gemini 3.8 Flash 기준일 토글 / 팀 검수 4건 문구 / PWA manifest·아이콘·서비스 워커 등록 오류 0·`_headers` / v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0.
 - ⑱: 환율 조회 성공·실패 폴백·타임아웃·직접 입력 우선·외부 요청 비캐시·업데이트 시 1회 새로고침. 모든 테스트는 환율 요청을 모의 처리하거나 차단합니다.
