@@ -32,7 +32,7 @@
 | `sw.js` | 서비스 워커 — 앱 셸·아이콘 캐시 우선, `prices.json`은 네트워크 우선(실패 시에만 캐시 폴백) |
 | `icons/` | `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png`, `apple-touch-icon.png`(180×180) |
 | `_headers` | Cloudflare Pages 응답 헤더(보안 헤더 + 캐시 제어). GitHub Pages에서는 무시됨 |
-| `tests/verify.py` | Dots 필수 테스트 9개 + 보너스 2개 + v2 테스트 6개 = 17개 자동 검증 (Playwright, Python) |
+| `tests/verify.py` | Dots 필수 테스트 9개 + 보너스 2개 + v2 테스트 6개 + v2-4 환율 1개 = 18개 자동 검증 (Playwright, Python) |
 | `tests/last-run.json` | 마지막 테스트 실행 리포트 (테스트가 생성) |
 | `README.md` | 이 문서 |
 
@@ -47,7 +47,7 @@ python3 -m http.server 8000
 `prices.json`은 `fetch('./prices.json')`로 불러오므로 `file://`이 아니라 **HTTP 서버**로 열어야 합니다.
 서비스 워커는 https 또는 `http://127.0.0.1`·`http://localhost`에서만 등록됩니다.
 
-### 테스트 (필수 9 + 보너스 2 + v2 6 = 17개)
+### 테스트 (필수 9 + 보너스 2 + v2 6 + v2-4 1 = 18개)
 
 ```bash
 python3 tests/verify.py            # 저장소 루트 기준
@@ -60,6 +60,7 @@ python3 tests/verify.py            # 저장소 루트 기준
 - 이 환경의 chromium은 시스템에 `libnspr4` 등이 없어 `tmp/chromedeps/root/usr/lib/x86_64-linux-gnu`를 `LD_LIBRARY_PATH`에 자동으로 붙입니다(스크립트 내 처리). 다른 환경에서는 일반 Playwright 설치(`python3 -m playwright install chromium`) 후 그대로 실행하면 됩니다.
 - 테스트 날짜는 `?today=YYYY-MM-DD` 쿼리 또는 `window.LLMCalc.setToday('YYYY-MM-DD')`로 고정할 수 있습니다(기본은 Asia/Seoul 오늘).
 - v2 테스트(⑫~⑰): 쉬운 모드 환산 정확도·탭 전환·미세 조정 넘기기 / 토큰 확인 가이드 렌더링·FAQ 연결 / Gemini 3.8 Flash 기준일 토글 / 팀 검수 4건 문구 / PWA manifest·아이콘·서비스 워커 등록 오류 0·`_headers` / v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0.
+- ⑱: 환율 조회 성공·실패 폴백·타임아웃·직접 입력 우선·외부 요청 비캐시·업데이트 시 1회 새로고침. 모든 테스트는 환율 요청을 모의 처리하거나 차단합니다.
 - ⑩(prices.json 로드 실패) 테스트는 라우트 차단으로 실패를 재현해야 하므로 해당 컨텍스트에서만 서비스 워커를 차단(`service_workers='block'`)합니다.
 
 ## 계산 공식 (Dots 명세)
@@ -161,7 +162,7 @@ python3 tests/verify.py            # 저장소 루트 기준
 - 입력 상단 탭: `💬 대화량으로 계산 (쉬운 모드)`(기본) / `🔢 토큰 직접 입력`
 - 쉬운 모드: 하루 질문 횟수(0~200, 기본 20) · 한 달 사용 일수(1~31, 기본 25) · 보통 대화 길이 3종 · 월 예상 입력/출력 미리보기 · `토큰 직접 입력으로 넘겨서 미세 조정` 버튼 · 가정치 고지(1줄)
 - 토큰 직접 입력: 빠른 프리셋 3개(가벼운 개인 3M/0.5M · 매일 코딩 30M/5M · 헤비 에이전트 150M/20M), 월 입력 토큰, **월 과금 출력 토큰 (추론 포함 시 합산)**(각각 `M (백만)` / `개` 토글)
-- 공통: 환율(원/달러, 기본 1400, 직접 수정), API 모델 선택(+ 기준일 단가 토글), 비교할 구독 플랜
+- 공통: 환율(원/달러, 자동 갱신·직접 수정 가능, 아래 ‘환율’ 참고), API 모델 선택(+ 기준일 단가 토글), 비교할 구독 플랜
 - 입력 영역 아래: **모든 요청이 Short / 100k 이하 가정** 배너 · `내 토큰 사용량 어디서 보나요?` 접이식 가이드
 - 결과: 예상 API 비용(원·달러), 구독 플랜(원·달러), 차이(구독−API), 손익분기 총 토큰, 판정 문구, 적용 단가(기준일 단가 토글 사용 시)
 - 결과 하단 고지: 별도 청구·동일 사용량 가정 / 검증일·공식 출처·`재확인 필요` 제외 / **Short/100k 이하 가정** / **구독 API 크레딧 차감 전 비교** / v2 텍스트 일반 과금만(추론 토큰은 과금 시 출력 토큰에 합산)
@@ -179,7 +180,7 @@ python3 tests/verify.py            # 저장소 루트 기준
 | `source_click` | 비교표·결과의 공식 가격표 출처 링크 클릭 | `url`, `kind`(api/sub), `key`, `placement` |
 | `pack_interest_click` | 자료팩 관심 버튼 클릭 | `source`, `first_click` |
 
-## 테스트 매핑 (`tests/verify.py`, 17개)
+## 테스트 매핑 (`tests/verify.py`, 18개)
 
 | # | 테스트 | 구현 |
 | --- | --- | --- |
@@ -200,6 +201,7 @@ python3 tests/verify.py            # 저장소 루트 기준
 | ⑮ | (v2) 팀 검수 4건 문구(Short/100k·출력 라벨·구독 API 크레딧 차감 전) | `t15` |
 | ⑯ | (v2) PWA manifest·아이콘·서비스 워커 등록 오류 0·`_headers` | `t16` |
 | ⑰ | (v2) v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0 | `t17` |
+| ⑱ | (v2-4) 환율 자동 갱신·폴백·직접 입력 우선·SW 비캐시 | `t18` |
 
 ⑨~⑪은 v1 검증을 유지하되, v2에서 기본 탭이 쉬운 모드로 바뀐 만큼 토큰 입력 검증 전에 `#tabTokens`로 전환합니다.
 
@@ -224,8 +226,15 @@ python3 tests/verify.py            # 저장소 루트 기준
 
 - `manifest.json`: `name: LLM API 요금 계산기`, `short_name: LLM 계산기`, `display: standalone`, `theme_color: #2563eb`, `background_color: #ffffff`, `start_url: "./"`, `scope: "./"` — GitHub Pages 하위 경로(`/llm-cost-calculator/`)와 Cloudflare Pages 루트(`/`) 모두에서 동작합니다.
 - 아이콘: `icons/icon-192.png`·`icon-512.png`(any), `icon-maskable-192.png`·`icon-maskable-512.png`(maskable), `apple-touch-icon.png`(180×180).
-- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선·오프라인 시 캐시된 `index.html`. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`을 올리면 이전 캐시가 정리됩니다.
-- 앱 셸을 수정한 뒤 배포하면 방문자의 서비스 워커가 백그라운드에서 새 버전을 받아 `skipWaiting` + `clients.claim`으로 갱신합니다.
+- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선·오프라인 시 캐시된 `index.html`. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`(현재 `llm-calc-v2-4`)을 올리면 이 앱의 이전 캐시(`llm-calc-` 접두사)만 정리됩니다. `app.js`의 `SW_CACHE_HINT`도 같은 값으로 맞추세요. 외부 도메인 요청은 캐시하지 않습니다.
+- 앱 셸을 수정한 뒤 배포하면 방문자의 서비스 워커가 백그라운드에서 새 버전을 받아 `skipWaiting` + `clients.claim`으로 갱신하고, 열려 있던 화면은 한 번만 새로고침합니다(첫 방문 제외).
+
+## 환율
+
+- 앱을 열면 `https://api.frankfurter.dev/v1/latest?from=USD&to=KRW`(ECB 기준, 키 없음)를 조회합니다. 제한 시간은 4.5초입니다. `.app` 주소는 CORS 헤더 없는 301이라 쓰지 않습니다.
+- 성공값은 `localStorage`의 `llmcalc.fx`에 `{rate, date, fetchedAt}`로 저장합니다.
+- 폴백 순서: 마지막 저장값 → 1,400원/USD. 사용자가 직접 입력한 값은 덮어쓰지 않습니다.
+- 조회 시 방문자의 브라우저가 외부 서비스(Frankfurter)에 직접 접속합니다.
 
 ## 한계 · 고지
 
