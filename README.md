@@ -61,6 +61,7 @@ python3 tests/verify.py            # 저장소 루트 기준
 - 테스트 날짜는 `?today=YYYY-MM-DD` 쿼리 또는 `window.LLMCalc.setToday('YYYY-MM-DD')`로 고정할 수 있습니다(기본은 Asia/Seoul 오늘).
 - v2 테스트(⑫~⑰): 쉬운 모드 환산 정확도·탭 전환·미세 조정 넘기기 / 토큰 확인 가이드 렌더링·FAQ 연결 / Gemini 3.8 Flash 기준일 토글 / 팀 검수 4건 문구 / PWA manifest·아이콘·서비스 워커 등록 오류 0·`_headers` / v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0.
 - ⑱: 환율 조회 성공·실패 폴백·타임아웃·직접 입력 우선·외부 요청 비캐시·업데이트 시 1회 새로고침. 모든 테스트는 환율 요청을 모의 처리하거나 차단합니다.
+- ⑨: 실데이터 ChatGPT Plus 정상 비교, FAQ 2열에서 옆 칸 높이 유지 확인 포함.
 - ⑩(prices.json 로드 실패) 테스트는 라우트 차단으로 실패를 재현해야 하므로 해당 컨텍스트에서만 서비스 워커를 차단(`service_workers='block'`)합니다.
 
 ## 계산 공식 (Dots 명세)
@@ -145,7 +146,7 @@ python3 tests/verify.py            # 저장소 루트 기준
 
 - `datePricing`이 있는 모델은 선택 시 **기준일 단가 토글**이 나타납니다. `state.priceBasis = 'auto'`면 오늘 날짜(`?today=` 기준)로 `until`/`from`에 맞는 구간이 자동 선택됩니다.
 - `note`가 있는 모델은 선택 시 선택 상자 아래 노란 메모 상자에 눈에 띄게 표시됩니다(예: `gemini-3.8-flash`).
-- 현재 `status: "unverified"`인 항목: ChatGPT Go / Plus / Pro(시작가) — 2026-12-06 확인본(재확인 필요).
+- 현재 `status: "unverified"`인 항목은 없습니다(API 13 + 구독 10 = 23/23 검증, 2026-12-23).
 
 ### 운영 규칙 (가격 갱신)
 
@@ -226,7 +227,7 @@ python3 tests/verify.py            # 저장소 루트 기준
 
 - `manifest.json`: `name: LLM API 요금 계산기`, `short_name: LLM 계산기`, `display: standalone`, `theme_color: #2563eb`, `background_color: #ffffff`, `start_url: "./"`, `scope: "./"` — GitHub Pages 하위 경로(`/llm-cost-calculator/`)와 Cloudflare Pages 루트(`/`) 모두에서 동작합니다.
 - 아이콘: `icons/icon-192.png`·`icon-512.png`(any), `icon-maskable-192.png`·`icon-maskable-512.png`(maskable), `apple-touch-icon.png`(180×180).
-- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선·오프라인 시 캐시된 `index.html`. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`(현재 `llm-calc-v2-4`)을 올리면 이 앱의 이전 캐시(`llm-calc-` 접두사)만 정리됩니다. `app.js`의 `SW_CACHE_HINT`도 같은 값으로 맞추세요. 외부 도메인 요청은 캐시하지 않습니다.
+- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선·오프라인 시 캐시된 `index.html`. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`(현재 `llm-calc-v2-5`)을 올리면 이 앱의 이전 캐시(`llm-calc-` 접두사)만 정리됩니다. `app.js`의 `SW_CACHE_HINT`도 같은 값으로 맞추세요. 외부 도메인 요청은 캐시하지 않습니다.
 - 앱 셸을 수정한 뒤 배포하면 방문자의 서비스 워커가 백그라운드에서 새 버전을 받아 `skipWaiting` + `clients.claim`으로 갱신하고, 열려 있던 화면은 한 번만 새로고침합니다(첫 방문 제외).
 
 ## 환율
