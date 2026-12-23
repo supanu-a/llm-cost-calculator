@@ -2,7 +2,8 @@
 
 ## 한눈에
 구독제(월 정액)와 API 종량제 중 내 사용량에선 어느 쪽이 싼지 계산하는 정적 웹툴.
-공개 주소: https://supanu-a.github.io/llm-cost-calculator/
+대표 주소: https://llm-cost-calculator-9bv.pages.dev/
+병존 주소(GitHub Pages): https://supanu-a.github.io/llm-cost-calculator/
 
 ## 버전 이력
 | 버전 | 날짜(KST) | 커밋 | 내용 | 검증 |
@@ -12,6 +13,7 @@
 | v2-2 | 2026-12-22 | `72806236` | 화면에 새던 내부 문구(`prices.json`, `v2는`) 제거, `CACHE_NAME = llm-calc-v2-2` | 17/17 PASS |
 | v2-4 | 2026-12-23 | `35c4a04f` | 환율 자동 갱신(Frankfurter), 저장값·기본값 폴백, 직접 입력 우선, `llm-calc-` 캐시만 정리, 새 버전 적용 시 1회 새로고침, `CACHE_NAME = llm-calc-v2-4` | 18/18 PASS (모의 응답) |
 | v2-5 | 2026-12-23 | `295db727` | ChatGPT 구독 3건 검증 완료(가격 검증 23/23), FAQ 2열 높이 버그 수정, `CACHE_NAME = llm-calc-v2-5` | 18/18 PASS |
+| v2-6 | 2026-12-23 | `7ea79d20` | 대표 주소를 Cloudflare Pages로 통일(canonical·og:url·robots·sitemap), 푸터 허브 링크, `CACHE_NAME = llm-calc-v2-6` | 19/19 PASS |
 
 ## v2-4 변경 내용
 - 앱을 열면 USD→KRW 환율을 비동기로 조회(제한 4.5초)해 입력칸과 계산을 갱신하고, 입력칸 아래에 환율과 기준일을 표시.
@@ -24,6 +26,13 @@
 - ChatGPT Go·Plus·Pro를 https://chatgpt.com/pricing/ 기준(2026-12-23 확인)으로 `verified` 처리. 금액과 표시 이름은 그대로.
 - 가격 검증 현황: API 13/13 + 구독 10/10 = 23/23.
 - FAQ 2열에서 한 칸을 펼쳐도 옆 칸이 늘어나지 않도록 `.faq-list`에 `align-items: start` 추가.
+
+## v2-6 변경 내용
+- 대표 주소는 https://llm-cost-calculator-9bv.pages.dev/. `canonical`과 `og:url`이 이 주소를 가리킴.
+- GitHub Pages는 삭제·리다이렉트 없이 병존.
+- `robots.txt`, `sitemap.xml`(URL 1개) 추가.
+- 푸터에 ‘다른 계산기 보기’(https://tools-123.pages.dev, 새 탭, `noopener noreferrer`) 추가.
+- Cloudflare Pages는 GitHub 푸시에 자동 재배포됨(v2-5에서 확인).
 
 ## 정한 것
 - **가격 데이터**는 `prices.json`에 분리, 검증일을 함께 기록. OpenAI·Anthropic·Google 공식 문서에서 2026-12-22 조회.
@@ -40,7 +49,6 @@
 
 ## 남은 일
 - 2026-12-30까지 `prices.json` 재검증
-- Cloudflare Pages(llm-cost-calculator-9bv.pages.dev) 자동 재배포 확인과 대표 주소 결정
 - v3 다국어 빌드 + 애드센스 필수 페이지(소개·개인정보처리방침·문의)
 
 ## 참여
