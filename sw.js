@@ -5,7 +5,7 @@
  * - 모든 경로는 상대경로라 GitHub Pages 하위 경로(/llm-cost-calculator/)와
  *   Cloudflare Pages 루트(/)에서 모두 동작한다.
  */
-const CACHE_NAME = 'llm-calc-v2-3';
+const CACHE_NAME = 'llm-calc-v2-4';
 
 const PRECACHE = [
   './',
@@ -31,7 +31,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('llm-calc-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -40,6 +40,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // 외부 도메인(환율 조회 등)은 가로채지도 캐시하지도 않는다 = 네트워크 전용
   if (url.origin !== self.location.origin) return;
 
   // prices.json: 네트워크 우선 → 성공 시 캐시 갱신, 실패 시에만 캐시 폴백

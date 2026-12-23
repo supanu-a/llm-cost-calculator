@@ -35,7 +35,13 @@
     coding: { label: '코딩·문서 작업', questionTokens: 4000, answerTokens: 1500, desc: '질문 ~4,000 토큰 · 답변 ~1,500 토큰' },
   };
   const EASY_LIMITS = { questionsMin: 0, questionsMax: 200, daysMin: 1, daysMax: 31 };
-  const SW_CACHE_HINT = 'llm-calc-v2-2';
+  const SW_CACHE_HINT = 'llm-calc-v2-4';
+
+  // 환율(USD→KRW) 자동 갱신. .app 도메인은 CORS 헤더 없는 301 이므로 .dev 주소를 직접 쓴다.
+  const FX_URL = 'https://api.frankfurter.dev/v1/latest?from=USD&to=KRW';
+  const FX_TIMEOUT_MS = 4500;
+  const FX_STORAGE_KEY = 'llmcalc.fx';
+  const FX_DEFAULT = 1400;
 
   const MS_DAY = 86400000;
 
@@ -167,6 +173,85 @@
     if (!(v > 0)) return { ok: false, message: '환율은 0보다 커야 해요.' };
     if (v > MAX_FX) return { ok: false, message: '환율이 너무 커요. 원/달러 환율을 확인해 주세요.' };
     return { ok: true, value: v };
+  }
+
+  // ---------------------------------------------------------------------------
+  // 환율: 저장 캐시 → 네트워크. 사용자가 직접 고친 값은 덮어쓰지 않는다.
+  // ---------------------------------------------------------------------------
+  function isValidFx(rate, date) {
+    return typeof rate === 'number' && Number.isFinite(rate) && rate > 0 && rate <= MAX_FX
+      && typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date);
+  }
+
+  function readFxCache() {
+    try {
+      const c = JSON.parse(window.localStorage.getItem(FX_STORAGE_KEY));
+      return c && isValidFx(c.rate, c.date) ? c : null;
+    } catch (_) { return null; }
+  }
+
+  function writeFxCache(rate, date) {
+    try {
+      window.localStorage.setItem(FX_STORAGE_KEY, JSON.stringify({ rate, date, fetchedAt: new Date().toISOString() }));
+    } catch (_) { /* 저장 불가 환경 */ }
+  }
+
+  function formatFxRate(rate) {
+    return Math.round(rate).toLocaleString('en-US');
+  }
+
+  function renderFxNote() {
+    const f = state.fx;
+    let text = '';
+    if (f.source === 'manual') {
+      const pf = parseFx(els.fxRate.value);
+      if (pf.ok) text = `직접 입력 ${formatFxRate(pf.value)}원/USD`;
+    } else if (f.source === 'live') {
+      text = `환율 ${formatFxRate(f.rate)}원/USD · ${f.date} 기준`;
+    } else if (f.source === 'cache') {
+      text = `저장 환율 ${formatFxRate(f.rate)}원/USD · ${f.date} 기준`;
+    } else {
+      text = `기본 환율 ${formatFxRate(FX_DEFAULT)}원/USD`;
+    }
+    els.fxNote.textContent = text;
+    els.fxNote.hidden = text === '';
+  }
+
+  function applyAutoFx(source, rate, date) {
+    if (state.fx.source === 'manual') return;
+    state.fx = { source, rate, date };
+    els.fxRate.value = String(rate);
+    renderFxNote();
+    // 가격 로드 전이면 loadPrices 쪽 update() 가 새 값을 읽는다
+    if (state.data || state.loadFailed) update();
+  }
+
+  function markFxManual() {
+    state.fx = { source: 'manual', rate: null, date: null };
+    renderFxNote();
+  }
+
+  async function loadFxRate() {
+    const cached = readFxCache();
+    if (cached) applyAutoFx('cache', cached.rate, cached.date);
+    else renderFxNote();
+
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), FX_TIMEOUT_MS);
+    try {
+      const res = await fetch(FX_URL, { signal: ctrl.signal, cache: 'no-store', credentials: 'omit' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const body = await res.json();
+      const rate = body && body.rates ? body.rates.KRW : null;
+      const date = body ? body.date : null;
+      if (!isValidFx(rate, date)) throw new Error('invalid response');
+      writeFxCache(rate, date);
+      applyAutoFx('live', rate, date);
+    } catch (_) {
+      // 실패: 저장 캐시(이미 적용됨) 또는 기본값을 그대로 둔다
+    } finally {
+      window.clearTimeout(timer);
+    }
   }
 
   // 쉬운 모드(대화량으로 계산) 입력 검증 · 환산
@@ -500,6 +585,7 @@
   // State
   // ---------------------------------------------------------------------------
   const state = {
+    fx: { source: 'default', rate: null, date: null },
     today: todaySeoul(),
     rawData: null,
     data: null,
@@ -1219,6 +1305,17 @@
 
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+    // 새 버전이 제어권을 가져오면 한 번만 새로고침 (첫 방문은 이전 제어자가 없어 제외)
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return;
+      const key = 'llmcalc.swReload.' + SW_CACHE_HINT;
+      try {
+        if (window.sessionStorage.getItem(key)) return;
+        window.sessionStorage.setItem(key, '1');
+      } catch (_) { return; } // 가드를 저장할 수 없으면 새로고침하지 않음
+      window.location.reload();
+    });
     const run = () => {
       navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
         state.swRegistered = true;
@@ -1370,7 +1467,7 @@
   function bindEvents() {
     els.inputTokens.addEventListener('input', () => { clearPresetChips(); update(); });
     els.outputTokens.addEventListener('input', () => { clearPresetChips(); update(); });
-    els.fxRate.addEventListener('input', () => { update(); });
+    els.fxRate.addEventListener('input', () => { markFxManual(); update(); });
 
     // 쉬운 모드 탭 · 입력
     els.tabEasy.addEventListener('click', () => setMode('easy'));
@@ -1488,7 +1585,7 @@
       if (state.mode !== 'tokens') { state.mode = 'tokens'; applyModeUI(); }
       if (opt.inUnit) setUnit('input', opt.inUnit, true);
       if (opt.outUnit) setUnit('output', opt.outUnit, true);
-      if (opt.fx !== undefined) els.fxRate.value = String(opt.fx);
+      if (opt.fx !== undefined) { els.fxRate.value = String(opt.fx); markFxManual(); }
       if (opt.in !== undefined) els.inputTokens.value = String(opt.in);
       if (opt.out !== undefined) els.outputTokens.value = String(opt.out);
       clearPresetChips();
@@ -1533,6 +1630,7 @@
       outputTokensError: $('outputTokensError'),
       fxRate: $('fxRate'),
       fxRateError: $('fxRateError'),
+      fxNote: $('fxNote'),
       modelSelect: $('modelSelect'),
       planSelect: $('planSelect'),
       modelNote: $('modelNote'),
@@ -1598,6 +1696,7 @@
     updateEasyPreview(parseEasyValues(els.dailyQuestions.value, els.daysPerMonth.value, state.easy.length));
     registerServiceWorker();
 
+    loadFxRate(); // 기다리지 않음: 계산 화면은 환율 응답과 무관하게 바로 뜬다
     loadPrices().then(() => { api.ready = true; });
   }
 

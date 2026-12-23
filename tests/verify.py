@@ -207,6 +207,8 @@ def open_page(browser, viewport=None, today=TODAY, abort_prices=False, abort_ext
     if abort_external:
         ctx.route('https://**', lambda route: route.abort())
         ctx.route('http://**', lambda route: route.abort() if '127.0.0.1' not in route.request.url else route.continue_())
+    if abort_external:
+        ctx.route(FX_PATTERN, lambda route: route.abort())  # 실환율이 섞이지 않게 명시적으로 차단
     if abort_prices:
         ctx.route('**/prices.json', lambda route: route.abort())
     page.goto(f'{BASE}/?today={today}', wait_until='load')
@@ -624,7 +626,8 @@ def t8(browser, c, shots):
                 api_rec(modelId='no-date', displayName='검증일 누락 모델', verifiedAt=_OMIT),
                 api_rec(modelId='bad-date', displayName='검증일 형식 오류 모델', verifiedAt='2026/12/22'),
             ],
-            sub_list=[sub_rec()],
+            sub_list=[sub_rec(verifiedAt='2026-12-22')],
+            verified_default='2026-12-22',  # 이 테스트의 경계일은 12-22 기준
         )
         load_fixture(page, data, today='2026-12-22')
 
@@ -1243,6 +1246,7 @@ def t16(browser, c, shots):
     console_errors = []
     page.on('pageerror', lambda e: page_errors.append(str(e)))
     page.on('console', lambda m: console_errors.append(m.text) if m.type == 'error' else None)
+    ctx.route(FX_PATTERN, lambda route: fulfill_fx(route))  # 테스트는 실제 외부 호출을 하지 않는다
     try:
         page.goto(f'{BASE}/?today={TODAY}', wait_until='load')
         wait_ready(page)
@@ -1289,9 +1293,9 @@ def t16(browser, c, shots):
         st = state(page)
         c.eq('서비스 워커 등록 성공', st['swRegistered'], True)
         c.eq('서비스 워커 등록 오류 없음', st['swError'], None)
-        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-2', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-2')
+        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-4', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-4')
         sw_txt = urllib.request.urlopen(BASE + '/sw.js', timeout=15).read().decode('utf-8')
-        c.contains('sw.js CACHE_NAME = llm-calc-v2-2', sw_txt, "const CACHE_NAME = 'llm-calc-v2-2';")
+        c.contains('sw.js CACHE_NAME = llm-calc-v2-4', sw_txt, "const CACHE_NAME = 'llm-calc-v2-4';")
         regs = page.evaluate("async () => (await navigator.serviceWorker.getRegistrations()).map(r => ({scope: r.scope, ok: !!(r.active || r.waiting || r.installing)}))")
         c.check('getRegistrations ≥ 1', len(regs) >= 1, regs)
         c.check('SW scope = 로컬 루트', any(r['scope'].rstrip('/') == BASE.rstrip('/') for r in regs), regs)
@@ -1308,7 +1312,7 @@ def t16(browser, c, shots):
         }""")
         urls = cache_info['urls']
         c.check('SW 캐시 생성', len(cache_info['keys']) >= 1, cache_info['keys'])
-        c.check('SW 캐시 이름 llm-calc-v2-2 포함', 'llm-calc-v2-2' in cache_info['keys'], cache_info['keys'])
+        c.check('SW 캐시 이름 llm-calc-v2-4 포함', 'llm-calc-v2-4' in cache_info['keys'], cache_info['keys'])
         for asset in ['/index.html', '/styles.css', '/app.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png']:
             c.check(f'사전 캐시에 {asset}', any(u.endswith(asset) for u in urls), urls)
         c.check('prices.json은 사전 캐시에 없음(네트워크 우선)', not any(u.endswith('/prices.json') for u in urls), urls)
@@ -1397,6 +1401,177 @@ def t17(browser, c, shots):
         ctx.close()
 
 
+# ---------------------------------------------------------------------------
+# ⑱(v2-4) 환율 자동 갱신 · 폴백 · 수동 우선 · SW 비캐시
+# ---------------------------------------------------------------------------
+FX_PATTERN = 'https://api.frankfurter.dev/**'
+FX_URL = 'https://api.frankfurter.dev/v1/latest?from=USD&to=KRW'
+FX_OK = {'amount': 1, 'base': 'USD', 'date': '2026-12-22', 'rates': {'KRW': 1338.88}}
+FX_CACHE = {'rate': 1350.4, 'date': '2026-12-19', 'fetchedAt': '2026-12-19T00:00:00.000Z'}
+
+
+def fulfill_fx(route, body=None, status=200):
+    route.fulfill(status=status, content_type='application/json',
+                  headers={'Access-Control-Allow-Origin': '*'},
+                  body=body if isinstance(body, str) else json.dumps(body or FX_OK))
+
+
+def open_fx(browser, handler, cache=None):
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR')
+    if cache is not None:
+        ctx.add_init_script(f"localStorage.setItem('llmcalc.fx', {json.dumps(json.dumps(cache))})")
+    requests = []
+
+    def route(r):
+        requests.append(r.request.url)
+        handler(r)
+
+    ctx.route(FX_PATTERN, route)
+    page = ctx.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto(f'{BASE}/?today={TODAY}', wait_until='load')
+    wait_ready(page)
+    return ctx, page, errors, requests
+
+
+def fx_view(page):
+    return page.evaluate("""() => ({
+      value: document.querySelector('#fxRate').value,
+      note: document.querySelector('#fxNote').textContent,
+      fx: window.LLMCalc.getResult().fx,
+      cache: JSON.parse(localStorage.getItem('llmcalc.fx')),
+    })""")
+
+
+def t18(browser, c, shots):
+    # 성공
+    ctx, page, errs, reqs = open_fx(browser, fulfill_fx)
+    try:
+        page.wait_for_function("document.querySelector('#fxRate').value === '1338.88'", timeout=8000)
+        v = fx_view(page)
+        c.eq('요청 URL', reqs[:1], [FX_URL])
+        c.eq('성공: 입력값', v['value'], '1338.88')
+        c.eq('성공: 계산에 반영', v['fx'], 1338.88)
+        c.eq('성공: 안내 줄', v['note'], '환율 1,339원/USD · 2026-12-22 기준')
+        c.eq('성공: 캐시 rate', v['cache']['rate'], 1338.88)
+        c.eq('성공: 캐시 date', v['cache']['date'], '2026-12-22')
+        c.check('성공: 캐시 fetchedAt', str(v['cache'].get('fetchedAt', '')).endswith('Z'), v['cache'])
+        r = result(page)
+        c.close('성공: 원화 = USD × 환율', r['api']['krw'], r['api']['usd'] * 1338.88)
+        shot(page, 'v2-4-fx-live-390.png', shots, full_page=True)
+
+        # SW 제어 상태에서도 외부 환율 응답은 캐시에 남지 않는다
+        page.wait_for_function("() => window.LLMCalc.getState().swRegistered === true", timeout=15000)
+        page.reload(wait_until='load')
+        wait_ready(page)
+        page.wait_for_timeout(800)
+        c.eq('SW가 페이지를 제어', page.evaluate('!!navigator.serviceWorker.controller'), True)
+        c.check('SW 제어 상태에서 환율 재요청', len(reqs) >= 2, reqs)
+        urls = page.evaluate("""async () => {
+          const out = [];
+          for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) out.push(r.url);
+          return out;
+        }""")
+        c.check('SW 캐시에 환율 요청 없음', len(urls) > 0 and not any('frankfurter' in u for u in urls), urls)
+        c.eq('페이지 예외 0건', errs, [])
+    finally:
+        ctx.close()
+
+    abort = lambda r: r.abort()
+    failures = [
+        ('네트워크 오류', abort),
+        ('HTTP 500', lambda r: fulfill_fx(r, status=500)),
+        ('JSON 아님', lambda r: fulfill_fx(r, body='<html>')),
+        ('KRW 문자열', lambda r: fulfill_fx(r, body={'date': '2026-12-22', 'rates': {'KRW': '1338'}})),
+        ('KRW 음수', lambda r: fulfill_fx(r, body={'date': '2026-12-22', 'rates': {'KRW': -1}})),
+        ('rates 없음', lambda r: fulfill_fx(r, body={'date': '2026-12-22'})),
+        ('날짜 형식 오류', lambda r: fulfill_fx(r, body={'date': '22/12/2026', 'rates': {'KRW': 1338.88}})),
+    ]
+    for label, handler in failures:
+        for cache in (FX_CACHE, None):
+            ctx, page, errs, _ = open_fx(browser, handler, cache)
+            try:
+                page.wait_for_timeout(500)
+                v = fx_view(page)
+                if cache:
+                    c.eq(f'{label}+캐시: 값·안내', (v['value'], v['note']), ('1350.4', '저장 환율 1,350원/USD · 2026-12-19 기준'))
+                    c.eq(f'{label}+캐시: 캐시 보존', v['cache'], FX_CACHE)
+                else:
+                    c.eq(f'{label}: 기본값·안내', (v['value'], v['note'], v['fx']), ('1400', '기본 환율 1,400원/USD', 1400))
+                    c.eq(f'{label}: 캐시 저장 안 함', v['cache'], None)
+                c.eq(f'{label}: 예외 0건', errs, [])
+            finally:
+                ctx.close()
+
+    # 손상된 저장값은 무시
+    ctx, page, errs, _ = open_fx(browser, abort, {'rate': 'x', 'date': 'y'})
+    try:
+        c.eq('손상 캐시: 기본값', fx_view(page)['value'], '1400')
+    finally:
+        ctx.close()
+
+    # 타임아웃: 응답을 붙잡아 두면 4~5초 뒤 요청이 중단된다
+    held, failed = [], []
+    ctx = browser.new_context()
+    try:
+        ctx.route(FX_PATTERN, lambda r: held.append(r))
+        page = ctx.new_page()
+        t0 = time.time()
+        page.on('requestfailed', lambda q: failed.append(time.time() - t0) if 'frankfurter' in q.url else None)
+        page.goto(f'{BASE}/?today={TODAY}', wait_until='load')
+        wait_ready(page)
+        c.eq('응답 대기 중에도 계산 표시', result(page)['fx'], 1400)
+        page.wait_for_timeout(6000)
+        c.check('타임아웃 4~5초에 중단', len(failed) == 1 and 4.0 <= failed[0] <= 5.8, failed)
+        c.eq('타임아웃: 기본값 유지', txt(page, '#fxNote') if page.locator('#fxNote').is_visible() else page.text_content('#fxNote'), '기본 환율 1,400원/USD')
+    finally:
+        ctx.close()
+
+    # 수동 입력 우선: 늦게 도착한 응답이 덮어쓰지 않는다
+    held = []
+    ctx, page, errs, _ = open_fx(browser, lambda r: held.append(r), FX_CACHE)
+    try:
+        c.eq('응답 전: 저장 환율 먼저 표시', fx_view(page)['value'], '1350.4')
+        page.click('#tabTokens')
+        page.fill('#fxRate', '1420')
+        with page.expect_response(FX_PATTERN):
+            fulfill_fx(held[0])
+        page.wait_for_timeout(300)
+        v = fx_view(page)
+        c.eq('수동: 입력값 유지', v['value'], '1420')
+        c.eq('수동: 계산 반영', v['fx'], 1420)
+        c.eq('수동: 안내 줄', v['note'], '직접 입력 1,420원/USD')
+        c.eq('수동: 새 환율은 캐시에만 저장', v['cache']['rate'], 1338.88)
+        page.fill('#fxRate', '')
+        c.eq('수동 빈칸: 안내 숨김', page.locator('#fxNote').is_visible(), False)
+    finally:
+        ctx.close()
+
+    # activate 는 llm-calc- 접두사 캐시만 지우고, 새 버전 적용 시 새로고침은 1회
+    ctx, page, errs, _ = open_fx(browser, fulfill_fx)
+    try:
+        page.evaluate("async () => { await navigator.serviceWorker.ready; }")
+        page.wait_for_timeout(500)
+        c.eq('첫 방문: 자동 새로고침 없음', page.evaluate("Object.keys(sessionStorage).filter(k => k.startsWith('llmcalc.swReload')).length"), 0)
+        page.reload(wait_until='load')
+        wait_ready(page)
+        page.evaluate("async () => { await caches.open('other-tool-v1'); await caches.open('llm-calc-v2-3'); }")
+        loads = []
+        page.on('load', lambda _: loads.append(1))
+        sw_src = (SITE_DIR / 'sw.js').read_text(encoding='utf-8')
+        # 다른 URL의 워커를 등록해 업데이트(제어자 교체)를 재현
+        page.evaluate("navigator.serviceWorker.register('./sw.js?update=1', {scope: './'})")
+        page.wait_for_timeout(4000)
+        keys = page.evaluate('caches.keys()')
+        c.check('다른 앱 캐시 유지', 'other-tool-v1' in keys, keys)
+        c.check('이전 llm-calc 캐시 삭제', 'llm-calc-v2-3' not in keys, keys)
+        c.eq('업데이트 시 새로고침 1회', len(loads), 1)
+        c.check('sw.js 접두사 필터', "k.startsWith('llm-calc-')" in sw_src, None)
+    finally:
+        ctx.close()
+
+
 def main():
     global BASE
     SHOT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1422,6 +1597,7 @@ def main():
         ('⑮(v2) 팀 검수 4건 문구(Short/100k·출력 라벨·크레딧 차감 전)', t15),
         ('⑯(v2) PWA manifest·아이콘·서비스 워커 등록 오류 0 + _headers', t16),
         ('⑰(v2) v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0', t17),
+        ('⑱(v2-4) 환율 자동 갱신·폴백·수동 우선·타임아웃·SW 비캐시', t18),
     ]
     try:
         with sync_playwright() as p:
