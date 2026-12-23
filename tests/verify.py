@@ -1301,9 +1301,9 @@ def t16(browser, c, shots):
         st = state(page)
         c.eq('서비스 워커 등록 성공', st['swRegistered'], True)
         c.eq('서비스 워커 등록 오류 없음', st['swError'], None)
-        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-6', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-6')
+        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-7', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-7')
         sw_txt = urllib.request.urlopen(BASE + '/sw.js', timeout=15).read().decode('utf-8')
-        c.contains('sw.js CACHE_NAME = llm-calc-v2-6', sw_txt, "const CACHE_NAME = 'llm-calc-v2-6';")
+        c.contains('sw.js CACHE_NAME = llm-calc-v2-7', sw_txt, "const CACHE_NAME = 'llm-calc-v2-7';")
         regs = page.evaluate("async () => (await navigator.serviceWorker.getRegistrations()).map(r => ({scope: r.scope, ok: !!(r.active || r.waiting || r.installing)}))")
         c.check('getRegistrations ≥ 1', len(regs) >= 1, regs)
         c.check('SW scope = 로컬 루트', any(r['scope'].rstrip('/') == BASE.rstrip('/') for r in regs), regs)
@@ -1320,7 +1320,7 @@ def t16(browser, c, shots):
         }""")
         urls = cache_info['urls']
         c.check('SW 캐시 생성', len(cache_info['keys']) >= 1, cache_info['keys'])
-        c.check('SW 캐시 이름 llm-calc-v2-6 포함', 'llm-calc-v2-6' in cache_info['keys'], cache_info['keys'])
+        c.check('SW 캐시 이름 llm-calc-v2-7 포함', 'llm-calc-v2-7' in cache_info['keys'], cache_info['keys'])
         for asset in ['/index.html', '/styles.css', '/app.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png']:
             c.check(f'사전 캐시에 {asset}', any(u.endswith(asset) for u in urls), urls)
         c.check('prices.json은 사전 캐시에 없음(네트워크 우선)', not any(u.endswith('/prices.json') for u in urls), urls)

@@ -14,6 +14,7 @@
 | v2-4 | 2026-12-23 | `35c4a04f` | 환율 자동 갱신(Frankfurter), 저장값·기본값 폴백, 직접 입력 우선, `llm-calc-` 캐시만 정리, 새 버전 적용 시 1회 새로고침, `CACHE_NAME = llm-calc-v2-4` | 18/18 PASS (모의 응답) |
 | v2-5 | 2026-12-23 | `295db727` | ChatGPT 구독 3건 검증 완료(가격 검증 23/23), FAQ 2열 높이 버그 수정, `CACHE_NAME = llm-calc-v2-5` | 18/18 PASS |
 | v2-6 | 2026-12-23 | `7ea79d20` | 대표 주소를 Cloudflare Pages로 통일(canonical·og:url·robots·sitemap), 푸터 허브 링크, `CACHE_NAME = llm-calc-v2-6` | 19/19 PASS |
+| v2-7 | 2026-12-24 | (이 커밋) | 쉬운 모드 오류 문구 조사 수정(‘횟수를/횟수는’, ‘일수를/일수는’), 비교표 캡션 날짜를 데이터 검증일로 자동 표시, 가격 데이터 검증 테스트(`tests/prices-data-test.js`) 추가, `CACHE_NAME = llm-calc-v2-7` | 데이터 테스트 464/464 PASS · 브라우저 테스트 미실행(환경에서 브라우저 다운로드 차단) |
 
 ## v2-4 변경 내용
 - 앱을 열면 USD→KRW 환율을 비동기로 조회(제한 4.5초)해 입력칸과 계산을 갱신하고, 입력칸 아래에 환율과 기준일을 표시.
@@ -33,6 +34,11 @@
 - `robots.txt`, `sitemap.xml`(URL 1개) 추가.
 - 푸터에 ‘다른 계산기 보기’(https://tools-123.pages.dev, 새 탭, `noopener noreferrer`) 추가.
 - Cloudflare Pages는 GitHub 푸시에 자동 재배포됨(v2-5에서 확인).
+
+## v2-7 변경 내용
+- 쉬운 모드 입력 오류 문구가 받침에 맞는 조사를 쓰도록 수정(‘하루 질문 횟수를 입력해 주세요.’ 등).
+- 비교표 캡션의 하드코딩 날짜(2026-12-22)를 없애고 `prices.json` 검증일을 표시.
+- 가격 값은 바꾸지 않음. 점검 기록은 `docs/audit-2026-12-24.md`.
 
 ## 정한 것
 - **가격 데이터**는 `prices.json`에 분리, 검증일을 함께 기록. OpenAI·Anthropic·Google 공식 문서에서 2026-12-22 조회.

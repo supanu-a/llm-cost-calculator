@@ -291,6 +291,23 @@ if (gf && Array.isArray(gf.datePricing) && gf.datePricing.length === 2) {
 }
 
 // ---------------------------------------------------------------------------
+// H. 화면 문구 회귀 (v2-7)
+// ---------------------------------------------------------------------------
+const ezEmpty = L.parseEasyValues('', '25', 'short');
+const ezRange = L.parseEasyValues('999', '25', 'short');
+const ezDays = L.parseEasyValues('20', '', 'short');
+const msgs = JSON.stringify([ezEmpty, ezRange, ezDays]);
+ok('H1 빈 질문 횟수: "횟수를 입력해 주세요"', msgs.includes('하루 질문 횟수를 입력해 주세요.'), msgs);
+ok('H2 범위 밖 질문 횟수: "횟수는 0~200"', msgs.includes('하루 질문 횟수는 0~200 사이 정수로 입력해 주세요.'), msgs);
+ok('H3 빈 사용 일수: "일수를 입력해 주세요"', msgs.includes('한 달 사용 일수를 입력해 주세요.'), msgs);
+ok('H4 잘못된 조사(횟수을·횟수은·일수을·일수은) 없음', !/(횟수|일수)[을은]/.test(msgs), msgs);
+ok('H5 비교표 캡션에 날짜 하드코딩 없음', !/<caption>[^<]*\d{4}-\d{2}-\d{2}/.test(indexHtml));
+ok('H6 비교표 캡션 날짜 자리(#apiTableBasis) 존재', /<caption>[^]*?id="apiTableBasis"[^]*?<\/caption>/.test(indexHtml));
+const swTxt = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+const cacheName = (swTxt.match(/const CACHE_NAME = '([^']+)'/) || [])[1];
+ok('H7 sw.js CACHE_NAME = app.js SW_CACHE_HINT', cacheName && L.constants.SW_CACHE_HINT === cacheName, [cacheName, L.constants.SW_CACHE_HINT]);
+
+// ---------------------------------------------------------------------------
 // W. 화면 하드코딩 날짜 (가격 데이터와 어긋나면 경고)
 // ---------------------------------------------------------------------------
 const hardDates = [...indexHtml.matchAll(/(\d{4}-\d{2}-\d{2}) 검증 기준/g)].map((m) => m[1]);

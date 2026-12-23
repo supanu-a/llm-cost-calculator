@@ -6,7 +6,7 @@
 - 라이브(대표 주소, Cloudflare Pages): https://llm-cost-calculator-9bv.pages.dev/
 - 병존 주소(GitHub Pages): https://supanu-a.github.io/llm-cost-calculator/ — 그대로 서비스하며 `canonical`은 대표 주소를 가리킵니다.
 - 저장소: `supanu-a/llm-cost-calculator` (공개, GitHub Pages 활성 — **배포 원본: `gh-pages` 브랜치**, `main`과 항상 동일)
-- 데이터 기준일: **2026-12-22** (`prices.json`의 `verifiedDateDefault`, 모델별 `verifiedAt`)
+- 데이터 기준일: **2026-12-23** (`prices.json`의 `verifiedDateDefault`, 모델별 `verifiedAt`)
 
 ## v2에서 새로 추가된 것
 
@@ -28,7 +28,7 @@
 | `index.html` | 정적 페이지 (SEO·PWA 메타, 쉬운 모드/토큰 탭, 입력/결과/비교표/FAQ/자료팩 관심 클릭) |
 | `styles.css` | 화이트·슬레이트·블루 핀테크/개발자 툴 스타일. 모바일 우선(390px 가로 스크롤 없음), 980px 이상 2컬럼 |
 | `app.js` | 파싱·검증·계산·렌더링, 쉬운 모드 환산, 기준일 단가 토글, 서비스 워커 등록, GA4 이벤트 훅, 테스트용 `window.LLMCalc` API |
-| `prices.json` | 가격 데이터 (API 13개 모델 + 구독 10개 플랜, 2026-12-22 기준 · `gemini-3.8-flash`에 `datePricing` 2구간) |
+| `prices.json` | 가격 데이터 (API 13개 모델 + 구독 10개 플랜, 2026-12-23 기준 · `gemini-3.8-flash`에 `datePricing` 2구간) |
 | `manifest.json` | PWA 매니페스트 (한국어 이름 `LLM API 요금 계산기`, 짧은 이름 `LLM 계산기`, 테마 `#2563eb`, 배경 `#ffffff`) |
 | `sw.js` | 서비스 워커 — 앱 셸·아이콘 캐시 우선, `prices.json`은 네트워크 우선(실패 시에만 캐시 폴백) |
 | `icons/` | `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png`, `apple-touch-icon.png`(180×180) |
@@ -241,7 +241,7 @@ PRICES_TODAY=2026-12-30 node tests/prices-data-test.js   # 기준 '오늘' 고�
 
 - `manifest.json`: `name: LLM API 요금 계산기`, `short_name: LLM 계산기`, `display: standalone`, `theme_color: #2563eb`, `background_color: #ffffff`, `start_url: "./"`, `scope: "./"` — GitHub Pages 하위 경로(`/llm-cost-calculator/`)와 Cloudflare Pages 루트(`/`) 모두에서 동작합니다.
 - 아이콘: `icons/icon-192.png`·`icon-512.png`(any), `icon-maskable-192.png`·`icon-maskable-512.png`(maskable), `apple-touch-icon.png`(180×180).
-- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선·오프라인 시 캐시된 `index.html`. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`(현재 `llm-calc-v2-6`)을 올리면 이 앱의 이전 캐시(`llm-calc-` 접두사)만 정리됩니다. `app.js`의 `SW_CACHE_HINT`도 같은 값으로 맞추세요. 외부 도메인 요청은 캐시하지 않습니다.
+- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선·오프라인 시 캐시된 `index.html`. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`(현재 `llm-calc-v2-7`)을 올리면 이 앱의 이전 캐시(`llm-calc-` 접두사)만 정리됩니다. `app.js`의 `SW_CACHE_HINT`도 같은 값으로 맞추세요. 외부 도메인 요청은 캐시하지 않습니다.
 - 앱 셸을 수정한 뒤 배포하면 방문자의 서비스 워커가 백그라운드에서 새 버전을 받아 `skipWaiting` + `clients.claim`으로 갱신하고, 열려 있던 화면은 한 번만 새로고침합니다(첫 방문 제외).
 
 ## 환율

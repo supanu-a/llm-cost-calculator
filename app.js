@@ -35,7 +35,7 @@
     coding: { label: '코딩·문서 작업', questionTokens: 4000, answerTokens: 1500, desc: '질문 ~4,000 토큰 · 답변 ~1,500 토큰' },
   };
   const EASY_LIMITS = { questionsMin: 0, questionsMax: 200, daysMin: 1, daysMax: 31 };
-  const SW_CACHE_HINT = 'llm-calc-v2-6';
+  const SW_CACHE_HINT = 'llm-calc-v2-7';
 
   // 환율(USD→KRW) 자동 갱신. .app 도메인은 CORS 헤더 없는 301 이므로 .dev 주소를 직접 쓴다.
   const FX_URL = 'https://api.frankfurter.dev/v1/latest?from=USD&to=KRW';
@@ -255,13 +255,19 @@
   }
 
   // 쉬운 모드(대화량으로 계산) 입력 검증 · 환산
+  // 받침 유무로 조사 고르기 (예: '횟수' → 를/는, '기간' → 을/은)
+  function josa(word, withBatchim, withoutBatchim) {
+    const ch = String(word).charCodeAt(String(word).length - 1);
+    const hasBatchim = ch >= 0xac00 && ch <= 0xd7a3 && (ch - 0xac00) % 28 !== 0;
+    return word + (hasBatchim ? withBatchim : withoutBatchim);
+  }
   function parseEasyCount(raw, min, max, label) {
     const s0 = raw == null ? '' : String(raw).trim();
-    if (s0 === '') return { ok: false, message: `${label}을 입력해 주세요.` };
-    if (!/^-?[0-9]+$/.test(s0)) return { ok: false, message: `${label}은 ${min}~${max} 사이 정수로 입력해 주세요.` };
+    if (s0 === '') return { ok: false, message: `${josa(label, '을', '를')} 입력해 주세요.` };
+    if (!/^-?[0-9]+$/.test(s0)) return { ok: false, message: `${josa(label, '은', '는')} ${min}~${max} 사이 정수로 입력해 주세요.` };
     const n = Number(s0);
     if (!Number.isSafeInteger(n) || n < min || n > max) {
-      return { ok: false, message: `${label}은 ${min}~${max} 사이 정수로 입력해 주세요.` };
+      return { ok: false, message: `${josa(label, '은', '는')} ${min}~${max} 사이 정수로 입력해 주세요.` };
     }
     return { ok: true, value: n };
   }
@@ -1364,6 +1370,7 @@
       badge.textContent = '가격 데이터 없음 · 재확인 필요';
       badge.classList.add('warn');
       els.footerBasis.textContent = '가격 기준: 데이터 없음 (재확인 필요)';
+      if (els.apiTableBasis) els.apiTableBasis.textContent = '가격 데이터 없음';
       return;
     }
     let latest = state.rawData.verifiedDateDefault || null;
@@ -1380,6 +1387,7 @@
       badge.textContent = '가격 기준일 없음 · 재확인 필요';
       badge.classList.add('warn');
       els.footerBasis.textContent = '가격 기준: 확인 불가';
+      if (els.apiTableBasis) els.apiTableBasis.textContent = '검증일 확인 불가';
       return;
     }
     if (age === null || age < 0 || age > MAX_VERIFY_AGE_DAYS) {
@@ -1390,6 +1398,7 @@
       badge.classList.remove('warn');
     }
     els.footerBasis.textContent = `가격 기준: ${latest} · 검증 기한 7일`;
+    if (els.apiTableBasis) els.apiTableBasis.textContent = `${latest} 검증 기준`;
   }
 
   // ---------------------------------------------------------------------------
@@ -1657,6 +1666,7 @@
       packBtn: $('packBtn'),
       packThanks: $('packThanks'),
       footerBasis: $('footerBasis'),
+      apiTableBasis: $('apiTableBasis'),
       tabEasy: $('tabEasy'),
       tabTokens: $('tabTokens'),
       panelEasy: $('panelEasy'),
