@@ -103,7 +103,7 @@ const EXPECTED_URL = {
 };
 
 // ---------------------------------------------------------------------------
-// 값 고정표 (2026-12-23 prices.json 그대로). 공식 재확인 없이 값이 바뀌면 실패한다.
+// 값 고정표 (2026-12-24 공식 재확인 값). Google 캐시 읽기 4건은 2026-12-24 공식 페이지 기준으로 채움. 공식 재확인 없이 값이 바뀌면 실패한다.
 // [input, output, cacheRead, cacheWrite]  / 구독은 monthlyPrice
 // ---------------------------------------------------------------------------
 const PINNED_API = {
@@ -115,11 +115,11 @@ const PINNED_API = {
   'anthropic|claude-opus-5-6|standard-global': [4.0, 20.0, 0.2, 5.0],
   'anthropic|claude-sonnet-5-6|standard-global': [2.0, 10.0, 0.1, 2.5],
   'anthropic|claude-haiku-5-5|standard-global-100k': [0.1, 0.5, 0.01, 0.125],
-  'google|gemini-4-carbon|standard-paid': [4.0, 20.0, null, null],
-  'google|gemini-4-neon|standard-paid': [3.0, 15.0, null, null],
-  'google|gemini-4-hydrogen|standard-paid': [1.5, 7.5, null, null],
+  'google|gemini-4-carbon|standard-paid': [4.0, 20.0, 0.2, null],
+  'google|gemini-4-neon|standard-paid': [3.0, 15.0, 0.15, null],
+  'google|gemini-4-hydrogen|standard-paid': [1.5, 7.5, 0.075, null],
   'google|gemini-3.8-flash|standard-paid-promo': [0.75, 3.75, 0.075, null],
-  'google|gemini-3.5-flash-lite|standard-paid': [0.3, 2.5, null, null],
+  'google|gemini-3.5-flash-lite|standard-paid': [0.3, 2.5, 0.03, null],
 };
 const PINNED_SUB = {
   'openai|chatgpt-go': 8,

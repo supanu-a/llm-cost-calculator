@@ -16,6 +16,7 @@
 | v2-6 | 2026-12-23 | `7ea79d20` | 대표 주소를 Cloudflare Pages로 통일(canonical·og:url·robots·sitemap), 푸터 허브 링크, `CACHE_NAME = llm-calc-v2-6` | 19/19 PASS |
 | v2-7 | 2026-12-24 | `9f49a33` | 쉬운 모드 오류 문구 조사 수정(‘횟수를/횟수는’, ‘일수를/일수는’), 비교표 캡션 날짜를 데이터 검증일로 자동 표시, 가격 데이터 검증 테스트(`tests/prices-data-test.js`) 추가, `CACHE_NAME = llm-calc-v2-7` | 데이터 테스트 464/464 PASS · 브라우저 테스트 미실행(환경에서 브라우저 다운로드 차단) |
 | v2-8 | 2026-12-24 | (이 커밋) | 점검 문구 5건 수정(`100k`→`100,000토큰`, `input/output/cacheRead` 한글화, 띄어쓰기 2곳, 비교표의 `tier`·`modelId`·`planId` 노출 제거), `CACHE_NAME = llm-calc-v2-8` | `verify.py` 19/19 · 데이터 테스트 471/471 PASS |
+| 가격 재검증 | 2026-12-24 | (이 커밋) | 23건 모두 공식 페이지로 재확인, 값 변동 없음. `verifiedAt`·`verifiedDateDefault` = 2026-12-24(2026-12-31까지 유효). Google 캐시 읽기 4건(Carbon $0.20 · Neon $0.15 · Hydrogen $0.075 · 3.5 Flash-Lite $0.03) 공식값으로 채움(참고값, 계산 미반영) | 데이터 테스트 475/475 PASS |
 
 ## v2-4 변경 내용
 - 앱을 열면 USD→KRW 환율을 비동기로 조회(제한 4.5초)해 입력칸과 계산을 갱신하고, 입력칸 아래에 환율과 기준일을 표시.
