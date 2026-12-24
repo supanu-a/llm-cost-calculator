@@ -1,0 +1,6 @@
+{
+  "canonical_base": "https://llm-cost-calculator-9bv.pages.dev/",
+  "live_urls": ["https://llm-cost-calculator-9bv.pages.dev/", "https://supanu-a.github.io/llm-cost-calculator/"],
+  "optional": ["og:image", "404", "privacy"],
+  "_optional_note": "og:image·404.html·privacy.html은 아직 없음(찬우님 결정 대기). 결정 전까지 배포를 막지 않도록 '경고'로만 표시."
+}
