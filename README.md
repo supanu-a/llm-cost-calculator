@@ -13,13 +13,21 @@
 1. **💬 대화량으로 계산 (쉬운 모드)** — 기본 탭. 하루 질문 횟수(기본 20회) · 한 달 사용 일수(기본 25일, 1~31) · 보통 대화 길이 3종 가정치(짧은 채팅 300/400 · 긴 글·요약 1,500/800 · 코딩·문서 작업 4,000/1,500 토큰)로 월 예상 입력/출력 토큰을 실시간 환산하고, **“토큰 직접 입력으로 넘겨서 미세 조정”** 버튼으로 토큰 탭에 값을 그대로 넘깁니다.
 2. **내 토큰 사용량 어디서 보나요?** — 입력 영역 접이식 `<details>` 가이드 + FAQ 연결. OpenAI(`platform.openai.com/usage`), Anthropic(`platform.claude.com/settings/usage` 또는 `console.anthropic.com`), Google AI Studio(`aistudio.google.com`) 공식 대시보드와 “구독만 쓰면 API 사용량이 0원이라 숫자가 안 뜬다” 안내.
 3. **팀 검수 4건 반영**
-   - ① **모든 요청이 Short / 100k 이하 가정** 고지 (입력 영역 바로 아래 + 결과 고지)
+   - ① **모든 요청이 Short / 100,000토큰 이하 가정** 고지 (입력 영역 바로 아래 + 결과 고지)
    - ② **Gemini 3.8 Flash 기준일 단가 토글** — 2026-12-31까지 특가($0.75/$3.75) ↔ 2027-01-01부터 정상가($1.50/$7.50). 모델 선택 시 바로 전환해 비교 가능하며 “선택 기준일 단가의 월 환산” 명시. 오늘 날짜 기준 자동(2026년에는 특가, 2027-01-01부터 정상가).
    - ③ 출력 토큰 라벨 **`월 과금 출력 토큰 (추론 포함 시 합산)`**
    - ④ **구독 API 크레딧 차감 전 비교** 고지 (예: Claude Max 월 $100 / Claude Ultra 월 $200 API 크레딧)
 4. **PWA(앱처럼 설치, 비용 0원)** — `manifest.json`(상대경로 `start_url: "./"`, `scope: "./"`, `display: standalone`), `icons/` 앱 아이콘(192·512·maskable·apple-touch-icon), `sw.js` 서비스 워커(앱 셸 캐시 + `prices.json` 네트워크 우선·실패 시 캐시 폴백).
 5. **Cloudflare Pages 이전 준비** — `_headers`(보안 헤더 + `prices.json` `Cache-Control: no-cache, must-revalidate`) 추가. 실제 배포는 찬우님 Cloudflare 계정 연결·승인 후 진행.
 6. **카피 다이어트** — “토큰 수를 모르면 대략값으로 시작해도 돼요”, “결과는 입력값을 바꿀 때마다 다시 계산됩니다” 같은 튜토리얼성 안내 문구를 걷어내고 라벨·숫자·단위·핵심 고지(짧은 배너 + 접이식 가이드) 중심으로 정리했습니다. 과한 배지·부연 설명은 뺐습니다.
+
+## v2-8에서 달라진 것 (문구·표시 정리)
+- `Claude Haiku 5.5 (<=100k)` → `Claude Haiku 5.5 (100,000토큰 이하)`, 본문 고지의 `100k`도 `100,000토큰`으로 통일.
+- Gemini 3.8 Flash 메모의 `input / output / cacheRead` → `입력 / 출력 / 캐시 읽기`.
+- `Claude Pro (월결제)` → `Claude Pro (월 결제)`, 자료팩 버튼 `알려주세요` → `알려 주세요`.
+- 비교표에서 내부 ID(`tier`·`modelId`·`planId`) 제거 — API 줄은 `OpenAI · 표준 · 요청당 272,000토큰 이하` 같은 라벨, 구독 줄은 `planId` 줄 삭제. 비교표 안내 `Standard tier` → `표준 구간`.
+- `CACHE_NAME`·`SW_CACHE_HINT` = `llm-calc-v2-8`. 가격값은 그대로(23/23, 2026-12-30까지 유효).
+- 테스트: `verify.py` 19/19 · `prices-data-test.js` 471/471.
 
 ## 파일 구성
 
@@ -137,7 +145,7 @@ PRICES_TODAY=2026-12-30 node tests/prices-data-test.js   # 기준 '오늘' 고�
     "verifiedAt": "2026-12-22",
     "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
     "status": "verified",
-    "note": "2027-01-01부터 input $1.50 / output $7.50 / cacheRead $0.15 인상 예정 ...",
+    "note": "2027-01-01부터 입력 $1.50 / 출력 $7.50 / 캐시 읽기 $0.15 인상 예정 ...",
     "datePricing": [
       { "id": "promo", "label": "2026-12-31까지 특가", "until": "2026-12-31", "input": 0.75, "output": 3.75, "cacheRead": 0.075, "cacheWrite": null },
       { "id": "regular", "label": "2027-01-01부터 정상가", "from": "2027-01-01", "input": 1.5, "output": 7.5, "cacheRead": 0.15, "cacheWrite": null }
@@ -146,7 +154,7 @@ PRICES_TODAY=2026-12-30 node tests/prices-data-test.js   # 기준 '오늘' 고�
   "subscriptions": [{
     "provider": "anthropic",
     "planId": "claude-pro",
-    "displayName": "Claude Pro (월결제)",
+    "displayName": "Claude Pro (월 결제)",
     "currency": "USD",
     "monthlyPrice": 20,
     "verifiedAt": "2026-12-22",
@@ -177,9 +185,9 @@ PRICES_TODAY=2026-12-30 node tests/prices-data-test.js   # 기준 '오늘' 고�
 - 쉬운 모드: 하루 질문 횟수(0~200, 기본 20) · 한 달 사용 일수(1~31, 기본 25) · 보통 대화 길이 3종 · 월 예상 입력/출력 미리보기 · `토큰 직접 입력으로 넘겨서 미세 조정` 버튼 · 가정치 고지(1줄)
 - 토큰 직접 입력: 빠른 프리셋 3개(가벼운 개인 3M/0.5M · 매일 코딩 30M/5M · 헤비 에이전트 150M/20M), 월 입력 토큰, **월 과금 출력 토큰 (추론 포함 시 합산)**(각각 `M (백만)` / `개` 토글)
 - 공통: 환율(원/달러, 자동 갱신·직접 수정 가능, 아래 ‘환율’ 참고), API 모델 선택(+ 기준일 단가 토글), 비교할 구독 플랜
-- 입력 영역 아래: **모든 요청이 Short / 100k 이하 가정** 배너 · `내 토큰 사용량 어디서 보나요?` 접이식 가이드
+- 입력 영역 아래: **모든 요청이 Short / 100,000토큰 이하 가정** 배너 · `내 토큰 사용량 어디서 보나요?` 접이식 가이드
 - 결과: 예상 API 비용(원·달러), 구독 플랜(원·달러), 차이(구독−API), 손익분기 총 토큰, 판정 문구, 적용 단가(기준일 단가 토글 사용 시)
-- 결과 하단 고지: 별도 청구·동일 사용량 가정 / 검증일·공식 출처·`재확인 필요` 제외 / **Short/100k 이하 가정** / **구독 API 크레딧 차감 전 비교** / v2 텍스트 일반 과금만(추론 토큰은 과금 시 출력 토큰에 합산)
+- 결과 하단 고지: 별도 청구·동일 사용량 가정 / 검증일·공식 출처·`재확인 필요` 제외 / **Short/100,000토큰 이하 가정** / **구독 API 크레딧 차감 전 비교** / v2 텍스트 일반 과금만(추론 토큰은 과금 시 출력 토큰에 합산)
 - 모델별 비교표: API 13개 모델의 입력·출력·캐시 단가, 내 사용량 월 비용, 검증일, 출처 링크, 상태 배지 + 구독 10개 플랜 표
 - FAQ 5개(‘내 토큰 사용량 어디서 보나요?’ 포함), 하단 자료팩 관심 클릭 섹션
 
@@ -212,7 +220,7 @@ PRICES_TODAY=2026-12-30 node tests/prices-data-test.js   # 기준 '오늘' 고�
 | ⑫ | (v2) 쉬운 모드 대화량 환산 정확도·기본 탭·탭 전환·토큰으로 미세 조정 | `t12` |
 | ⑬ | (v2) 내 토큰 사용량 가이드 렌더링·접이식·FAQ 연결 | `t13` |
 | ⑭ | (v2) Gemini 3.8 Flash 기준일 토글(특가↔정상가)·날짜 기본값·datePricing 검증 | `t14` |
-| ⑮ | (v2) 팀 검수 4건 문구(Short/100k·출력 라벨·구독 API 크레딧 차감 전) | `t15` |
+| ⑮ | (v2) 팀 검수 4건 문구(Short/100,000토큰·출력 라벨·구독 API 크레딧 차감 전) | `t15` |
 | ⑯ | (v2) PWA manifest·아이콘·서비스 워커 등록 오류 0·`_headers` | `t16` |
 | ⑰ | (v2) v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0 | `t17` |
 | ⑱ | (v2-4) 환율 자동 갱신·폴백·직접 입력 우선·SW 비캐시 | `t18` |
@@ -241,7 +249,7 @@ PRICES_TODAY=2026-12-30 node tests/prices-data-test.js   # 기준 '오늘' 고�
 
 - `manifest.json`: `name: LLM API 요금 계산기`, `short_name: LLM 계산기`, `display: standalone`, `theme_color: #2563eb`, `background_color: #ffffff`, `start_url: "./"`, `scope: "./"` — GitHub Pages 하위 경로(`/llm-cost-calculator/`)와 Cloudflare Pages 루트(`/`) 모두에서 동작합니다.
 - 아이콘: `icons/icon-192.png`·`icon-512.png`(any), `icon-maskable-192.png`·`icon-maskable-512.png`(maskable), `apple-touch-icon.png`(180×180).
-- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선·오프라인 시 캐시된 `index.html`. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`(현재 `llm-calc-v2-7`)을 올리면 이 앱의 이전 캐시(`llm-calc-` 접두사)만 정리됩니다. `app.js`의 `SW_CACHE_HINT`도 같은 값으로 맞추세요. 외부 도메인 요청은 캐시하지 않습니다.
+- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선·오프라인 시 캐시된 `index.html`. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`(현재 `llm-calc-v2-8`)을 올리면 이 앱의 이전 캐시(`llm-calc-` 접두사)만 정리됩니다. `app.js`의 `SW_CACHE_HINT`도 같은 값으로 맞추세요. 외부 도메인 요청은 캐시하지 않습니다.
 - 앱 셸을 수정한 뒤 배포하면 방문자의 서비스 워커가 백그라운드에서 새 버전을 받아 `skipWaiting` + `clients.claim`으로 갱신하고, 열려 있던 화면은 한 번만 새로고침합니다(첫 방문 제외).
 
 ## 환율
@@ -254,7 +262,7 @@ PRICES_TODAY=2026-12-30 node tests/prices-data-test.js   # 기준 '오늘' 고�
 ## 한계 · 고지
 
 - 구독과 API는 **별도 청구 상품**입니다. 이 계산기는 기능·한도·사용량이 같다고 가정한 **단순 가격 비교**입니다.
-- 모든 요청이 **Short** 구간이라고 가정합니다. Short 기준은 OpenAI가 요청당 입력 272,000토큰 이하(캐시 포함), Claude Haiku 5.5가 요청당 프롬프트 100k 이하이며, 이를 넘는 Long 요청은 그 요청 전체에 별도 단가가 적용됩니다.
+- 모든 요청이 **Short** 구간이라고 가정합니다. Short 기준은 OpenAI가 요청당 입력 272,000토큰 이하(캐시 포함), Claude Haiku 5.5가 요청당 프롬프트 100,000토큰 이하이며, 이를 넘는 Long 요청은 그 요청 전체에 별도 단가가 적용됩니다.
 - **구독 API 크레딧 차감 전 비교**입니다(예: Claude Max 월 $100, Claude Ultra 월 $200 API 크레딧은 차감하지 않음).
 - v2는 **텍스트 일반 과금만** 계산합니다. 캐시·배치·도구 호출·세금은 제외합니다. 추론 토큰이 과금되는 모델은 ‘월 과금 출력 토큰 (추론 포함 시 합산)’에 합산해 입력해 주세요.
 - 표시 단가는 미국 달러(USD) 정가, Standard tier(짧은 컨텍스트) 기준이며 실제 청구액과 다를 수 있습니다.

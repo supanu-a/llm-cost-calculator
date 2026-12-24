@@ -204,9 +204,9 @@ raw.subscriptions.forEach((r) => {
 ok('C8 OpenAI 4개 tier = standard-short-272k', raw.api.filter((r) => r.provider === 'openai').every((r) => r.tier === 'standard-short-272k'));
 const haiku = raw.api.find((r) => r.modelId === 'claude-haiku-5-5');
 ok('C9 Haiku 5.5 tier = standard-global-100k', haiku && haiku.tier === 'standard-global-100k', haiku && haiku.tier);
-ok('C10 Haiku 5.5 이름에 100k 구간 표시', haiku && /100k/.test(haiku.displayName), haiku && haiku.displayName);
+ok('C10 Haiku 5.5 이름에 100,000토큰 구간 표시', haiku && /100,000토큰 이하/.test(haiku.displayName), haiku && haiku.displayName);
 ok('C11 화면 고지: OpenAI 272,000토큰', (indexHtml.match(/272,000토큰/g) || []).length >= 2);
-ok('C12 화면 고지: Haiku 5.5 100k', (indexHtml.match(/Haiku 5\.5[^<]{0,20}100k/g) || []).length >= 2);
+ok('C12 화면 고지: Haiku 5.5 100,000토큰', (indexHtml.match(/Haiku 5\.5[^<]{0,30}100,000토큰/g) || []).length >= 2);
 ok('C13 화면 단위 표기 $/1M', /입력 \(\$\/1M\)/.test(indexHtml) || /\$\/1M/.test(fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8')));
 
 // ---------------------------------------------------------------------------
@@ -306,6 +306,16 @@ ok('H6 비교표 캡션 날짜 자리(#apiTableBasis) 존재', /<caption>[^]*?id
 const swTxt = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const cacheName = (swTxt.match(/const CACHE_NAME = '([^']+)'/) || [])[1];
 ok('H7 sw.js CACHE_NAME = app.js SW_CACHE_HINT', cacheName && L.constants.SW_CACHE_HINT === cacheName, [cacheName, L.constants.SW_CACHE_HINT]);
+
+// H8~: v2-8 문구·표시 정리 (100k→100,000토큰, input/output/cacheRead 한글화, 띄어쓰기, 내부 ID 비노출)
+const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+ok('H8 Haiku 5.5 이름 100,000토큰 표기', haiku && haiku.displayName === 'Claude Haiku 5.5 (100,000토큰 이하)', haiku && haiku.displayName);
+ok('H9 화면 문구에 100k·<=100k 없음', !/100k/.test(indexHtml) && !/<=/.test(haiku ? haiku.displayName : '') && !/(Haiku 5\.5|요청당)[^<]{0,20}100k/.test(indexHtml), indexHtml.match(/[^<]{0,20}100k[^<]{0,10}/g));
+ok('H10 Gemini 3.8 Flash 메모 한글화', gf && gf.note === '2027-01-01부터 입력 $1.50 / 출력 $7.50 / 캐시 읽기 $0.15 인상 예정', gf && gf.note);
+ok('H11 Claude Pro 표시 이름 띄어쓰기', raw.subscriptions.find((r) => r.planId === 'claude-pro').displayName === 'Claude Pro (월 결제)');
+ok('H12 자료팩 버튼 띄어쓰기', /id="packBtn">자료팩 나오면 알려 주세요</.test(indexHtml) && !/알려주세요/.test(indexHtml));
+ok('H13 내부 modelId·planId·tier 코드를 마크업에 직접 출력하지 않음', !/escapeHtml\(e\.(modelId|planId|tier)\b/.test(appSrc) && appSrc.includes('tierLabel(e.tier)'), []);
+ok('H14 비교표 안내 문구 Standard tier 제거', !/Standard tier/.test(indexHtml));
 
 // ---------------------------------------------------------------------------
 // W. 화면 하드코딩 날짜 (가격 데이터와 어긋나면 경고)

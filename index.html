@@ -169,10 +169,10 @@
           <div id="planNote" class="note-box subtle" hidden></div>
         </div>
 
-        <!-- 검수 ①: Short / 100k 이하 가정 고지 (입력 영역 바로 아래) -->
+        <!-- 검수 ①: Short / 100,000토큰 이하 가정 고지 (입력 영역 바로 아래) -->
         <div class="assumption-banner" id="shortContextNotice" role="note">
           <strong>모든 요청이 Short(짧은 요청) 구간이라고 가정</strong>
-          <span>OpenAI는 요청당 입력 272,000토큰 이하(캐시 포함), Claude Haiku 5.5는 요청당 프롬프트 100k 이하가 Short 구간입니다. 이 기준을 넘는 Long 요청(초과 구간)은 그 요청 전체에 더 높은 단가가 붙습니다.</span>
+          <span>OpenAI는 요청당 입력 272,000토큰 이하(캐시 포함), Claude Haiku 5.5는 요청당 프롬프트 100,000토큰 이하가 Short 구간입니다. 이 기준을 넘는 Long 요청(초과 구간)은 그 요청 전체에 더 높은 단가가 붙습니다.</span>
         </div>
 
         <!-- 토큰 확인 가이드 -->
@@ -235,7 +235,7 @@
           <ul>
             <li>구독과 API는 별도 청구 상품입니다. 기능·한도·사용량이 같다고 가정한 단순 가격 비교이며, 실제 청구액은 캐시·배치·추론 토큰·세금·환율에 따라 달라질 수 있습니다.</li>
             <li>검증일 7일 경과·미래 날짜·미검증·단종·출처 누락 가격은 ‘재확인 필요’로 표시하고 확정 비교에서 제외합니다.</li>
-            <li id="shortContextNoticeResult">모든 요청이 Short 구간(OpenAI 요청당 입력 272,000토큰 이하, Claude Haiku 5.5 요청당 100k 이하)이라고 가정합니다. Long 요청은 그 요청 전체에 별도 단가가 적용됩니다.</li>
+            <li id="shortContextNoticeResult">모든 요청이 Short 구간(OpenAI 요청당 입력 272,000토큰 이하, Claude Haiku 5.5 요청당 100,000토큰 이하)이라고 가정합니다. Long 요청은 그 요청 전체에 별도 단가가 적용됩니다.</li>
             <li id="creditNotice">구독 API 크레딧 차감 전 비교입니다. (예: Claude Max 월 $100, Claude Ultra 월 $200 API 크레딧 미차감)</li>
             <li>텍스트 일반 과금 기준입니다. 캐시·배치·도구 호출·세금은 제외하며, 추론 토큰이 과금되면 ‘월 과금 출력 토큰 (추론 포함 시 합산)’에 합산해 입력해 주세요.</li>
           </ul>
@@ -246,7 +246,7 @@
     <!-- ===== 모델별 비교표 ===== -->
     <section class="panel table-panel" id="compareSection" aria-labelledby="compareTitle">
       <h2 id="compareTitle">모델별 단가 비교표</h2>
-      <p class="section-sub">공식 가격표 기준 Standard tier(짧은 컨텍스트), 1M 토큰당 단가입니다. 캐시 단가는 참고용이며 계산에는 넣지 않습니다.</p>
+      <p class="section-sub">공식 가격표 기준 표준 구간(짧은 컨텍스트), 1M 토큰당 단가입니다. 캐시 단가는 참고용이며 계산에는 넣지 않습니다.</p>
       <div class="table-wrap">
         <table class="price-table" id="priceTable">
           <caption>API 모델 전체 · <span id="apiTableBasis">가격 기준일 확인 중</span> · 7일 초과 시 자동으로 ‘재확인 필요’ 표시</caption>
@@ -317,7 +317,7 @@
     <section class="panel pack-panel" id="packSection" aria-labelledby="packTitle">
       <h2 id="packTitle">계산 결과를 실무에 바로 쓰고 싶다면</h2>
       <p class="pack-desc">LLM 비용 비교표·토큰 사용량 기록표·모델 선택 체크리스트를 묶은 자료팩을 준비 중이에요.</p>
-      <button type="button" class="btn-primary" id="packBtn">자료팩 나오면 알려주세요</button>
+      <button type="button" class="btn-primary" id="packBtn">자료팩 나오면 알려 주세요</button>
       <p class="pack-thanks" id="packThanks" role="status" hidden>관심 감사해요! 자료팩이 나오면 이 화면에서 알려 드릴게요.</p>
       <p class="pack-sub">지금은 관심 여부만 확인합니다. 결제나 이메일 수집은 하지 않아요.</p>
     </section>

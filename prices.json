@@ -111,7 +111,7 @@
     {
       "provider": "anthropic",
       "modelId": "claude-haiku-5-5",
-      "displayName": "Claude Haiku 5.5 (<=100k)",
+      "displayName": "Claude Haiku 5.5 (100,000토큰 이하)",
       "tier": "standard-global-100k",
       "currency": "USD",
       "unitTokens": 1000000,
@@ -182,7 +182,7 @@
       "verifiedAt": "2026-12-23",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "status": "verified",
-      "note": "2027-01-01부터 input $1.50 / output $7.50 / cacheRead $0.15 인상 예정",
+      "note": "2027-01-01부터 입력 $1.50 / 출력 $7.50 / 캐시 읽기 $0.15 인상 예정",
       "datePricing": [
         {
           "id": "promo",
@@ -257,7 +257,7 @@
     {
       "provider": "anthropic",
       "planId": "claude-pro",
-      "displayName": "Claude Pro (월결제)",
+      "displayName": "Claude Pro (월 결제)",
       "currency": "USD",
       "monthlyPrice": 20,
       "verifiedAt": "2026-12-23",

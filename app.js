@@ -6,7 +6,7 @@
  *    '재확인 필요' 배지로 표시하고 확정 비교에서 제외한다.
  *  - v2는 텍스트 일반 과금만 계산한다(캐시·배치·도구 호출·세금 제외 · 추론 토큰은 과금 시 출력 토큰에 합산).
  *  - v2 추가: 💬 대화량으로 계산(쉬운 모드) 기본 탭 · 토큰 확인 가이드 · Gemini 3.8 Flash 기준일 단가 토글 ·
- *    Short/100k 이하 가정 고지 · 구독 API 크레딧 차감 전 비교 고지 · PWA(manifest + service worker).
+ *    Short/100,000토큰 이하 가정 고지 · 구독 API 크레딧 차감 전 비교 고지 · PWA(manifest + service worker).
  */
 (() => {
   'use strict';
@@ -35,7 +35,7 @@
     coding: { label: '코딩·문서 작업', questionTokens: 4000, answerTokens: 1500, desc: '질문 ~4,000 토큰 · 답변 ~1,500 토큰' },
   };
   const EASY_LIMITS = { questionsMin: 0, questionsMax: 200, daysMin: 1, daysMax: 31 };
-  const SW_CACHE_HINT = 'llm-calc-v2-7';
+  const SW_CACHE_HINT = 'llm-calc-v2-8';
 
   // 환율(USD→KRW) 자동 갱신. .app 도메인은 CORS 헤더 없는 301 이므로 .dev 주소를 직접 쓴다.
   const FX_URL = 'https://api.frankfurter.dev/v1/latest?from=USD&to=KRW';
@@ -746,6 +746,16 @@
   // ---------------------------------------------------------------------------
   function providerLabel(p) { return PROVIDER_LABEL[p] || p || '기타'; }
 
+  // 내부 tier 코드는 화면에 그대로 보여 주지 않고 사람이 읽는 말로 바꾼다.
+  const TIER_LABEL = {
+    'standard-short-272k': '표준 · 요청당 272,000토큰 이하',
+    'standard-global': '표준',
+    'standard-global-100k': '표준 · 요청당 100,000토큰 이하',
+    'standard-paid': '표준(유료)',
+    'standard-paid-promo': '표준(유료) · 한시 특가',
+  };
+  function tierLabel(t) { return TIER_LABEL[t] || '표준'; }
+
   function optionLabelForApi(e) {
     const inTxt = formatUnitPrice(e.input, e.currency);
     const outTxt = formatUnitPrice(e.output, e.currency);
@@ -943,7 +953,7 @@
         <td class="cell-model" data-label="모델">
           <div class="model-cell">
             <span class="model-name">${escapeHtml(e.displayName)}${retiredChip}</span>
-            <span class="model-meta">${escapeHtml(providerLabel(e.provider))} · ${escapeHtml(e.tier || '-')} · ${escapeHtml(e.modelId)}</span>
+            <span class="model-meta">${escapeHtml(providerLabel(e.provider))} · ${escapeHtml(tierLabel(e.tier))}</span>
             ${basisFlag}
             ${noteFlag}
           </div>
@@ -965,7 +975,6 @@
         <td class="cell-model" data-label="플랜">
           <div class="model-cell">
             <span class="model-name">${escapeHtml(e.displayName)}</span>
-            <span class="model-meta">${escapeHtml(e.planId)}</span>
             ${e.note ? `<span class="model-note-flag">${escapeHtml(e.note)}</span>` : ''}
           </div>
         </td>

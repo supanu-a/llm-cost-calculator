@@ -933,6 +933,23 @@ def t11(browser, c, shots):
         c.contains('푸터 가격 기준 라벨 유지', footer, '가격 기준:')
         c.contains('푸터 텍스트 일반 과금 기준', footer, '텍스트 일반 과금 기준입니다.')
 
+        # v2-8: 내부 ID·이전 표기가 화면에 보이지 않는다 (modelId·tier·planId, 100k, input/output/cacheRead 등)
+        for leaked in ['standard-short-272k', 'standard-global', 'standard-paid', 'gpt-6.3-astra',
+                       'claude-haiku-5-5', 'chatgpt-go', 'claude-pro', 'google-ai-plus',
+                       '100k', '<=', 'input $', 'output $', 'cacheRead', '월결제', '알려주세요', 'Standard tier']:
+            c.check(f'화면 텍스트에 "{leaked}" 비노출', leaked not in visible, leaked)
+        meta_rows = page.evaluate("""() => {
+          const q = (k) => document.querySelector('tr[data-model-key="' + k + '"] .model-meta');
+          const api = q('openai|gpt-6.3-astra|standard-short-272k');
+          const haikuMeta = q('anthropic|claude-haiku-5-5|standard-global-100k');
+          const plan = document.querySelector('tr[data-plan-key="openai|chatgpt-go"]');
+          return {api: api ? api.textContent : null, haiku: haikuMeta ? haikuMeta.textContent : null,
+                  planMeta: plan ? plan.querySelectorAll('.model-meta').length : -1};
+        }""")
+        c.eq('비교표 API 메타 사람 읽는 라벨', meta_rows['api'], 'OpenAI · 표준 · 요청당 272,000토큰 이하')
+        c.eq('비교표 Haiku 메타 사람 읽는 라벨', meta_rows['haiku'], 'Anthropic · 표준 · 요청당 100,000토큰 이하')
+        c.eq('비교표 구독 줄 내부 planId 미표시', meta_rows['planMeta'], 0)
+
         # 실데이터 검증: 13개 API 전부 유효, 구독 10개 전부 유효
         real = page.evaluate("""() => {
           const st = window.LLMCalc.getState();
@@ -1230,13 +1247,13 @@ def t15(browser, c, shots):
         c.eq('Short/100k 고지 표시', page.locator('#shortContextNotice').is_visible(), True)
         c.eq('Short/100k 고지가 입력 패널 안', page.locator('.inputs-panel #shortContextNotice').count(), 1)
         notice = txt(page, '#shortContextNotice')
-        for needle in ['모든 요청이 Short', '100k 이하', '가정', 'Long', '초과 구간']:
+        for needle in ['모든 요청이 Short', '100,000토큰 이하', '가정', 'Long', '초과 구간']:
             c.contains(f'Short/100k 고지 "{needle}"', notice, needle)
 
         # ④ 구독 API 크레딧 차감 전 비교 + ① 결과 고지 (결과 패널 하단 noticeBox)
         c.eq('고지 박스가 결과 패널 안', page.locator('#resultPanel #noticeBox').count(), 1)
         nbox = txt(page, '#noticeBox')
-        for needle in ['구독 API 크레딧 차감 전 비교', 'Claude Max', 'Claude Ultra', '$100', '$200', '100k 이하', 'Short', '추론 포함 시 합산', 'Long']:
+        for needle in ['구독 API 크레딧 차감 전 비교', 'Claude Max', 'Claude Ultra', '$100', '$200', '100,000토큰 이하', 'Short', '추론 포함 시 합산', 'Long']:
             c.contains(f'결과 고지 "{needle}"', nbox, needle)
         c.eq('결과 고지 박스 표시', page.locator('#noticeBox').is_visible(), True)
         c.eq('문구 4건 pageerror 0', errs, [])
@@ -1301,9 +1318,9 @@ def t16(browser, c, shots):
         st = state(page)
         c.eq('서비스 워커 등록 성공', st['swRegistered'], True)
         c.eq('서비스 워커 등록 오류 없음', st['swError'], None)
-        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-7', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-7')
+        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-8', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-8')
         sw_txt = urllib.request.urlopen(BASE + '/sw.js', timeout=15).read().decode('utf-8')
-        c.contains('sw.js CACHE_NAME = llm-calc-v2-7', sw_txt, "const CACHE_NAME = 'llm-calc-v2-7';")
+        c.contains('sw.js CACHE_NAME = llm-calc-v2-8', sw_txt, "const CACHE_NAME = 'llm-calc-v2-8';")
         regs = page.evaluate("async () => (await navigator.serviceWorker.getRegistrations()).map(r => ({scope: r.scope, ok: !!(r.active || r.waiting || r.installing)}))")
         c.check('getRegistrations ≥ 1', len(regs) >= 1, regs)
         c.check('SW scope = 로컬 루트', any(r['scope'].rstrip('/') == BASE.rstrip('/') for r in regs), regs)
@@ -1320,7 +1337,7 @@ def t16(browser, c, shots):
         }""")
         urls = cache_info['urls']
         c.check('SW 캐시 생성', len(cache_info['keys']) >= 1, cache_info['keys'])
-        c.check('SW 캐시 이름 llm-calc-v2-7 포함', 'llm-calc-v2-7' in cache_info['keys'], cache_info['keys'])
+        c.check('SW 캐시 이름 llm-calc-v2-8 포함', 'llm-calc-v2-8' in cache_info['keys'], cache_info['keys'])
         for asset in ['/index.html', '/styles.css', '/app.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png']:
             c.check(f'사전 캐시에 {asset}', any(u.endswith(asset) for u in urls), urls)
         c.check('prices.json은 사전 캐시에 없음(네트워크 우선)', not any(u.endswith('/prices.json') for u in urls), urls)

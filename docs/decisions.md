@@ -14,7 +14,8 @@
 | v2-4 | 2026-12-23 | `35c4a04f` | 환율 자동 갱신(Frankfurter), 저장값·기본값 폴백, 직접 입력 우선, `llm-calc-` 캐시만 정리, 새 버전 적용 시 1회 새로고침, `CACHE_NAME = llm-calc-v2-4` | 18/18 PASS (모의 응답) |
 | v2-5 | 2026-12-23 | `295db727` | ChatGPT 구독 3건 검증 완료(가격 검증 23/23), FAQ 2열 높이 버그 수정, `CACHE_NAME = llm-calc-v2-5` | 18/18 PASS |
 | v2-6 | 2026-12-23 | `7ea79d20` | 대표 주소를 Cloudflare Pages로 통일(canonical·og:url·robots·sitemap), 푸터 허브 링크, `CACHE_NAME = llm-calc-v2-6` | 19/19 PASS |
-| v2-7 | 2026-12-24 | (이 커밋) | 쉬운 모드 오류 문구 조사 수정(‘횟수를/횟수는’, ‘일수를/일수는’), 비교표 캡션 날짜를 데이터 검증일로 자동 표시, 가격 데이터 검증 테스트(`tests/prices-data-test.js`) 추가, `CACHE_NAME = llm-calc-v2-7` | 데이터 테스트 464/464 PASS · 브라우저 테스트 미실행(환경에서 브라우저 다운로드 차단) |
+| v2-7 | 2026-12-24 | `9f49a33` | 쉬운 모드 오류 문구 조사 수정(‘횟수를/횟수는’, ‘일수를/일수는’), 비교표 캡션 날짜를 데이터 검증일로 자동 표시, 가격 데이터 검증 테스트(`tests/prices-data-test.js`) 추가, `CACHE_NAME = llm-calc-v2-7` | 데이터 테스트 464/464 PASS · 브라우저 테스트 미실행(환경에서 브라우저 다운로드 차단) |
+| v2-8 | 2026-12-24 | (이 커밋) | 점검 문구 5건 수정(`100k`→`100,000토큰`, `input/output/cacheRead` 한글화, 띄어쓰기 2곳, 비교표의 `tier`·`modelId`·`planId` 노출 제거), `CACHE_NAME = llm-calc-v2-8` | `verify.py` 19/19 · 데이터 테스트 471/471 PASS |
 
 ## v2-4 변경 내용
 - 앱을 열면 USD→KRW 환율을 비동기로 조회(제한 4.5초)해 입력칸과 계산을 갱신하고, 입력칸 아래에 환율과 기준일을 표시.
@@ -40,6 +41,16 @@
 - 비교표 캡션의 하드코딩 날짜(2026-12-22)를 없애고 `prices.json` 검증일을 표시.
 - 가격 값은 바꾸지 않음. 점검 기록은 `docs/audit-2026-12-24.md`.
 
+## v2-8 변경 내용
+- `prices.json`은 **가격값을 바꾸지 않고 표시 문구만** 고쳤다.
+  - `Claude Haiku 5.5 (<=100k)` → `Claude Haiku 5.5 (100,000토큰 이하)` (본문 고지 두 곳도 `100,000토큰 이하`로 통일)
+  - Gemini 3.8 Flash 메모 `input $1.50 / output $7.50 / cacheRead $0.15` → `입력 $1.50 / 출력 $7.50 / 캐시 읽기 $0.15`
+  - `Claude Pro (월결제)` → `Claude Pro (월 결제)`, 자료팩 버튼 `알려주세요` → `알려 주세요`
+- 비교표에서 내부 ID를 화면에 노출하지 않는다. API 모델 줄은 `OpenAI · 표준 · 요청당 272,000토큰 이하` 같은 사람 읽는 라벨(`tierLabel`), 구독 줄은 `planId` 줄을 뺐다. `tier`·`modelId`·`planId` 값은 검증·테스트용으로 `prices.json`과 `data-*` 속성에 그대로 둔다.
+- 비교표 안내의 `Standard tier` → `표준 구간`.
+- `CACHE_NAME`·`SW_CACHE_HINT`를 `llm-calc-v2-8`로 올려 서비스 워커가 새 앱 셸을 받게 했다.
+- 테스트: `tests/prices-data-test.js` C10·C12 갱신 + H8~H14(문구·ID 비노출) 추가, `tests/verify.py` ⑮ 고지 문구·⑯ 캐시 이름 갱신 + ⑪ 화면 비노출 검사 추가.
+
 ## 정한 것
 - **가격 데이터**는 `prices.json`에 분리, 검증일을 함께 기록. OpenAI·Anthropic·Google 공식 문서에서 2026-12-22 조회.
   - API 13종: gpt-6.3-astra 등 4 / claude-fable-5-2 등 4 / gemini-4-carbon 등 5
@@ -54,7 +65,8 @@
 - **PWA**: 오프라인 캐시 `sw.js`, 홈 화면 설치 지원.
 
 ## 남은 일
-- 2026-12-30까지 `prices.json` 재검증
+- 2026-12-30까지 `prices.json` 재검증 (12-31부터 23건 모두 ‘재확인 필요’)
+- (선택) `og:image` 1장, v3 다국어 정적 빌드
 - v3 다국어 빌드 + 애드센스 필수 페이지(소개·개인정보처리방침·문의)
 
 ## 참여
