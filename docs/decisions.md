@@ -77,3 +77,10 @@
 - `404.html`(없는 주소 안내, noindex)과 `privacy.html`(개인정보처리방침, 코드에서 확인한 브라우저 저장값·외부 요청만 기재, 문의는 GitHub Issues), `og-image.png`(1200×630 공유 이미지)와 `og:image` 태그, 첫 페이지 `<link rel="privacy-policy">` 추가.
 - 계산 로직·기존 화면 문구는 그대로. 서비스 워커 캐시 이름은 올리지 않음(첫 페이지는 네트워크 우선이라 바로 반영).
 - `ops/predeploy.json`의 `optional`을 비워 404·privacy·og:image를 필수 점검으로 올림.
+
+## 2026-12-25 SEO Phase 2 서브페이지 6장 · GSC 인증 파일(2026-12-25 아침 GitHub 동기화)
+- 라이브에 먼저 올라간(2026-12-25 07:30 KST Cloudflare Pages 직접 업로드 `59173582`) `/chatgpt-vs-api/` `/claude-vs-api/` `/gemini-vs-api/` `/token-price/` `/usage/` `/faq/` 6장과 `sitemap.xml`(7 URL, `lastmod` 2026-12-25)을 `main`·`gh-pages`에 같은 byte로 커밋했다. 화면 문구·계산 로직·서비스 워커 캐시(`llm-calc-v2-8`)는 바꾸지 않음.
+- `google958add09e59c6094.html`(53B) + 같은 내용 `google958add09e59c6094.txt` + `_redirects`(GSC `.html` 주소만 `.txt`로 200 프록시 — Pages 기본 308 회피) + `_headers` 1항목 추가. Google Search Console `https://llm-cost-calculator-9bv.pages.dev/` 속성 HTML 파일 인증·`sitemap.xml` 제출용.
+- 서브페이지 6장은 공유 이미지가 없다(`twitter:card` summary) → `ops/predeploy.json` `optional`에 `og:image`를 되돌려 이 항목만 경고로 둔다. 첫 페이지 `og:image`는 `tests/verify.py` ⑲에서 확인.
+- `tests/verify.py` ⑲: sitemap 기대값을 7 URL·`lastmod 2026-12-25`로 갱신, 6장 200·noindex 없음·`<meta name="robots">` 없음·canonical, GSC 인증 파일 200·본문, `_redirects` 규칙 확인 추가.
+- 상세: `docs/seo-phase2.md`.

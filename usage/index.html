@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>내 API 토큰 사용량 확인하는 법 — OpenAI·Claude·Gemini</title>
+  <meta name="description" content="OpenAI·Anthropic·Google AI Studio에서 이번 달 토큰 사용량을 찾는 위치와, 구독만 쓰면 API 사용량이 0으로 보이는 이유를 정리합니다.">
+  <link rel="canonical" href="https://llm-cost-calculator-9bv.pages.dev/usage/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LLM API 요금 계산기">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="내 API 토큰 사용량 확인하는 법 — OpenAI·Claude·Gemini">
+  <meta property="og:description" content="OpenAI·Anthropic·Google AI Studio에서 이번 달 토큰 사용량을 찾는 위치와, 구독만 쓰면 API 사용량이 0으로 보이는 이유를 정리합니다.">
+  <meta property="og:url" content="https://llm-cost-calculator-9bv.pages.dev/usage/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="내 API 토큰 사용량 확인하는 법 — OpenAI·Claude·Gemini">
+  <meta name="twitter:description" content="OpenAI·Anthropic·Google AI Studio에서 이번 달 토큰 사용량을 찾는 위치와, 구독만 쓰면 API 사용량이 0으로 보이는 이유를 정리합니다.">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f5f8fd; --surface: #ffffff; --surface-soft: #f8fafc;
+      --ink: #0f172a; --ink-soft: #334155; --muted: #56657a;
+      --line: #e2e8f0; --line-strong: #cbd5e1;
+      --blue: #2563eb; --blue-dark: #1d4ed8; --blue-soft: #eff6ff; --blue-ring: #bfdbfe;
+      --green-bg: #ecfdf5; --green-ink: #047857;
+      --radius: 16px; --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+      --font: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Noto Sans KR",
+        "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--font);
+      font-size: 16px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1;
+      background: radial-gradient(1100px 380px at 50% -140px, #dbeafe 0%, rgba(219, 234, 254, 0) 70%), var(--bg);
+    }
+    h1, h2, h3, p, ul, ol, dl, dd, dt, figure { margin: 0; }
+    h1, h2, h3 {
+      text-decoration: none; border: 0; box-shadow: none; background-image: none;
+    }
+    h1, h2, h3 { color: var(--ink); font-weight: 800; }
+    a { color: var(--blue-dark); text-underline-offset: 2px; }
+    a:focus-visible { outline: 3px solid var(--blue-ring); outline-offset: 2px; border-radius: 6px; }
+    .skip-link {
+      position: absolute; left: -999px; top: 0; padding: 10px 14px; background: var(--blue);
+      color: #fff; border-radius: 0 0 10px 0; font-size: 13px; font-weight: 700; text-decoration: none; z-index: 20;
+    }
+    .skip-link:focus { left: 0; }
+    .site-header { padding: 14px 0 4px; }
+    .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); font-size: 16px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; }
+    .brand-mark {
+      display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none;
+      border-radius: 8px; background: var(--blue); color: #fff; font-size: 16px; font-weight: 800;
+    }
+    .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .back-link {
+      flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px;
+      border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface);
+      color: var(--ink-soft); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    }
+    .wrap { width: 100%; max-width: 840px; margin: 0 auto; padding: 0 16px; }
+    main.wrap { padding-bottom: 8px; }
+    .crumbs { font-size: 12px; color: var(--muted); margin: 6px 0 14px; }
+    .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .crumbs a { color: inherit; text-decoration: none; }
+    .crumbs li + li::before { content: "›"; margin-right: 4px; color: #94a3b8; }
+    .crumbs [aria-current] { color: var(--ink-soft); font-weight: 600; }
+    h1 { font-size: 27px; line-height: 1.28; letter-spacing: -0.025em; margin: 0 0 12px; }
+    h2 { font-size: 19px; line-height: 1.35; letter-spacing: -0.015em; margin: 30px 0 10px; }
+    h3 { font-size: 15.5px; line-height: 1.4; margin: 0 0 4px; }
+    .lede {
+      font-size: 15.5px; line-height: 1.65; background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 15px 16px; margin: 0 0 8px; box-shadow: var(--shadow);
+    }
+    p { font-size: 14.5px; line-height: 1.68; color: var(--ink-soft); margin: 0 0 10px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px 15px; margin: 0 0 12px; box-shadow: var(--shadow);
+    }
+    .card p:last-child { margin-bottom: 0; }
+    .small { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+    .steps { margin: 0; padding-left: 19px; font-size: 14px; line-height: 1.68; color: var(--ink-soft); }
+    .steps li { margin: 0 0 6px; }
+    .steps li:last-child { margin-bottom: 0; }
+    .table-wrap {
+      width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line);
+      border-radius: 12px; background: var(--surface); margin: 0 0 12px; box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+    .table-wrap.wide table { min-width: var(--tw, 620px); }
+    th, td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { background: var(--blue-soft); color: #1e3a8a; font-weight: 700; white-space: normal; }
+    tr:last-child td { border-bottom: 0; }
+    th.num, td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.num { font-weight: 600; color: var(--ink); }
+    .win { color: var(--blue-dark); font-weight: 700; }
+    .muted { color: var(--muted); font-weight: 500; }
+    .cta {
+      display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 20px 0 4px;
+      padding: 0 18px; border-radius: 14px; background: var(--blue); color: #fff; text-decoration: none;
+      font-size: 15px; font-weight: 800; letter-spacing: -0.01em; box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+    }
+    .cta:hover { background: var(--blue-dark); }
+    .faq { margin-top: 4px; }
+    .qa { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; margin: 0 0 9px; }
+    .qa p { font-size: 13.5px; line-height: 1.65; margin: 0; }
+    .related { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+    .related a {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink-soft);
+      font-size: 13px; font-weight: 600; text-decoration: none;
+    }
+    .disclaimer { font-size: 12px; line-height: 1.65; color: var(--muted); margin: 22px 0 0; padding: 0 2px; }
+    .disclaimer p { font-size: 12px; line-height: 1.65; margin: 0 0 5px; color: inherit; }
+    .site-footer { margin-top: 18px; padding: 16px 0 calc(24px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+    .site-footer .wrap { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    .site-footer a { color: var(--blue-dark); font-weight: 700; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 2px; }
+    @media (min-width: 720px) {
+      .site-header { padding-top: 22px; }
+      h1 { font-size: 34px; }
+      h2 { font-size: 22px; margin-top: 34px; }
+      .lede { font-size: 16.5px; padding: 18px 20px; }
+      p { font-size: 15px; }
+      .card { padding: 16px 18px; }
+      .table-wrap { margin-bottom: 14px; }
+      table { font-size: 13.5px; }
+      .wrap { padding: 0 24px; }
+    }
+    @media (min-width: 1000px) {
+      .wrap { max-width: 980px; }
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "계산기 1·2·3·4",
+      "item": "https://tools-123.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "LLM API 요금 계산기",
+      "item": "https://llm-cost-calculator-9bv.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "내 사용량 확인",
+      "item": "https://llm-cost-calculator-9bv.pages.dev/usage/"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "내 토큰 사용량은 어디서 보나요?",
+  "description": "OpenAI·Anthropic·Google AI Studio에서 이번 달 토큰 사용량을 찾는 위치와, 구독만 쓰면 API 사용량이 0으로 보이는 이유를 정리합니다.",
+  "inLanguage": "ko",
+  "datePublished": "2026-12-25",
+  "dateModified": "2026-12-25",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://llm-cost-calculator-9bv.pages.dev/usage/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "계산기 1·2·3·4",
+    "url": "https://tools-123.pages.dev/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "계산기 1·2·3·4",
+    "url": "https://tools-123.pages.dev/"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "구독만 쓰는데 API 사용량이 0으로 나오는 이유는?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "구독과 API는 별도 청구 상품입니다. ChatGPT·Claude·Gemini 구독만 쓰면 API 사용량이 0이라 제공사 API 대시보드에서 숫자가 보이지 않습니다. 이때는 계산기의 대화량으로 계산 모드로 어림잡아 비교합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "각 제공사 사용량은 어디서 보나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "OpenAI API는 platform.openai.com/usage, Anthropic API는 platform.claude.com/settings/usage 또는 console.anthropic.com, Google AI Studio는 aistudio.google.com에서 확인합니다. 모두 로그인이 필요합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "대시보드의 어떤 숫자를 계산기에 넣나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "이번 달 입력 토큰과 과금된 출력 토큰을 나눠서 넣습니다. 추론 토큰이 과금되면 출력 토큰에 합산해 주세요. 캐시·배치·도구 호출·세금은 계산에 넣지 않습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "토큰 수를 모르면 어떻게 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "대화량으로 계산 모드에서 하루 질문 횟수와 한 달 사용 일수, 대화 길이를 고르면 월 예상 토큰을 어림잡아줍니다. 짧은 채팅은 질문 약 300·답변 약 400토큰을 가정합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "대시보드 숫자와 계산 결과가 다른 이유는?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "계산기는 모든 요청이 Short 구간(OpenAI 요청당 입력 272,000토큰 이하, Claude Haiku 5.5 요청당 100,000토큰 이하)이라고 가정하고, 캐시·배치·세금을 제외합니다. 실제 청구액은 이 조건에 따라 달라집니다."
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">₩</span><span class="brand-name">LLM API 요금 계산기</span></a>
+      <a class="back-link" href="/">← 계산기로</a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="https://tools-123.pages.dev/">계산기 1·2·3·4</a></li><li><a href="/">LLM API 요금 계산기</a></li><li aria-current="page">내 사용량 확인</li></ol></nav>
+    <h1>내 토큰 사용량은 어디서 보나요?</h1>
+    <p class="lede">API를 쓰고 있다면 제공사 사용량 대시보드에서 이번 달 토큰 수를 볼 수 있습니다. OpenAI는 platform.openai.com/usage, Anthropic은 platform.claude.com/settings/usage, Google은 AI Studio입니다. 구독만 쓰는 경우 API 사용량이 0이라 숫자가 뜨지 않으므로, 계산기의 대화량으로 계산 모드로 어림잡습니다.</p>
+<div class="table-wrap wide" style="--tw:600px"><table><thead><tr><th>제공사</th><th>사용량 화면</th><th>무엇을 보나</th><th>비고</th></tr></thead><tbody><tr><td>OpenAI API</td><td><a href="https://platform.openai.com/usage" target="_blank" rel="noopener noreferrer">platform.openai.com/usage</a></td><td>API 사용량 대시보드</td><td>로그인 필요</td></tr><tr><td>Anthropic API</td><td><a href="https://platform.claude.com/settings/usage" target="_blank" rel="noopener noreferrer">platform.claude.com/settings/usage</a><br>또는 <a href="https://console.anthropic.com/" target="_blank" rel="noopener noreferrer">console.anthropic.com</a></td><td>API 사용량 대시보드</td><td>로그인 필요</td></tr><tr><td>Google AI Studio</td><td><a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">aistudio.google.com</a></td><td>API 사용량 화면</td><td>로그인 필요</td></tr></tbody></table></div>
+<div class="card"><p>ChatGPT·Claude·Gemini <strong>구독만</strong> 쓰는 분은 API 사용량이 0이라 위 대시보드에 숫자가 뜨지 않습니다. 이때는 계산기의 '대화량으로 계산' 모드에서 하루 질문 횟수와 대화 길이로 어림잡아 비교하세요.</p></div>
+<h2>대화량으로 계산 — 가정치 3종</h2>
+<div class="table-wrap wide" style="--tw:600px"><table><thead><tr><th>대화 길이</th><th class="num">질문 토큰</th><th class="num">답변 토큰</th><th>하루 20회 × 25일 = 500회 기준</th></tr></thead><tbody><tr><td>짧은 채팅</td><td class="num">300</td><td class="num">400</td><td>500회 → 입력 150,000 · 출력 200,000</td></tr><tr><td>긴 글·요약</td><td class="num">1,500</td><td class="num">800</td><td>500회 → 입력 750,000 · 출력 400,000</td></tr><tr><td>코딩·문서 작업</td><td class="num">4,000</td><td class="num">1,500</td><td>500회 → 입력 2,000,000 · 출력 750,000</td></tr></tbody></table></div>
+<div class="card"><p class="small">대화 길이별 토큰 수는 계산기 가정치입니다. 실제 사용량·컨텍스트 누적에 따라 달라집니다. 계산식은 월 입력 = 교환 횟수 × 질문 토큰, 월 출력 = 교환 횟수 × 답변 토큰입니다.</p></div>
+<h2>토큰 직접 입력 — 빠른 프리셋 3종</h2>
+<div class="table-wrap wide" style="--tw:420px"><table><thead><tr><th>프리셋</th><th class="num">월 입력 토큰(M)</th><th class="num">월 출력 토큰(M)</th></tr></thead><tbody><tr><td>가벼운 개인</td><td class="num">3</td><td class="num">0.5</td></tr><tr><td>매일 코딩</td><td class="num">30</td><td class="num">5</td></tr><tr><td>헤비 에이전트</td><td class="num">150</td><td class="num">20</td></tr></tbody></table></div>
+<div class="card"><p class="small">M은 백만 토큰입니다. 가벼운 개인은 300만 입력·50만 출력, 매일 코딩은 3,000만 입력·500만 출력, 헤비 에이전트는 1억 5천만 입력·2,000만 출력입니다.</p></div>
+<h2>대시보드 숫자를 계산기에 옮기는 방법</h2>
+<div class="card"><ol class="steps"><li>이번 달 입력 토큰과 출력 토큰을 나눠서 '토큰 직접 입력' 모드에 넣습니다.</li><li>추론 토큰이 과금되면 '월 과금 출력 토큰(추론 포함 시 합산)'에 합산합니다.</li><li>단위 버튼으로 M(백만) 또는 개(1토큰 단위 정수)를 고릅니다. M은 소수점 6자리(1토큰)까지 넣을 수 있습니다.</li><li>환율은 자동으로 불러오고, 직접 입력한 값이 우선입니다.</li></ol></div>
+<div class="card"><p class="small">대시보드의 실제 청구 금액은 캐시·배치·도구 호출·세금·환율에 따라 달라집니다. 계산기는 모든 요청이 Short 구간이라고 가정한 텍스트 일반 과금 기준입니다.</p></div>
+      <a class="cta" href="/">내 사용량으로 구독 vs API 비용 계산하기 →</a>
+      <section class="faq" aria-labelledby="faqTitle">
+  <h2 id="faqTitle">자주 묻는 질문</h2>
+  <div class="qa"><h3>구독만 쓰는데 API 사용량이 0으로 나오는 이유는?</h3><p>구독과 API는 별도 청구 상품입니다. ChatGPT·Claude·Gemini 구독만 쓰면 API 사용량이 0이라 제공사 API 대시보드에서 숫자가 보이지 않습니다. 이때는 계산기의 대화량으로 계산 모드로 어림잡아 비교합니다.</p></div>
+  <div class="qa"><h3>각 제공사 사용량은 어디서 보나요?</h3><p>OpenAI API는 platform.openai.com/usage, Anthropic API는 platform.claude.com/settings/usage 또는 console.anthropic.com, Google AI Studio는 aistudio.google.com에서 확인합니다. 모두 로그인이 필요합니다.</p></div>
+  <div class="qa"><h3>대시보드의 어떤 숫자를 계산기에 넣나요?</h3><p>이번 달 입력 토큰과 과금된 출력 토큰을 나눠서 넣습니다. 추론 토큰이 과금되면 출력 토큰에 합산해 주세요. 캐시·배치·도구 호출·세금은 계산에 넣지 않습니다.</p></div>
+  <div class="qa"><h3>토큰 수를 모르면 어떻게 하나요?</h3><p>대화량으로 계산 모드에서 하루 질문 횟수와 한 달 사용 일수, 대화 길이를 고르면 월 예상 토큰을 어림잡아줍니다. 짧은 채팅은 질문 약 300·답변 약 400토큰을 가정합니다.</p></div>
+  <div class="qa"><h3>대시보드 숫자와 계산 결과가 다른 이유는?</h3><p>계산기는 모든 요청이 Short 구간(OpenAI 요청당 입력 272,000토큰 이하, Claude Haiku 5.5 요청당 100,000토큰 이하)이라고 가정하고, 캐시·배치·세금을 제외합니다. 실제 청구액은 이 조건에 따라 달라집니다.</p></div>
+</section>
+      <nav class="related" aria-label="관련 페이지"><a href="/chatgpt-vs-api/">ChatGPT Plus vs API</a><a href="/claude-vs-api/">Claude Pro vs API</a><a href="/gemini-vs-api/">Google AI Pro vs API</a><a href="/token-price/">100만 토큰 단가 표</a><a href="/faq/">FAQ</a></nav>
+      <div class="disclaimer">
+        <p>구독과 API는 별도 청구 상품이며, 기능·한도·사용량이 같다고 가정한 단순 가격 비교입니다. 텍스트 일반 과금 기준(캐시·배치·도구 호출·세금 제외)입니다.</p>
+        <p>표시된 가격은 공식 출처의 미국 달러(USD) 정가 기준이며 실제 청구액과 다를 수 있습니다. 원화 금액은 환율 1,400원/USD 가정입니다.</p>
+        <p>가격 검증일 2026-12-24 · 다음 재확인 2026-12-31 · 기준일 2026-12-25 · 입력값은 서버로 전송되지 않습니다.</p>
+      </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <span><strong>가격 기준: 2026-12-24 · 검증 기한 7일</strong></span>
+      <span>비공식 독립 도구 · 입력값은 서버로 전송되지 않습니다.</span>
+      <span class="foot-links"><a href="/">← LLM API 요금 계산기</a><a href="https://tools-123.pages.dev/" target="_blank" rel="noopener noreferrer">다른 계산기 보기 — 계산기 1·2·3·4</a></span>
+    </div>
+  </footer>
+</body>
+</html>

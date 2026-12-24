@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LLM 토큰 단가 표 — GPT·Claude·Gemini 100만 토큰 가격</title>
+  <meta name="description" content="OpenAI·Anthropic·Google 모델 13개의 입력·출력 100만 토큰 단가를 원화(1,400원/USD 가정)로 정리합니다. 2026-12-24 검증, 공식 출처 링크 포함.">
+  <link rel="canonical" href="https://llm-cost-calculator-9bv.pages.dev/token-price/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LLM API 요금 계산기">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="LLM 토큰 단가 표 — GPT·Claude·Gemini 100만 토큰 가격">
+  <meta property="og:description" content="OpenAI·Anthropic·Google 모델 13개의 입력·출력 100만 토큰 단가를 원화(1,400원/USD 가정)로 정리합니다. 2026-12-24 검증, 공식 출처 링크 포함.">
+  <meta property="og:url" content="https://llm-cost-calculator-9bv.pages.dev/token-price/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="LLM 토큰 단가 표 — GPT·Claude·Gemini 100만 토큰 가격">
+  <meta name="twitter:description" content="OpenAI·Anthropic·Google 모델 13개의 입력·출력 100만 토큰 단가를 원화(1,400원/USD 가정)로 정리합니다. 2026-12-24 검증, 공식 출처 링크 포함.">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f5f8fd; --surface: #ffffff; --surface-soft: #f8fafc;
+      --ink: #0f172a; --ink-soft: #334155; --muted: #56657a;
+      --line: #e2e8f0; --line-strong: #cbd5e1;
+      --blue: #2563eb; --blue-dark: #1d4ed8; --blue-soft: #eff6ff; --blue-ring: #bfdbfe;
+      --green-bg: #ecfdf5; --green-ink: #047857;
+      --radius: 16px; --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+      --font: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Noto Sans KR",
+        "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--font);
+      font-size: 16px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1;
+      background: radial-gradient(1100px 380px at 50% -140px, #dbeafe 0%, rgba(219, 234, 254, 0) 70%), var(--bg);
+    }
+    h1, h2, h3, p, ul, ol, dl, dd, dt, figure { margin: 0; }
+    h1, h2, h3 {
+      text-decoration: none; border: 0; box-shadow: none; background-image: none;
+    }
+    h1, h2, h3 { color: var(--ink); font-weight: 800; }
+    a { color: var(--blue-dark); text-underline-offset: 2px; }
+    a:focus-visible { outline: 3px solid var(--blue-ring); outline-offset: 2px; border-radius: 6px; }
+    .skip-link {
+      position: absolute; left: -999px; top: 0; padding: 10px 14px; background: var(--blue);
+      color: #fff; border-radius: 0 0 10px 0; font-size: 13px; font-weight: 700; text-decoration: none; z-index: 20;
+    }
+    .skip-link:focus { left: 0; }
+    .site-header { padding: 14px 0 4px; }
+    .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); font-size: 16px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; }
+    .brand-mark {
+      display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none;
+      border-radius: 8px; background: var(--blue); color: #fff; font-size: 16px; font-weight: 800;
+    }
+    .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .back-link {
+      flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px;
+      border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface);
+      color: var(--ink-soft); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    }
+    .wrap { width: 100%; max-width: 840px; margin: 0 auto; padding: 0 16px; }
+    main.wrap { padding-bottom: 8px; }
+    .crumbs { font-size: 12px; color: var(--muted); margin: 6px 0 14px; }
+    .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .crumbs a { color: inherit; text-decoration: none; }
+    .crumbs li + li::before { content: "›"; margin-right: 4px; color: #94a3b8; }
+    .crumbs [aria-current] { color: var(--ink-soft); font-weight: 600; }
+    h1 { font-size: 27px; line-height: 1.28; letter-spacing: -0.025em; margin: 0 0 12px; }
+    h2 { font-size: 19px; line-height: 1.35; letter-spacing: -0.015em; margin: 30px 0 10px; }
+    h3 { font-size: 15.5px; line-height: 1.4; margin: 0 0 4px; }
+    .lede {
+      font-size: 15.5px; line-height: 1.65; background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 15px 16px; margin: 0 0 8px; box-shadow: var(--shadow);
+    }
+    p { font-size: 14.5px; line-height: 1.68; color: var(--ink-soft); margin: 0 0 10px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px 15px; margin: 0 0 12px; box-shadow: var(--shadow);
+    }
+    .card p:last-child { margin-bottom: 0; }
+    .small { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+    .steps { margin: 0; padding-left: 19px; font-size: 14px; line-height: 1.68; color: var(--ink-soft); }
+    .steps li { margin: 0 0 6px; }
+    .steps li:last-child { margin-bottom: 0; }
+    .table-wrap {
+      width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line);
+      border-radius: 12px; background: var(--surface); margin: 0 0 12px; box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+    .table-wrap.wide table { min-width: var(--tw, 620px); }
+    th, td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { background: var(--blue-soft); color: #1e3a8a; font-weight: 700; white-space: normal; }
+    tr:last-child td { border-bottom: 0; }
+    th.num, td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.num { font-weight: 600; color: var(--ink); }
+    .win { color: var(--blue-dark); font-weight: 700; }
+    .muted { color: var(--muted); font-weight: 500; }
+    .cta {
+      display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 20px 0 4px;
+      padding: 0 18px; border-radius: 14px; background: var(--blue); color: #fff; text-decoration: none;
+      font-size: 15px; font-weight: 800; letter-spacing: -0.01em; box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+    }
+    .cta:hover { background: var(--blue-dark); }
+    .faq { margin-top: 4px; }
+    .qa { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; margin: 0 0 9px; }
+    .qa p { font-size: 13.5px; line-height: 1.65; margin: 0; }
+    .related { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+    .related a {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink-soft);
+      font-size: 13px; font-weight: 600; text-decoration: none;
+    }
+    .disclaimer { font-size: 12px; line-height: 1.65; color: var(--muted); margin: 22px 0 0; padding: 0 2px; }
+    .disclaimer p { font-size: 12px; line-height: 1.65; margin: 0 0 5px; color: inherit; }
+    .site-footer { margin-top: 18px; padding: 16px 0 calc(24px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+    .site-footer .wrap { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    .site-footer a { color: var(--blue-dark); font-weight: 700; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 2px; }
+    @media (min-width: 720px) {
+      .site-header { padding-top: 22px; }
+      h1 { font-size: 34px; }
+      h2 { font-size: 22px; margin-top: 34px; }
+      .lede { font-size: 16.5px; padding: 18px 20px; }
+      p { font-size: 15px; }
+      .card { padding: 16px 18px; }
+      .table-wrap { margin-bottom: 14px; }
+      table { font-size: 13.5px; }
+      .wrap { padding: 0 24px; }
+    }
+    @media (min-width: 1000px) {
+      .wrap { max-width: 980px; }
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "계산기 1·2·3·4",
+      "item": "https://tools-123.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "LLM API 요금 계산기",
+      "item": "https://llm-cost-calculator-9bv.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "100만 토큰 단가 표",
+      "item": "https://llm-cost-calculator-9bv.pages.dev/token-price/"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "모델별 100만 토큰 가격",
+  "description": "OpenAI·Anthropic·Google 모델 13개의 입력·출력 100만 토큰 단가를 원화(1,400원/USD 가정)로 정리합니다. 2026-12-24 검증, 공식 출처 링크 포함.",
+  "inLanguage": "ko",
+  "datePublished": "2026-12-25",
+  "dateModified": "2026-12-25",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://llm-cost-calculator-9bv.pages.dev/token-price/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "계산기 1·2·3·4",
+    "url": "https://tools-123.pages.dev/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "계산기 1·2·3·4",
+    "url": "https://tools-123.pages.dev/"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "토큰 100만 개는 얼마인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "모델마다 다릅니다. 표의 입력·출력($/1M)이 100만 토큰당 미국 달러 가격입니다. 예를 들어 GPT-6.2 Sol은 입력 100만 토큰 $2(환율 1,400원 기준 2,800원), 출력 100만 토큰 $10(14,000원)입니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "입력 토큰과 출력 토큰 가격이 다른 이유는 무엇인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "제공사가 입력 토큰과 출력 토큰에 다른 단가를 매기기 때문입니다. 이 페이지와 계산기는 제공사 공식 가격표의 입력·출력 단가를 그대로 옮겨 계산합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "원화 가격은 어떤 환율로 계산했나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "환율 1,400원/USD로 계산했습니다. 계산기에서는 환율을 직접 바꾸거나 자동으로 불러온 환율을 쓸 수 있고, 직접 입력한 값이 우선입니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "캐시 읽기 단가는 계산에 쓰이나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "표에는 참고로 보여 주지만 계산에는 넣지 않습니다. 계산기는 캐시·배치·도구 호출·세금을 제외한 텍스트 일반 과금 기준입니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "가격은 언제 다시 확인하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "공식 가격표를 7일마다 재검증합니다. 이 표의 검증일은 2026-12-24이고 다음 재확인은 2026-12-31입니다. 검증일이 7일을 넘기면 계산기에서 '재확인 필요'로 표시하고 확정 비교에서 제외합니다."
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">₩</span><span class="brand-name">LLM API 요금 계산기</span></a>
+      <a class="back-link" href="/">← 계산기로</a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="https://tools-123.pages.dev/">계산기 1·2·3·4</a></li><li><a href="/">LLM API 요금 계산기</a></li><li aria-current="page">100만 토큰 단가 표</li></ol></nav>
+    <h1>모델별 100만 토큰 가격</h1>
+    <p class="lede">2026-12-24 검증 기준, API 모델 13개의 입력 단가는 $0.1~$8, 출력 단가는 $0.5~$40(100만 토큰당)입니다. 원화로는 입력 140원~11,200원, 출력 700원~56,000원입니다(환율 1,400원/USD 가정). 구독 플랜 10개의 월 가격도 함께 정리했습니다.</p>
+<div class="card"><p class="small">입력 단가는 $0.1~$8(140원~11,200원), 출력 단가는 $0.5~$40(700원~56,000원) 범위입니다. 표준 구간(짧은 컨텍스트) 기준이며 캐시·배치·세금은 제외합니다.</p></div>
+<h2>API 모델별 100만 토큰 단가</h2>
+<div class="table-wrap wide" style="--tw:860px"><table><thead><tr><th>모델 · 구간</th><th class="num">입력 ($/1M)</th><th class="num">출력 ($/1M)</th><th class="num">캐시 읽기</th><th class="num">입력 원화</th><th class="num">출력 원화</th><th class="num">검증일</th><th>출처</th></tr></thead><tbody><tr><td>GPT-6.3 Astra<br><span class="muted">OpenAI · 표준 · 요청당 272,000토큰 이하</span></td><td class="num">$8</td><td class="num">$40</td><td class="num">$0.4</td><td class="num">11,200원</td><td class="num">56,000원</td><td class="num">2026-12-24</td><td><a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">공식 가격표</a></td></tr><tr><td>GPT-6.2 Sol<br><span class="muted">OpenAI · 표준 · 요청당 272,000토큰 이하</span></td><td class="num">$2</td><td class="num">$10</td><td class="num">$0.1</td><td class="num">2,800원</td><td class="num">14,000원</td><td class="num">2026-12-24</td><td><a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">공식 가격표</a></td></tr><tr><td>GPT-6.1 Terra<br><span class="muted">OpenAI · 표준 · 요청당 272,000토큰 이하</span></td><td class="num">$1</td><td class="num">$5</td><td class="num">$0.05</td><td class="num">1,400원</td><td class="num">7,000원</td><td class="num">2026-12-24</td><td><a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">공식 가격표</a></td></tr><tr><td>GPT-6 Luna<br><span class="muted">OpenAI · 표준 · 요청당 272,000토큰 이하</span></td><td class="num">$0.1</td><td class="num">$0.5</td><td class="num">$0.01</td><td class="num">140원</td><td class="num">700원</td><td class="num">2026-12-24</td><td><a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">공식 가격표</a></td></tr><tr><td>Claude Fable 5.2<br><span class="muted">Anthropic · 표준</span></td><td class="num">$8</td><td class="num">$40</td><td class="num">$0.2</td><td class="num">11,200원</td><td class="num">56,000원</td><td class="num">2026-12-24</td><td><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener noreferrer">공식 가격표</a></td></tr><tr><td>Claude Opus 5.6<br><span class="muted">Anthropic · 표준</span></td><td class="num">$4</td><td class="num">$20</td><td class="num">$0.2</td><td class="num">5,600원</td><td class="num">28,000원</td><td class="num">2026-12-24</td><td><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener noreferrer">공식 가격표</a></td></tr><tr><td>Claude Sonnet 5.6<br><span class="muted">Anthropic · 표준</span></td><td class="num">$2</td><td class="num">$10</td><td class="num">$0.1</td><td class="num">2,800원</td><td class="num">14,000원</td><td class="num">2026-12-24</td><td><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener noreferrer">공식 가격표</a></td></tr><tr><td>Claude Haiku 5.5 (100,000토큰 이하)<br><span class="muted">Anthropic · 표준 · 요청당 100,000토큰 이하</span></td><td class="num">$0.1</td><td class="num">$0.5</td><td class="num">$0.01</td><td class="num">140원</td><td class="num">700원</td><td class="num">2026-12-24</td><td><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener noreferrer">공식 가격표</a></td></tr><tr><td>Gemini 4 Carbon<br><span class="muted">Google · 표준(유료)</span></td><td class="num">$4</td><td class="num">$20</td><td class="num">$0.2</td><td class="num">5,600원</td><td class="num">28,000원</td><td class="num">2026-12-24</td><td><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">공식 가격표</a></td></tr><tr><td>Gemini 4 Neon<br><span class="muted">Google · 표준(유료)</span></td><td class="num">$3</td><td class="num">$15</td><td class="num">$0.15</td><td class="num">4,200원</td><td class="num">21,000원</td><td class="num">2026-12-24</td><td><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">공식 가격표</a></td></tr><tr><td>Gemini 4 Hydrogen<br><span class="muted">Google · 표준(유료)</span></td><td class="num">$1.5</td><td class="num">$7.5</td><td class="num">$0.075</td><td class="num">2,100원</td><td class="num">10,500원</td><td class="num">2026-12-24</td><td><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">공식 가격표</a></td></tr><tr><td>Gemini 3.8 Flash (~2026-12-31 특가)<br><span class="muted">Google · 표준(유료) · 한시 특가</span><br><span class="muted">2027-01-01부터 입력 $1.50 / 출력 $7.50 / 캐시 읽기 $0.15 인상 예정</span></td><td class="num">$0.75</td><td class="num">$3.75</td><td class="num">$0.075</td><td class="num">1,050원</td><td class="num">5,250원</td><td class="num">2026-12-24</td><td><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">공식 가격표</a></td></tr><tr><td>Gemini 3.5 Flash-Lite<br><span class="muted">Google · 표준(유료)</span></td><td class="num">$0.3</td><td class="num">$2.5</td><td class="num">$0.03</td><td class="num">420원</td><td class="num">3,500원</td><td class="num">2026-12-24</td><td><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">공식 가격표</a></td></tr></tbody></table></div>
+<div class="card"><p class="small">원화는 환율 1,400원/USD 가정입니다. Gemini 3.8 Flash는 2026-12-31까지 특가이고 2027-01-01부터 입력 $1.50·출력 $7.50·캐시 읽기 $0.15로 바뀝니다. Claude Haiku 5.5는 요청당 프롬프트 100,000토큰 이하 구간 단가입니다.</p></div>
+<h2>구독 플랜 월 가격</h2>
+<div class="table-wrap wide" style="--tw:620px"><table><thead><tr><th>플랜</th><th>제공사</th><th class="num">월 가격(USD)</th><th class="num">원화(1,400원/USD)</th><th>비고</th></tr></thead><tbody><tr><td>ChatGPT Go</td><td>OpenAI</td><td class="num">$8.00</td><td class="num">11,200원</td><td>OpenAI 공식 US 요금제 확인 (2026-12-24)</td></tr><tr><td>ChatGPT Plus</td><td>OpenAI</td><td class="num">$20.00</td><td class="num">28,000원</td><td>OpenAI 공식 US 요금제 확인 (2026-12-24)</td></tr><tr><td>ChatGPT Pro (시작가)</td><td>OpenAI</td><td class="num">$100.00</td><td class="num">140,000원</td><td>Pro $100/$200/$500 티어 중 시작가 (공식 2026-12-24 확인, 월 API 크레딧 혜택은 별도 조건)</td></tr><tr><td>Claude Pro (월 결제)</td><td>Anthropic</td><td class="num">$20.00</td><td class="num">28,000원</td><td>연간 결제 시 월 $17 ($200 선결제)</td></tr><tr><td>Claude Max</td><td>Anthropic</td><td class="num">$100.00</td><td class="num">140,000원</td><td>월 $100 API 크레딧 포함</td></tr><tr><td>Claude Ultra</td><td>Anthropic</td><td class="num">$200.00</td><td class="num">280,000원</td><td>월 $200 API 크레딧 포함</td></tr><tr><td>Google AI Plus</td><td>Google</td><td class="num">$4.99</td><td class="num">6,986원</td><td>—</td></tr><tr><td>Google AI Pro</td><td>Google</td><td class="num">$19.99</td><td class="num">27,986원</td><td>—</td></tr><tr><td>Google AI Ultra 5x</td><td>Google</td><td class="num">$99.99</td><td class="num">139,986원</td><td>—</td></tr><tr><td>Google AI Ultra 20x</td><td>Google</td><td class="num">$199.99</td><td class="num">279,986원</td><td>—</td></tr></tbody></table></div>
+<h2>100만 토큰 가격 읽는 법</h2>
+<div class="card"><p>예를 들어 GPT-6.2 Sol은 입력 100만 토큰 $2, 출력 100만 토큰 $10입니다. 환율 1,400원 기준으로 입력 100만 토큰은 2,800원, 출력 100만 토큰은 14,000원입니다. 월 입력 15만·출력 20만 토큰을 쓰면 (0.15 × $2) + (0.2 × $10) = $2.30, 3,220원입니다.</p><p class="small">모든 숫자는 2026-12-24에 공식 가격표에서 검증한 값입니다. 가격은 7일마다 다시 확인하고, 다음 재확인일은 2026-12-31입니다.</p></div>
+<div class="card"><p class="small">가격 변동을 확인하러 왔다면, 계산기 첫 화면 상단의 '가격 기준일'과 모델별 검증일을 보세요. 검증일이 7일을 넘긴 가격은 '재확인 필요'로 표시되고 확정 비교에서 제외됩니다.</p></div>
+      <a class="cta" href="/">계산기에서 내 토큰 사용량으로 비용 계산하기 →</a>
+      <section class="faq" aria-labelledby="faqTitle">
+  <h2 id="faqTitle">자주 묻는 질문</h2>
+  <div class="qa"><h3>토큰 100만 개는 얼마인가요?</h3><p>모델마다 다릅니다. 표의 입력·출력($/1M)이 100만 토큰당 미국 달러 가격입니다. 예를 들어 GPT-6.2 Sol은 입력 100만 토큰 $2(환율 1,400원 기준 2,800원), 출력 100만 토큰 $10(14,000원)입니다.</p></div>
+  <div class="qa"><h3>입력 토큰과 출력 토큰 가격이 다른 이유는 무엇인가요?</h3><p>제공사가 입력 토큰과 출력 토큰에 다른 단가를 매기기 때문입니다. 이 페이지와 계산기는 제공사 공식 가격표의 입력·출력 단가를 그대로 옮겨 계산합니다.</p></div>
+  <div class="qa"><h3>원화 가격은 어떤 환율로 계산했나요?</h3><p>환율 1,400원/USD로 계산했습니다. 계산기에서는 환율을 직접 바꾸거나 자동으로 불러온 환율을 쓸 수 있고, 직접 입력한 값이 우선입니다.</p></div>
+  <div class="qa"><h3>캐시 읽기 단가는 계산에 쓰이나요?</h3><p>표에는 참고로 보여 주지만 계산에는 넣지 않습니다. 계산기는 캐시·배치·도구 호출·세금을 제외한 텍스트 일반 과금 기준입니다.</p></div>
+  <div class="qa"><h3>가격은 언제 다시 확인하나요?</h3><p>공식 가격표를 7일마다 재검증합니다. 이 표의 검증일은 2026-12-24이고 다음 재확인은 2026-12-31입니다. 검증일이 7일을 넘기면 계산기에서 &#x27;재확인 필요&#x27;로 표시하고 확정 비교에서 제외합니다.</p></div>
+</section>
+      <nav class="related" aria-label="관련 페이지"><a href="/chatgpt-vs-api/">ChatGPT Plus vs API</a><a href="/claude-vs-api/">Claude Pro vs API</a><a href="/gemini-vs-api/">Google AI Pro vs API</a><a href="/usage/">내 사용량 확인</a><a href="/faq/">FAQ</a></nav>
+      <div class="disclaimer">
+        <p>구독과 API는 별도 청구 상품이며, 기능·한도·사용량이 같다고 가정한 단순 가격 비교입니다. 텍스트 일반 과금 기준(캐시·배치·도구 호출·세금 제외)입니다.</p>
+        <p>표시된 가격은 공식 출처의 미국 달러(USD) 정가 기준이며 실제 청구액과 다를 수 있습니다. 원화 금액은 환율 1,400원/USD 가정입니다.</p>
+        <p>가격 검증일 2026-12-24 · 다음 재확인 2026-12-31 · 기준일 2026-12-25 · 입력값은 서버로 전송되지 않습니다.</p>
+      </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <span><strong>가격 기준: 2026-12-24 · 검증 기한 7일</strong></span>
+      <span>비공식 독립 도구 · 입력값은 서버로 전송되지 않습니다.</span>
+      <span class="foot-links"><a href="/">← LLM API 요금 계산기</a><a href="https://tools-123.pages.dev/" target="_blank" rel="noopener noreferrer">다른 계산기 보기 — 계산기 1·2·3·4</a></span>
+    </div>
+  </footer>
+</body>
+</html>

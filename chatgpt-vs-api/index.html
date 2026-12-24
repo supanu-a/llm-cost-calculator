@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ChatGPT Plus vs API 비용 — 내 사용량이면 뭐가 쌀까</title>
+  <meta name="description" content="월 입력·출력 토큰을 넣으면 ChatGPT Plus $20과 GPT API 비용을 같은 조건에서 원화로 비교합니다. 손익분기 토큰과 계산 가정, 2026-12-24 가격 기준을 함께 보여 줍니다.">
+  <link rel="canonical" href="https://llm-cost-calculator-9bv.pages.dev/chatgpt-vs-api/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LLM API 요금 계산기">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="ChatGPT Plus vs API 비용 — 내 사용량이면 뭐가 쌀까">
+  <meta property="og:description" content="월 입력·출력 토큰을 넣으면 ChatGPT Plus $20과 GPT API 비용을 같은 조건에서 원화로 비교합니다. 손익분기 토큰과 계산 가정, 2026-12-24 가격 기준을 함께 보여 줍니다.">
+  <meta property="og:url" content="https://llm-cost-calculator-9bv.pages.dev/chatgpt-vs-api/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ChatGPT Plus vs API 비용 — 내 사용량이면 뭐가 쌀까">
+  <meta name="twitter:description" content="월 입력·출력 토큰을 넣으면 ChatGPT Plus $20과 GPT API 비용을 같은 조건에서 원화로 비교합니다. 손익분기 토큰과 계산 가정, 2026-12-24 가격 기준을 함께 보여 줍니다.">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f5f8fd; --surface: #ffffff; --surface-soft: #f8fafc;
+      --ink: #0f172a; --ink-soft: #334155; --muted: #56657a;
+      --line: #e2e8f0; --line-strong: #cbd5e1;
+      --blue: #2563eb; --blue-dark: #1d4ed8; --blue-soft: #eff6ff; --blue-ring: #bfdbfe;
+      --green-bg: #ecfdf5; --green-ink: #047857;
+      --radius: 16px; --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+      --font: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Noto Sans KR",
+        "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--font);
+      font-size: 16px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1;
+      background: radial-gradient(1100px 380px at 50% -140px, #dbeafe 0%, rgba(219, 234, 254, 0) 70%), var(--bg);
+    }
+    h1, h2, h3, p, ul, ol, dl, dd, dt, figure { margin: 0; }
+    h1, h2, h3 {
+      text-decoration: none; border: 0; box-shadow: none; background-image: none;
+    }
+    h1, h2, h3 { color: var(--ink); font-weight: 800; }
+    a { color: var(--blue-dark); text-underline-offset: 2px; }
+    a:focus-visible { outline: 3px solid var(--blue-ring); outline-offset: 2px; border-radius: 6px; }
+    .skip-link {
+      position: absolute; left: -999px; top: 0; padding: 10px 14px; background: var(--blue);
+      color: #fff; border-radius: 0 0 10px 0; font-size: 13px; font-weight: 700; text-decoration: none; z-index: 20;
+    }
+    .skip-link:focus { left: 0; }
+    .site-header { padding: 14px 0 4px; }
+    .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); font-size: 16px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; }
+    .brand-mark {
+      display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none;
+      border-radius: 8px; background: var(--blue); color: #fff; font-size: 16px; font-weight: 800;
+    }
+    .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .back-link {
+      flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px;
+      border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface);
+      color: var(--ink-soft); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    }
+    .wrap { width: 100%; max-width: 840px; margin: 0 auto; padding: 0 16px; }
+    main.wrap { padding-bottom: 8px; }
+    .crumbs { font-size: 12px; color: var(--muted); margin: 6px 0 14px; }
+    .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .crumbs a { color: inherit; text-decoration: none; }
+    .crumbs li + li::before { content: "›"; margin-right: 4px; color: #94a3b8; }
+    .crumbs [aria-current] { color: var(--ink-soft); font-weight: 600; }
+    h1 { font-size: 27px; line-height: 1.28; letter-spacing: -0.025em; margin: 0 0 12px; }
+    h2 { font-size: 19px; line-height: 1.35; letter-spacing: -0.015em; margin: 30px 0 10px; }
+    h3 { font-size: 15.5px; line-height: 1.4; margin: 0 0 4px; }
+    .lede {
+      font-size: 15.5px; line-height: 1.65; background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 15px 16px; margin: 0 0 8px; box-shadow: var(--shadow);
+    }
+    p { font-size: 14.5px; line-height: 1.68; color: var(--ink-soft); margin: 0 0 10px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px 15px; margin: 0 0 12px; box-shadow: var(--shadow);
+    }
+    .card p:last-child { margin-bottom: 0; }
+    .small { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+    .steps { margin: 0; padding-left: 19px; font-size: 14px; line-height: 1.68; color: var(--ink-soft); }
+    .steps li { margin: 0 0 6px; }
+    .steps li:last-child { margin-bottom: 0; }
+    .table-wrap {
+      width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line);
+      border-radius: 12px; background: var(--surface); margin: 0 0 12px; box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+    .table-wrap.wide table { min-width: var(--tw, 620px); }
+    th, td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { background: var(--blue-soft); color: #1e3a8a; font-weight: 700; white-space: normal; }
+    tr:last-child td { border-bottom: 0; }
+    th.num, td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.num { font-weight: 600; color: var(--ink); }
+    .win { color: var(--blue-dark); font-weight: 700; }
+    .muted { color: var(--muted); font-weight: 500; }
+    .cta {
+      display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 20px 0 4px;
+      padding: 0 18px; border-radius: 14px; background: var(--blue); color: #fff; text-decoration: none;
+      font-size: 15px; font-weight: 800; letter-spacing: -0.01em; box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+    }
+    .cta:hover { background: var(--blue-dark); }
+    .faq { margin-top: 4px; }
+    .qa { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; margin: 0 0 9px; }
+    .qa p { font-size: 13.5px; line-height: 1.65; margin: 0; }
+    .related { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+    .related a {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink-soft);
+      font-size: 13px; font-weight: 600; text-decoration: none;
+    }
+    .disclaimer { font-size: 12px; line-height: 1.65; color: var(--muted); margin: 22px 0 0; padding: 0 2px; }
+    .disclaimer p { font-size: 12px; line-height: 1.65; margin: 0 0 5px; color: inherit; }
+    .site-footer { margin-top: 18px; padding: 16px 0 calc(24px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+    .site-footer .wrap { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    .site-footer a { color: var(--blue-dark); font-weight: 700; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 2px; }
+    @media (min-width: 720px) {
+      .site-header { padding-top: 22px; }
+      h1 { font-size: 34px; }
+      h2 { font-size: 22px; margin-top: 34px; }
+      .lede { font-size: 16.5px; padding: 18px 20px; }
+      p { font-size: 15px; }
+      .card { padding: 16px 18px; }
+      .table-wrap { margin-bottom: 14px; }
+      table { font-size: 13.5px; }
+      .wrap { padding: 0 24px; }
+    }
+    @media (min-width: 1000px) {
+      .wrap { max-width: 980px; }
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "계산기 1·2·3·4",
+      "item": "https://tools-123.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "LLM API 요금 계산기",
+      "item": "https://llm-cost-calculator-9bv.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "ChatGPT vs API",
+      "item": "https://llm-cost-calculator-9bv.pages.dev/chatgpt-vs-api/"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "LLM API 요금 계산기 — ChatGPT vs API",
+  "url": "https://llm-cost-calculator-9bv.pages.dev/chatgpt-vs-api/",
+  "description": "월 입력·출력 토큰을 넣으면 ChatGPT Plus $20과 GPT API 비용을 같은 조건에서 원화로 비교합니다. 손익분기 토큰과 계산 가정, 2026-12-24 가격 기준을 함께 보여 줍니다.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "inLanguage": "ko",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "계산기 1·2·3·4",
+    "url": "https://tools-123.pages.dev/"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "ChatGPT Plus와 GPT API는 같은 조건에서 비교되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "이 계산기는 구독과 API를 별도 청구 상품으로 두고, 같은 입력·출력 토큰을 쓴다고 가정해 단순 가격만 비교합니다. 기능·한도·제공량이 다르면 그대로 적용되지 않습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "하루 몇 번 질문하면 ChatGPT Plus가 유리한가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "짧은 채팅(질문 300·답변 400토큰)을 한 달 25일 쓴다고 보면, ChatGPT Plus $20은 GPT-6.3 Astra에서 월 1,087회(하루 약 44회), GPT-6.2 Sol에서 월 4,348회(하루 약 174회)를 넘을 때 API보다 저렴해집니다. 환율 1,400원/USD 가정입니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "프롬프트 캐시·배치 할인도 반영되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "반영하지 않습니다. 이 계산기는 캐시·배치·도구 호출·세금을 제외한 텍스트 일반 과금(Short 구간) 기준입니다. 캐시를 많이 쓰면 실제 API 비용은 계산보다 낮아질 수 있습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "환율은 어떻게 적용되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "계산기는 USD→KRW 환율을 자동으로 불러오고, 불러오지 못하면 기본 1,400원/USD를 씁니다. 직접 입력한 환율이 항상 우선이며, 이 페이지의 원화 금액도 1,400원/USD 가정입니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "어떤 GPT 모델로 비교해야 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "API 모델 선택에서 실제로 쓸 모델을 고르면 됩니다. ChatGPT Plus는 한도 안에서 여러 모델을 쓰지만 이 계산기는 선택한 API 모델 하나와 같은 사용량으로 비교하므로, 예를 들어 GPT-6.2 Sol로 먼저 보고 GPT-6.3 Astra 같은 상위 모델도 함께 확인하세요."
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">₩</span><span class="brand-name">LLM API 요금 계산기</span></a>
+      <a class="back-link" href="/">← 계산기로</a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="https://tools-123.pages.dev/">계산기 1·2·3·4</a></li><li><a href="/">LLM API 요금 계산기</a></li><li aria-current="page">ChatGPT vs API</li></ol></nav>
+    <h1>ChatGPT Plus 구독과 API, 내 사용량이면 뭐가 쌀까?</h1>
+    <p class="lede">하루 20회, 25일, 짧은 채팅(질문 300·답변 400토큰)이면 월 입력 150,000토큰·출력 200,000토큰입니다. ChatGPT Plus($20, 환율 1,400원 가정 28,000원)와 GPT-6.2 Sol API($2.30, 3,220원)를 비교하면 API가 월 24,780원 저렴합니다. GPT-6.3 Astra($9.20, 12,880원)로 바꿔도 이 사용량에서는 API가 월 15,120원 저렴합니다.</p>
+<div class="card"><ol class="steps"><li>월 입력 토큰 = 하루 질문 횟수 × 한 달 사용 일수 × 질문 토큰(짧은 채팅 가정 300)</li><li>월 출력 토큰 = 하루 질문 횟수 × 한 달 사용 일수 × 답변 토큰(짧은 채팅 가정 400)</li><li>API 비용(USD) = (입력 토큰 × 입력 단가 + 출력 토큰 × 출력 단가) ÷ 1,000,000</li><li>차이 = 구독료 − API 비용. 양수면 API가, 음수면 구독이 저렴합니다.</li></ol><p class="small">기본 화면과 같은 조건: 하루 20회 × 25일 × 짧은 채팅 = 월 입력 150,000토큰 · 출력 200,000토큰. 환율 1,400원/USD 가정.</p></div>
+<h2>같은 사용량에서 GPT API와 ChatGPT Plus 비교</h2>
+<div class="table-wrap wide" style="--tw:680px"><table><thead><tr><th>모델</th><th class="num">API 월 비용</th><th class="num">ChatGPT Plus</th><th>차이 (Plus − API)</th><th class="num">손익분기 총 토큰</th></tr></thead><tbody><tr><td>GPT-6.3 Astra</td><td class="num">$9.20<br><span class="muted">12,880원</span></td><td class="num">$20.00<br><span class="muted">28,000원</span></td><td><span class="win">API가 15,120원 저렴</span></td><td class="num">760,870</td></tr><tr><td>GPT-6.2 Sol</td><td class="num">$2.30<br><span class="muted">3,220원</span></td><td class="num">$20.00<br><span class="muted">28,000원</span></td><td><span class="win">API가 24,780원 저렴</span></td><td class="num">3,043,478</td></tr><tr><td>GPT-6.1 Terra</td><td class="num">$1.15<br><span class="muted">1,610원</span></td><td class="num">$20.00<br><span class="muted">28,000원</span></td><td><span class="win">API가 26,390원 저렴</span></td><td class="num">6,086,957</td></tr><tr><td>GPT-6 Luna</td><td class="num">$0.1150<br><span class="muted">161원</span></td><td class="num">$20.00<br><span class="muted">28,000원</span></td><td><span class="win">API가 27,839원 저렴</span></td><td class="num">60,869,565</td></tr></tbody></table></div>
+<div class="card"><p class="small">손익분기 총 토큰은 입력·출력을 지금 비율(42.9% : 57.1%)로 유지할 때 ChatGPT Plus $20과 API 비용이 같아지는 지점입니다. 이보다 적게 쓰면 API, 많이 쓰면 구독이 저렴합니다.</p></div>
+<h2>하루 몇 번 질문하면 ChatGPT Plus가 유리한가</h2>
+<div class="table-wrap wide" style="--tw:560px"><table><thead><tr><th>모델</th><th class="num">교환 1회 비용</th><th class="num">손익분기 월 교환</th><th class="num">25일 기준 하루</th></tr></thead><tbody><tr><td>GPT-6.3 Astra</td><td class="num">$0.0184</td><td class="num">1,087회</td><td class="num">하루 44회</td></tr><tr><td>GPT-6.2 Sol</td><td class="num">$0.0046</td><td class="num">4,348회</td><td class="num">하루 174회</td></tr><tr><td>GPT-6.1 Terra</td><td class="num">$0.0023</td><td class="num">8,696회</td><td class="num">하루 348회 (입력 상한 200회 초과)</td></tr><tr><td>GPT-6 Luna</td><td class="num">$0.00023</td><td class="num">86,957회</td><td class="num">하루 3,479회 (입력 상한 200회 초과)</td></tr></tbody></table></div>
+<div class="card"><p class="small">짧은 채팅 1회 = 질문 300토큰 + 답변 400토큰으로 계산했습니다. 계산기의 '하루 질문 횟수' 입력 상한은 200회입니다. 상한을 넘는 값은 짧은 채팅보다 긴 대화를 가정해야 하니, 토큰 직접 입력 모드에서 월 토큰을 넣어 확인하세요.</p></div>
+<h2>ChatGPT 구독 플랜 가격</h2>
+<div class="table-wrap wide" style="--tw:520px"><table><thead><tr><th>플랜</th><th class="num">월 가격(USD)</th><th class="num">원화(1,400원/USD)</th><th>비고</th></tr></thead><tbody><tr><td>ChatGPT Go</td><td class="num">$8.00</td><td class="num">11,200원</td><td>—</td></tr><tr><td>ChatGPT Plus</td><td class="num">$20.00</td><td class="num">28,000원</td><td>—</td></tr><tr><td>ChatGPT Pro (시작가)</td><td class="num">$100.00</td><td class="num">140,000원</td><td>Pro $100/$200/$500 티어 중 시작가</td></tr></tbody></table></div>
+<h2>손익분기 계산 예시</h2>
+<div class="card"><p>GPT-6.3 Astra(입력 $8 · 출력 $40 / 100만 토큰)와 ChatGPT Plus $20의 경우, 입력 비율 42.9% · 출력 비율 57.1%에서 100만 토큰당 평균 단가는 $26.2857입니다. $20 ÷ $26.2857 × 1,000,000 = 760,870토큰이 손익분기입니다.</p><p class="small">같은 사용량(150,000 + 200,000 = 350,000토큰)에서는 API $9.20(12,880원)로 구독보다 싸게 나옵니다.</p></div>
+<div class="card"><p class="small">모든 요청이 Short 구간(OpenAI 요청당 입력 272,000토큰 이하)이라고 가정합니다. 구독과 API는 별도 청구 상품이고, 캐시·배치·도구 호출·세금은 계산에 넣지 않습니다.</p></div>
+      <a class="cta" href="/">내 질문 횟수·토큰으로 ChatGPT Plus와 API 비교하기 →</a>
+      <section class="faq" aria-labelledby="faqTitle">
+  <h2 id="faqTitle">자주 묻는 질문</h2>
+  <div class="qa"><h3>ChatGPT Plus와 GPT API는 같은 조건에서 비교되나요?</h3><p>이 계산기는 구독과 API를 별도 청구 상품으로 두고, 같은 입력·출력 토큰을 쓴다고 가정해 단순 가격만 비교합니다. 기능·한도·제공량이 다르면 그대로 적용되지 않습니다.</p></div>
+  <div class="qa"><h3>하루 몇 번 질문하면 ChatGPT Plus가 유리한가요?</h3><p>짧은 채팅(질문 300·답변 400토큰)을 한 달 25일 쓴다고 보면, ChatGPT Plus $20은 GPT-6.3 Astra에서 월 1,087회(하루 약 44회), GPT-6.2 Sol에서 월 4,348회(하루 약 174회)를 넘을 때 API보다 저렴해집니다. 환율 1,400원/USD 가정입니다.</p></div>
+  <div class="qa"><h3>프롬프트 캐시·배치 할인도 반영되나요?</h3><p>반영하지 않습니다. 이 계산기는 캐시·배치·도구 호출·세금을 제외한 텍스트 일반 과금(Short 구간) 기준입니다. 캐시를 많이 쓰면 실제 API 비용은 계산보다 낮아질 수 있습니다.</p></div>
+  <div class="qa"><h3>환율은 어떻게 적용되나요?</h3><p>계산기는 USD→KRW 환율을 자동으로 불러오고, 불러오지 못하면 기본 1,400원/USD를 씁니다. 직접 입력한 환율이 항상 우선이며, 이 페이지의 원화 금액도 1,400원/USD 가정입니다.</p></div>
+  <div class="qa"><h3>어떤 GPT 모델로 비교해야 하나요?</h3><p>API 모델 선택에서 실제로 쓸 모델을 고르면 됩니다. ChatGPT Plus는 한도 안에서 여러 모델을 쓰지만 이 계산기는 선택한 API 모델 하나와 같은 사용량으로 비교하므로, 예를 들어 GPT-6.2 Sol로 먼저 보고 GPT-6.3 Astra 같은 상위 모델도 함께 확인하세요.</p></div>
+</section>
+      <nav class="related" aria-label="관련 페이지"><a href="/token-price/">100만 토큰 단가 표</a><a href="/claude-vs-api/">Claude Pro vs API</a><a href="/gemini-vs-api/">Google AI Pro vs API</a><a href="/usage/">내 사용량 확인</a><a href="/faq/">FAQ</a></nav>
+      <div class="disclaimer">
+        <p>구독과 API는 별도 청구 상품이며, 기능·한도·사용량이 같다고 가정한 단순 가격 비교입니다. 텍스트 일반 과금 기준(캐시·배치·도구 호출·세금 제외)입니다.</p>
+        <p>표시된 가격은 공식 출처의 미국 달러(USD) 정가 기준이며 실제 청구액과 다를 수 있습니다. 원화 금액은 환율 1,400원/USD 가정입니다.</p>
+        <p>가격 검증일 2026-12-24 · 다음 재확인 2026-12-31 · 기준일 2026-12-25 · 입력값은 서버로 전송되지 않습니다.</p>
+      </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <span><strong>가격 기준: 2026-12-24 · 검증 기한 7일</strong></span>
+      <span>비공식 독립 도구 · 입력값은 서버로 전송되지 않습니다.</span>
+      <span class="foot-links"><a href="/">← LLM API 요금 계산기</a><a href="https://tools-123.pages.dev/" target="_blank" rel="noopener noreferrer">다른 계산기 보기 — 계산기 1·2·3·4</a></span>
+    </div>
+  </footer>
+</body>
+</html>

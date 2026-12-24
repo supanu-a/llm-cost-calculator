@@ -17,6 +17,7 @@ import functools
 import http.server
 import json
 import os
+import re
 import socketserver
 import struct
 import sys
@@ -1601,6 +1602,10 @@ def t18(browser, c, shots):
 # ⑲(v2-6) 대표 주소(canonical·og:url·sitemap·robots) · 푸터 허브 링크
 # ---------------------------------------------------------------------------
 CF_URL = 'https://llm-cost-calculator-9bv.pages.dev/'
+# 2026-12-25 SEO Phase 2 서브페이지 6장 + Google Search Console 소유권 인증 파일
+SEO_SUBPAGES = ['chatgpt-vs-api', 'claude-vs-api', 'gemini-vs-api', 'token-price', 'usage', 'faq']
+GSC_FILE = 'google958add09e59c6094.html'
+GSC_BODY = 'google-site-verification: google958add09e59c6094.html'
 
 
 def t19(browser, c, shots):
@@ -1618,8 +1623,23 @@ def t19(browser, c, shots):
         c.contains('robots.txt 전체 허용', robots, 'User-agent: *\nAllow: /\n')
         root = ET.fromstring((SITE_DIR / 'sitemap.xml').read_bytes())
         ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
-        c.eq('sitemap URL 1개', [u.findtext(f'{ns}loc') for u in root.findall(f'{ns}url')], [CF_URL])
-        c.eq('sitemap lastmod', root.findtext(f'{ns}url/{ns}lastmod'), '2026-12-23')
+        c.eq('sitemap URL 7개', [u.findtext(f'{ns}loc') for u in root.findall(f'{ns}url')],
+             [CF_URL] + [CF_URL + s + '/' for s in SEO_SUBPAGES])
+        c.eq('sitemap lastmod', [u.findtext(f'{ns}lastmod') for u in root.findall(f'{ns}url')], ['2026-12-25'] * 7)
+        c.eq('og:image', page.eval_on_selector_all('meta[property="og:image"]', 'els => els.map(e => e.getAttribute("content"))'),
+             [CF_URL + 'og-image.png'])
+        red = (SITE_DIR / '_redirects').read_text(encoding='utf-8')
+        c.contains('_redirects: GSC 인증 파일 200 프록시', red, f'/{GSC_FILE} /google958add09e59c6094.txt 200')
+        g = page.request.get(BASE + '/' + GSC_FILE)
+        c.eq('GSC 인증 파일 200', g.status, 200)
+        c.eq('GSC 인증 파일 본문', g.text(), GSC_BODY)
+        for s in SEO_SUBPAGES:
+            r = page.request.get(BASE + f'/{s}/')
+            sub = r.text() if r.status == 200 else ''
+            c.eq(f'/{s}/ 200', r.status, 200)
+            c.check(f'/{s}/ noindex 없음', 'noindex' not in sub, 'noindex')
+            c.eq(f'/{s}/ robots 메타 없음', re.findall(r'<meta name="robots"', sub), [])
+            c.eq(f'/{s}/ canonical', re.findall(r'<link rel="canonical" href="([^"]+)"', sub), [CF_URL + s + '/'])
 
         link = page.locator('.site-footer a.hub-link')
         c.eq('푸터 허브 링크 1개', link.count(), 1)

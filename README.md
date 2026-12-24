@@ -41,6 +41,10 @@
 | `sw.js` | 서비스 워커 — 앱 셸·아이콘 캐시 우선, `prices.json`은 네트워크 우선(실패 시에만 캐시 폴백) |
 | `icons/` | `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png`, `apple-touch-icon.png`(180×180) |
 | `_headers` | Cloudflare Pages 응답 헤더(보안 헤더 + 캐시 제어). GitHub Pages에서는 무시됨 |
+| `_redirects` | Cloudflare Pages 리디렉트 — GSC 인증 `.html` 주소만 `.txt`로 200 프록시(308 회피) |
+| `google958add09e59c6094.html` · `google958add09e59c6094.txt` | Google Search Console HTML 파일 소유권 인증(53B). `.txt`는 Cloudflare Pages 200 프록시용 사본 |
+| `chatgpt-vs-api/` · `claude-vs-api/` · `gemini-vs-api/` · `token-price/` · `usage/` · `faq/` | SEO 서브페이지 6장(`index.html` — 자체 완결형, 인라인 CSS·JSON-LD). 2026-12-25 Phase 2, canonical은 각자 주소 |
+| `docs/seo-phase2.md` | SEO Phase 2 서브페이지 6장 — 슬러그·title·JSON-LD·숫자 대조 근거 요약 |
 | `tests/verify.py` | Dots 필수 테스트 9개 + 보너스 2개 + v2 테스트 6개 + v2-4 환율 1개 + v2-6 대표 주소 1개 = 19개 자동 검증 (Playwright, Python) |
 | `tests/prices-data-test.js` | `prices.json` 23건 데이터 검증(공식 출처 URL·단위·검증일·7일 경계·값 고정표·기준일 단가). 브라우저 없이 Node 표준 라이브러리만 사용 |
 | `tests/last-run.json` | 마지막 테스트 실행 리포트 (테스트가 생성) |
@@ -224,7 +228,7 @@ PRICES_TODAY=2026-12-30 node tests/prices-data-test.js   # 기준 '오늘' 고�
 | ⑯ | (v2) PWA manifest·아이콘·서비스 워커 등록 오류 0·`_headers` | `t16` |
 | ⑰ | (v2) v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0 | `t17` |
 | ⑱ | (v2-4) 환율 자동 갱신·폴백·직접 입력 우선·SW 비캐시 | `t18` |
-| ⑲ | (v2-6) canonical·og:url·sitemap·robots·푸터 허브 링크 | `t19` |
+| ⑲ | (v2-6) canonical·og:url·sitemap(7 URL)·robots·서브페이지 6장·GSC 인증 파일·푸터 허브 링크 | `t19` |
 
 ⑨~⑪은 v1 검증을 유지하되, v2에서 기본 탭이 쉬운 모드로 바뀐 만큼 토큰 입력 검증 전에 `#tabTokens`로 전환합니다.
 

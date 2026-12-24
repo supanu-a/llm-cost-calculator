@@ -2,6 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://llm-cost-calculator-9bv.pages.dev/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://llm-cost-calculator-9bv.pages.dev/chatgpt-vs-api/</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://llm-cost-calculator-9bv.pages.dev/claude-vs-api/</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://llm-cost-calculator-9bv.pages.dev/gemini-vs-api/</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://llm-cost-calculator-9bv.pages.dev/token-price/</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://llm-cost-calculator-9bv.pages.dev/usage/</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://llm-cost-calculator-9bv.pages.dev/faq/</loc>
+    <lastmod>2026-12-25</lastmod>
   </url>
 </urlset>
