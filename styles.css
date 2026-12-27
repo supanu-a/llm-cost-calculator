@@ -1301,3 +1301,50 @@ input[type="number"][aria-invalid="true"] {
 [hidden] {
   display: none !important;
 }
+
+/* ---------- 데스크톱(≥1024px): 1280px 풀폭 wrap · 2단(좌 입력 / 우 sticky 결과) ---------- */
+@media (min-width: 1024px) {
+  :root {
+    --wrap: 1280px;
+  }
+  .wrap {
+    max-width: var(--wrap);
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .site-header {
+    z-index: 50;
+  }
+  .site-header .wrap {
+    min-height: 56px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .calc-grid {
+    grid-template-columns: minmax(0, 1fr) 476px;
+    gap: 20px;
+    align-items: start;
+  }
+  .result-panel {
+    position: sticky;
+    top: 68px;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+  .result-panel::-webkit-scrollbar {
+    width: 8px;
+  }
+  .result-panel::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border: 2px solid #ffffff;
+    border-radius: 4px;
+  }
+  .result-panel::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}

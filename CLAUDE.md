@@ -6,7 +6,7 @@
 
 ## 배포 순서
 1. 변경 → 로컬 확인: `python3 -m http.server 8000` → `http://127.0.0.1:8000/`
-2. 앱 셸(`index.html`·`app.js`·`styles.css`·`sw.js`)을 바꿨으면 `sw.js`의 `CACHE_NAME`과 `app.js`의 `SW_CACHE_HINT`를 함께 올린다(현재 `llm-calc-v2-8`).
+2. 앱 셸(`index.html`·`app.js`·`styles.css`·`sw.js`)을 바꿨으면 `sw.js`의 `CACHE_NAME`과 `app.js`의 `SW_CACHE_HINT`를 함께 올린다(현재 `llm-calc-v2-9`).
 3. `docs/decisions.md` 버전 이력 한 줄 추가 → 커밋
 4. `bash ops/deploy.sh` (verify 통과 → `main` push → 같은 커밋을 `gh-pages`에 push)
 5. 1~2분 뒤 `bash ops/verify_live.sh`

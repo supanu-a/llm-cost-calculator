@@ -16,6 +16,7 @@
 | v2-6 | 2026-12-23 | `7ea79d20` | 대표 주소를 Cloudflare Pages로 통일(canonical·og:url·robots·sitemap), 푸터 허브 링크, `CACHE_NAME = llm-calc-v2-6` | 19/19 PASS |
 | v2-7 | 2026-12-24 | `9f49a33` | 쉬운 모드 오류 문구 조사 수정(‘횟수를/횟수는’, ‘일수를/일수는’), 비교표 캡션 날짜를 데이터 검증일로 자동 표시, 가격 데이터 검증 테스트(`tests/prices-data-test.js`) 추가, `CACHE_NAME = llm-calc-v2-7` | 데이터 테스트 464/464 PASS · 브라우저 테스트 미실행(환경에서 브라우저 다운로드 차단) |
 | v2-8 | 2026-12-24 | (이 커밋) | 점검 문구 5건 수정(`100k`→`100,000토큰`, `input/output/cacheRead` 한글화, 띄어쓰기 2곳, 비교표의 `tier`·`modelId`·`planId` 노출 제거), `CACHE_NAME = llm-calc-v2-8` | `verify.py` 19/19 · 데이터 테스트 471/471 PASS |
+| v2-9 | 2026-12-27 | (이 커밋) | PC(≥1024px) 레이아웃 통일: `.wrap` 1280px·헤더 풀폭 sticky 56px·`.calc-grid` `minmax(0,1fr) 476px`(gap 20)·`.result-panel` `sticky top:68px; max-height:calc(100vh - 80px); overflow-y:auto`. 모바일(<1024) 무변경, 로직·prices.json 무변경, `CACHE_NAME = llm-calc-v2-9` | `verify.py` 19/19 · 데이터 테스트 475/475 PASS |
 | 가격 재검증 | 2026-12-24 | (이 커밋) | 23건 모두 공식 페이지로 재확인, 값 변동 없음. `verifiedAt`·`verifiedDateDefault` = 2026-12-24(2026-12-31까지 유효). Google 캐시 읽기 4건(Carbon $0.20 · Neon $0.15 · Hydrogen $0.075 · 3.5 Flash-Lite $0.03) 공식값으로 채움(참고값, 계산 미반영) | 데이터 테스트 475/475 PASS |
 
 ## v2-4 변경 내용
@@ -51,6 +52,11 @@
 - 비교표 안내의 `Standard tier` → `표준 구간`.
 - `CACHE_NAME`·`SW_CACHE_HINT`를 `llm-calc-v2-8`로 올려 서비스 워커가 새 앱 셸을 받게 했다.
 - 테스트: `tests/prices-data-test.js` C10·C12 갱신 + H8~H14(문구·ID 비노출) 추가, `tests/verify.py` ⑮ 고지 문구·⑯ 캐시 이름 갱신 + ⑪ 화면 비노출 검사 추가.
+
+## v2-9 변경 내용
+- `@media (min-width: 1024px)` 블록을 `styles.css` 맨 끝에 추가: 6·7·8호 통일 기준(`--wrap: 1280px`, 헤더 풀폭 sticky, 2단 `minmax(0,1fr) 476px` gap 20px, 우측 `.result-panel` sticky `top: 68px` + `max-height: calc(100vh - 80px)` + `overflow-y: auto`).
+- 모바일(<1024px) 규칙은 손대지 않았다.
+- `CACHE_NAME`·`SW_CACHE_HINT`를 `llm-calc-v2-9`로 올렸다.
 
 ## 정한 것
 - **가격 데이터**는 `prices.json`에 분리, 검증일을 함께 기록. OpenAI·Anthropic·Google 공식 문서에서 2026-12-22 조회.

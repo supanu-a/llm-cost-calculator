@@ -29,6 +29,13 @@
 - `CACHE_NAME`·`SW_CACHE_HINT` = `llm-calc-v2-8`. 가격값은 그대로(23/23, 2026-12-30까지 유효).
 - 테스트: `verify.py` 19/19 · `prices-data-test.js` 471/471.
 
+## v2-9에서 달라진 것 (PC 1280 레이아웃)
+- `@media (min-width: 1024px)`에서 `.wrap` 최대 폭 1200 → **1280px**(좌우 패딩 24px), 헤더는 풀폭 sticky 상단 바(56px) 유지.
+- `.calc-grid` 열 비율 `minmax(0,1fr) 476px`, gap 20px. 오른쪽 `.result-panel`은 `sticky; top: 68px; max-height: calc(100vh - 80px); overflow-y: auto`로 800px 뷰포트에서도 하단이 잘리지 않고 내부 스크롤.
+- 모바일(<1024px)은 변경 없음. 계산 로직·`prices.json` 변경 없음.
+- `CACHE_NAME`·`SW_CACHE_HINT` = `llm-calc-v2-9`.
+- 테스트: `verify.py` 19/19 · `prices-data-test.js` 475/475 PASS.
+
 ## 파일 구성
 
 | 파일 | 설명 |
@@ -253,7 +260,7 @@ PRICES_TODAY=2026-12-30 node tests/prices-data-test.js   # 기준 '오늘' 고�
 
 - `manifest.json`: `name: LLM API 요금 계산기`, `short_name: LLM 계산기`, `display: standalone`, `theme_color: #2563eb`, `background_color: #ffffff`, `start_url: "./"`, `scope: "./"` — GitHub Pages 하위 경로(`/llm-cost-calculator/`)와 Cloudflare Pages 루트(`/`) 모두에서 동작합니다.
 - 아이콘: `icons/icon-192.png`·`icon-512.png`(any), `icon-maskable-192.png`·`icon-maskable-512.png`(maskable), `apple-touch-icon.png`(180×180).
-- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선·오프라인 시 캐시된 `index.html`. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`(현재 `llm-calc-v2-8`)을 올리면 이 앱의 이전 캐시(`llm-calc-` 접두사)만 정리됩니다. `app.js`의 `SW_CACHE_HINT`도 같은 값으로 맞추세요. 외부 도메인 요청은 캐시하지 않습니다.
+- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선·오프라인 시 캐시된 `index.html`. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`(현재 `llm-calc-v2-9`)을 올리면 이 앱의 이전 캐시(`llm-calc-` 접두사)만 정리됩니다. `app.js`의 `SW_CACHE_HINT`도 같은 값으로 맞추세요. 외부 도메인 요청은 캐시하지 않습니다.
 - 앱 셸을 수정한 뒤 배포하면 방문자의 서비스 워커가 백그라운드에서 새 버전을 받아 `skipWaiting` + `clients.claim`으로 갱신하고, 열려 있던 화면은 한 번만 새로고침합니다(첫 방문 제외).
 
 ## 환율
