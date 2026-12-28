@@ -90,3 +90,13 @@
 - 서브페이지 6장은 공유 이미지가 없다(`twitter:card` summary) → `ops/predeploy.json` `optional`에 `og:image`를 되돌려 이 항목만 경고로 둔다. 첫 페이지 `og:image`는 `tests/verify.py` ⑲에서 확인.
 - `tests/verify.py` ⑲: sitemap 기대값을 7 URL·`lastmod 2026-12-25`로 갱신, 6장 200·noindex 없음·`<meta name="robots">` 없음·canonical, GSC 인증 파일 200·본문, `_redirects` 규칙 확인 추가.
 - 상세: `docs/seo-phase2.md`.
+
+## 2026-12-28 감사 TOP 10 패치 (작업 브랜치 `audit/top10-2026-12-28`, 배포 전)
+- `_redirects`: 내부 작업 문서·스크립트(`/CLAUDE.md`·`/README.md`·`/docs/*`·`/ops/*`·`/tests/*`)를 첫 페이지로 302(Cloudflare Pages만 적용, GitHub Pages 사본은 그대로).
+- canonical·og:url·sitemap·내부 링크를 `/privacy.html` → `/privacy`(Pages 308 회피). `sitemap.xml` lastmod 8개 모두 2026-12-28. `ops/predeploy_check.py`가 확장자 없는 주소를 로컬 파일(`privacy.html`)로 풀도록 보강.
+- 서브페이지 6장·`privacy.html`에 `og:image`(1200×630, 기존 `og-image.png`)·`twitter:image` 추가, `twitter:card`를 `summary_large_image`로 통일. `ops/predeploy.json` `optional`을 비워 og:image를 필수로 되돌림.
+- 스킵 링크 `#calcInput`(없는 id) → `<main id="main">` + `href="#main"`.
+- 대비 4.5:1 미달 토큰 상향: `--muted #64748b → #5c6b80`(`.badge-retired` 배경 #f1f5f9 위 4.34→4.95), `--red #dc2626 → #c81e1e`(`.note-box.danger`·`.result-error` 배경 #fef2f2 위 4.41→5.24).
+- `_headers`: 1호는 글꼴 파일이 없어(시스템 글꼴) `/fonts/*` 규칙 해당 없음 주석만 추가. `sw.js`는 프리캐시에 글꼴이 없어 이중 다운로드 해당 없음(앱 셸 `reload` 유지).
+- `tests/verify.py` ⑲: sitemap URL `privacy`·lastmod 2026-12-28로 갱신.
+- 앱 셸(`index.html`·`styles.css`)을 바꿨으므로 `CACHE_NAME`·`SW_CACHE_HINT`를 `llm-calc-v2-10`으로 올렸다(재방문자 캐시 갱신). `tests/verify.py` ⑯ 기대값도 `llm-calc-v2-10`으로 갱신.

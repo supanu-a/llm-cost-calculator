@@ -6,7 +6,7 @@
 
 ## 배포 순서
 1. 변경 → 로컬 확인: `python3 -m http.server 8000` → `http://127.0.0.1:8000/`
-2. 앱 셸(`index.html`·`app.js`·`styles.css`·`sw.js`)을 바꿨으면 `sw.js`의 `CACHE_NAME`과 `app.js`의 `SW_CACHE_HINT`를 함께 올린다(현재 `llm-calc-v2-9`).
+2. 앱 셸(`index.html`·`app.js`·`styles.css`·`sw.js`)을 바꿨으면 `sw.js`의 `CACHE_NAME`과 `app.js`의 `SW_CACHE_HINT`를 함께 올린다(현재 `llm-calc-v2-10`).
 3. `docs/decisions.md` 버전 이력 한 줄 추가 → 커밋
 4. `bash ops/deploy.sh` (verify 통과 → `main` push → 같은 커밋을 `gh-pages`에 push)
 5. 1~2분 뒤 `bash ops/verify_live.sh`
@@ -34,7 +34,7 @@
 | `ops/predeploy.json` | 대표 주소, 공개 주소, 아직 없는 항목을 '경고'로만 둘 목록(`optional`) |
 | `ops/browser_ok.py` | Playwright·Chromium을 띄울 수 있는지 확인(없으면 브라우저 테스트 건너뜀) |
 
-`optional`에서 항목을 빼면 그때부터 그 항목 실패가 배포를 막는다. 2026-12-24부터 `optional`은 비어 있었고, 2026-12-25 SEO Phase 2 서브페이지 6장(공유 이미지 없는 `summary` 카드)을 넣으면서 `og:image`만 경고로 되돌렸다. 첫 페이지 `og:image`는 `tests/verify.py` ⑲에서 확인한다.
+`optional`에서 항목을 빼면 그때부터 그 항목 실패가 배포를 막는다. 2026-12-24부터 `optional`은 비어 있었고, 2026-12-25 SEO Phase 2 서브페이지 6장(공유 이미지 없는 `summary` 카드)을 넣으면서 `og:image`만 경고로 되돌렸다가, 2026-12-28 감사 패치로 서브페이지 6장과 `privacy.html`에 `og:image`·`twitter:image`를 넣어 다시 비웠다. `tests/verify.py` ⑲가 첫 페이지 `og:image`와 sitemap을 확인한다.
 
 ## 법적·공유 페이지 (2026-12-24 추가)
 - `privacy.html`: 코드에서 확인한 저장값·외부 요청만 적은 개인정보처리방침. **브라우저 저장 키, 외부 요청(분석·글꼴·API), 광고를 추가·변경하면 이 파일을 같은 커밋에서 고치고 시행일을 바꾼다.** 문의처는 GitHub Issues.

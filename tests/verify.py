@@ -1319,9 +1319,9 @@ def t16(browser, c, shots):
         st = state(page)
         c.eq('서비스 워커 등록 성공', st['swRegistered'], True)
         c.eq('서비스 워커 등록 오류 없음', st['swError'], None)
-        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-9', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-9')
+        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-10', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-10')
         sw_txt = urllib.request.urlopen(BASE + '/sw.js', timeout=15).read().decode('utf-8')
-        c.contains('sw.js CACHE_NAME = llm-calc-v2-9', sw_txt, "const CACHE_NAME = 'llm-calc-v2-9';")
+        c.contains('sw.js CACHE_NAME = llm-calc-v2-10', sw_txt, "const CACHE_NAME = 'llm-calc-v2-10';")
         regs = page.evaluate("async () => (await navigator.serviceWorker.getRegistrations()).map(r => ({scope: r.scope, ok: !!(r.active || r.waiting || r.installing)}))")
         c.check('getRegistrations ≥ 1', len(regs) >= 1, regs)
         c.check('SW scope = 로컬 루트', any(r['scope'].rstrip('/') == BASE.rstrip('/') for r in regs), regs)
@@ -1338,7 +1338,7 @@ def t16(browser, c, shots):
         }""")
         urls = cache_info['urls']
         c.check('SW 캐시 생성', len(cache_info['keys']) >= 1, cache_info['keys'])
-        c.check('SW 캐시 이름 llm-calc-v2-9 포함', 'llm-calc-v2-9' in cache_info['keys'], cache_info['keys'])
+        c.check('SW 캐시 이름 llm-calc-v2-10 포함', 'llm-calc-v2-10' in cache_info['keys'], cache_info['keys'])
         for asset in ['/index.html', '/styles.css', '/app.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png']:
             c.check(f'사전 캐시에 {asset}', any(u.endswith(asset) for u in urls), urls)
         c.check('prices.json은 사전 캐시에 없음(네트워크 우선)', not any(u.endswith('/prices.json') for u in urls), urls)
@@ -1624,8 +1624,8 @@ def t19(browser, c, shots):
         root = ET.fromstring((SITE_DIR / 'sitemap.xml').read_bytes())
         ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
         c.eq('sitemap URL 8개', [u.findtext(f'{ns}loc') for u in root.findall(f'{ns}url')],
-             [CF_URL] + [CF_URL + s + '/' for s in SEO_SUBPAGES] + [CF_URL + 'privacy.html'])
-        c.eq('sitemap lastmod', [u.findtext(f'{ns}lastmod') for u in root.findall(f'{ns}url')], ['2026-12-25'] * 7 + ['2026-12-28'])
+             [CF_URL] + [CF_URL + s + '/' for s in SEO_SUBPAGES] + [CF_URL + 'privacy'])
+        c.eq('sitemap lastmod', [u.findtext(f'{ns}lastmod') for u in root.findall(f'{ns}url')], ['2026-12-28'] * 8)
         c.eq('og:image', page.eval_on_selector_all('meta[property="og:image"]', 'els => els.map(e => e.getAttribute("content"))'),
              [CF_URL + 'og-image.png'])
         red = (SITE_DIR / '_redirects').read_text(encoding='utf-8')

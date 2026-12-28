@@ -7,7 +7,7 @@
   --surface-soft: #f8fafc;
   --ink: #0f172a;
   --ink-soft: #334155;
-  --muted: #64748b;
+  --muted: #5c6b80;  /* 2026-12-28 감사: #f1f5f9 위 4.34→4.95 (4.5:1 이상) */
   --line: #e2e8f0;
   --line-strong: #cbd5e1;
   --blue: #2563eb;
@@ -20,7 +20,7 @@
   --green-bg: #ecfdf5;
   --green-line: #a7f3d0;
   --green-ink: #047857;
-  --red: #dc2626;
+  --red: #c81e1e;  /* 2026-12-28 감사: #fef2f2 위 4.41→5.24 (4.5:1 이상) */
   --red-bg: #fef2f2;
   --red-line: #fecaca;
   --radius: 16px;
