@@ -17,8 +17,8 @@
 | v2-7 | 2026-12-24 | `9f49a33` | 쉬운 모드 오류 문구 조사 수정(‘횟수를/횟수는’, ‘일수를/일수는’), 비교표 캡션 날짜를 데이터 검증일로 자동 표시, 가격 데이터 검증 테스트(`tests/prices-data-test.js`) 추가, `CACHE_NAME = llm-calc-v2-7` | 데이터 테스트 464/464 PASS · 브라우저 테스트 미실행(환경에서 브라우저 다운로드 차단) |
 | v2-8 | 2026-12-24 | (이 커밋) | 점검 문구 5건 수정(`100k`→`100,000토큰`, `input/output/cacheRead` 한글화, 띄어쓰기 2곳, 비교표의 `tier`·`modelId`·`planId` 노출 제거), `CACHE_NAME = llm-calc-v2-8` | `verify.py` 19/19 · 데이터 테스트 471/471 PASS |
 | v2-9 | 2026-12-27 | (이 커밋) | PC(≥1024px) 레이아웃 통일: `.wrap` 1280px·헤더 풀폭 sticky 56px·`.calc-grid` `minmax(0,1fr) 476px`(gap 20)·`.result-panel` `sticky top:68px; max-height:calc(100vh - 80px); overflow-y:auto`. 모바일(<1024) 무변경, 로직·prices.json 무변경, `CACHE_NAME = llm-calc-v2-9` | `verify.py` 19/19 · 데이터 테스트 475/475 PASS |
-| v2-10 | 2026-12-28 | 작업 브랜치 `audit/top10-2026-12-28` | 감사 TOP 10 패치: 내부 문서 302·/privacy canonical·og:image 전 페이지·스킵 링크·대비 토큰, `CACHE_NAME = llm-calc-v2-10` | `verify.py` 19/19 |
-| v2-11 | 2026-12-28 | 작업 브랜치 `audit/top10-2026-12-28` | Dots 교차 검증 보완: SW 오프라인 문서 폴백 분리(문서별 캐시→앱 셸→미캐시 문서 503 안내, `index.html` 무조건 폴백 제거)·`llm-calc-` 접두사 캐시 필터 확인, `CACHE_NAME = llm-calc-v2-11` | `verify.py` 19/19 |
+| v2-11 | 2026-12-28 | `51fdc4a` (작업 브랜치) | Dots 교차 검증 보완: SW 오프라인 문서 폴백 분리(문서별 캐시→앱 셸→미캐시 문서 503 안내, `index.html` 무조건 폴백 제거)·`llm-calc-` 접두사 캐시 필터 확인, `CACHE_NAME = llm-calc-v2-11` | `verify.py` 19/19 |
+| v2-12 | 2026-12-29 | (이 커밋) | Numsmith 3대 무기 병합: `/tables/token-cost-matrix/`(KO·EN·JA), `/embed/`+`/embed/widget/`, `/changelog/`, 검증 배지, 결과 하단 Embed 박스, `_headers` `/embed/widget/*` 프레이밍 허용(detach)·v2-11 Dots 오프라인 문서 폴백 유지, `CACHE_NAME = llm-calc-v2-12` | `verify.py` 20/20 ×2 · 데이터 테스트·`predeploy_check` ×2 |
 | 가격 재검증 | 2026-12-24 | (이 커밋) | 23건 모두 공식 페이지로 재확인, 값 변동 없음. `verifiedAt`·`verifiedDateDefault` = 2026-12-24(2026-12-31까지 유효). Google 캐시 읽기 4건(Carbon $0.20 · Neon $0.15 · Hydrogen $0.075 · 3.5 Flash-Lite $0.03) 공식값으로 채움(참고값, 계산 미반영) | 데이터 테스트 475/475 PASS |
 
 ## v2-4 변경 내용
@@ -107,3 +107,13 @@
 - `sw.js` `activate`는 `k.startsWith('llm-calc-') && k !== CACHE_NAME` 접두사 필터를 이미 쓰고 있음을 확인(같은 origin의 다른 앱 캐시 보존).
 - `sw.js` 오프라인 문서 폴백 분리: 페이지 이동은 네트워크 우선 → 실패 시 문서별 캐시(`cache.put(new Request(req.url), ...)`) → 앱 셸(`/`·`/index.html`)만 사전 캐시 `index.html` → 캐시에 없는 문서(`/privacy` 등)는 계산기 대신 간결한 오프라인 안내(HTTP 503, 3개 언어). `prices.json` 오프라인 실패는 기존처럼 JSON 503 폴백.
 - `CACHE_NAME = llm-calc-v2-11`, `SW_CACHE_HINT = llm-calc-v2-11`. `tests/verify.py` ⑯에 문서별 캐시(`/faq/`)·미캐시 문서 503 안내 검증 추가.
+
+## 2026-12-29 Numsmith 3대 무기 병합 (v2-12 · `main` 머지·배포)
+- **정적 요약표** `/tables/token-cost-matrix/`(KO) · `/en/tables/token-cost-matrix/`(EN) · `/ja/tables/token-cost-matrix/`(JA): `prices.json`의 13개 모델 입력·출력 비용을 100K·1M·10M·100M 토큰별로 정리. 세 언어 `hreflang`(ko/en/ja/x-default) 상호 연결, 각 페이지 BreadcrumbList·Article·FAQPage JSON-LD, 배지·출처(`#sources`)·FAQ 포함.
+- **임베드**: `/embed/`(EN, 미리보기 iframe·1줄 코드·복사 버튼·프레이밍 안내) + `/embed/widget/`(EN, self-contained 경량 위젯: 입력 1M·출력 0.2M 기본 → $4.00, 최저가 모델 표시, 외부 요청 0, 입력값은 `textContent`/정규식 검증으로만 렌더). 계산기 첫 화면 결과 패널 하단에 `Embed on your site` 박스(코드 1줄 + 복사 버튼) 추가.
+- **검증 배지·변경 이력**: `/changelog/`(가격 검증 상태 23/23·변경 이력 표·공식 출처·English summary). 첫 화면 상단과 새 페이지에 `최종 확인 2026-12-24 · 공식 출처 · 변경 이력` 배지.
+- **`_headers`**: `/*` 뒤에 `/embed/widget/*` 블록을 두어 `! X-Frame-Options` + `Content-Security-Policy: frame-ancestors *`만 적용(다른 페이지는 `X-Frame-Options: DENY` 유지). Cloudflare Pages `_headers`는 파일 순서대로 적용되므로 순서가 중요하다.
+- **`sitemap.xml`**: 14 URL(기존 8 + 6) `lastmod 2026-12-28`.
+- 격리 사본 `work/numsmith-weapons-1-5-8/1-llm-cost-calculator/`(v2-10 기반)을 작업 브랜치 v2-11(Dots 보완)과 수동 병합했다. `sw.js`는 v2-11의 오프라인 문서 폴백을 유지하고 `CACHE_NAME`만 `llm-calc-v2-12`로 올렸고(양쪽 모두 v2-11을 쓰고 있어 충돌), `app.js`의 `SW_CACHE_HINT`도 `llm-calc-v2-12`로 맞췄다. `tests/verify.py`는 ⑳ Numsmith 테스트와 v2-11의 ⑯ 오프라인 문서 폴백 검증을 모두 포함한다.
+- `tests/verify.py` ⑯ 기대값 갱신, ⑲ sitemap 14 URL, ⑳ Numsmith 무기 테스트 추가.
+- 생성기: `work/numsmith-weapons-1-5-8/build/gen_1.py` (요약표 숫자는 `prices.json`에서 계산).

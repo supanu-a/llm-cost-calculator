@@ -1319,9 +1319,9 @@ def t16(browser, c, shots):
         st = state(page)
         c.eq('서비스 워커 등록 성공', st['swRegistered'], True)
         c.eq('서비스 워커 등록 오류 없음', st['swError'], None)
-        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-11', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-11')
+        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-12', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-12')
         sw_txt = urllib.request.urlopen(BASE + '/sw.js', timeout=15).read().decode('utf-8')
-        c.contains('sw.js CACHE_NAME = llm-calc-v2-11', sw_txt, "const CACHE_NAME = 'llm-calc-v2-11';")
+        c.contains('sw.js CACHE_NAME = llm-calc-v2-12', sw_txt, "const CACHE_NAME = 'llm-calc-v2-12';")
         regs = page.evaluate("async () => (await navigator.serviceWorker.getRegistrations()).map(r => ({scope: r.scope, ok: !!(r.active || r.waiting || r.installing)}))")
         c.check('getRegistrations ≥ 1', len(regs) >= 1, regs)
         c.check('SW scope = 로컬 루트', any(r['scope'].rstrip('/') == BASE.rstrip('/') for r in regs), regs)
@@ -1338,7 +1338,7 @@ def t16(browser, c, shots):
         }""")
         urls = cache_info['urls']
         c.check('SW 캐시 생성', len(cache_info['keys']) >= 1, cache_info['keys'])
-        c.check('SW 캐시 이름 llm-calc-v2-11 포함', 'llm-calc-v2-11' in cache_info['keys'], cache_info['keys'])
+        c.check('SW 캐시 이름 llm-calc-v2-12 포함', 'llm-calc-v2-12' in cache_info['keys'], cache_info['keys'])
         for asset in ['/index.html', '/styles.css', '/app.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png']:
             c.check(f'사전 캐시에 {asset}', any(u.endswith(asset) for u in urls), urls)
         c.check('prices.json은 사전 캐시에 없음(네트워크 우선)', not any(u.endswith('/prices.json') for u in urls), urls)
@@ -1628,6 +1628,8 @@ def t18(browser, c, shots):
 CF_URL = 'https://llm-cost-calculator-9bv.pages.dev/'
 # 2026-12-25 SEO Phase 2 서브페이지 6장 + Google Search Console 소유권 인증 파일
 SEO_SUBPAGES = ['chatgpt-vs-api', 'claude-vs-api', 'gemini-vs-api', 'token-price', 'usage', 'faq']
+# 2026-12-28 Numsmith 3대 무기: 정적 요약표(KO/EN/JA) · 임베드 · 변경 이력
+WEAPON_PAGES = ['tables/token-cost-matrix/', 'en/tables/token-cost-matrix/', 'ja/tables/token-cost-matrix/', 'embed/', 'embed/widget/', 'changelog/']
 GSC_FILE = 'google958add09e59c6094.html'
 GSC_BODY = 'google-site-verification: google958add09e59c6094.html'
 
@@ -1647,9 +1649,9 @@ def t19(browser, c, shots):
         c.contains('robots.txt 전체 허용', robots, 'User-agent: *\nAllow: /\n')
         root = ET.fromstring((SITE_DIR / 'sitemap.xml').read_bytes())
         ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
-        c.eq('sitemap URL 8개', [u.findtext(f'{ns}loc') for u in root.findall(f'{ns}url')],
-             [CF_URL] + [CF_URL + s + '/' for s in SEO_SUBPAGES] + [CF_URL + 'privacy'])
-        c.eq('sitemap lastmod', [u.findtext(f'{ns}lastmod') for u in root.findall(f'{ns}url')], ['2026-12-28'] * 8)
+        c.eq('sitemap URL 14개', [u.findtext(f'{ns}loc') for u in root.findall(f'{ns}url')],
+             [CF_URL] + [CF_URL + s + '/' for s in SEO_SUBPAGES] + [CF_URL + 'privacy'] + [CF_URL + p for p in WEAPON_PAGES])
+        c.eq('sitemap lastmod', [u.findtext(f'{ns}lastmod') for u in root.findall(f'{ns}url')], ['2026-12-28'] * 14)
         c.eq('og:image', page.eval_on_selector_all('meta[property="og:image"]', 'els => els.map(e => e.getAttribute("content"))'),
              [CF_URL + 'og-image.png'])
         red = (SITE_DIR / '_redirects').read_text(encoding='utf-8')
@@ -1686,6 +1688,125 @@ def t19(browser, c, shots):
         ctx.close()
 
 
+# ---------------------------------------------------------------------------
+# ⑳(v2-11) Numsmith 3대 무기 — 정적 요약표(EN/KO/JA) · 임베드 위젯 · 검증 배지·변경 이력
+# ---------------------------------------------------------------------------
+def t20(browser, c, shots):
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block')
+    page = ctx.new_page()
+    page_errors = []
+    console_errors = []
+    page.on('pageerror', lambda e: page_errors.append(str(e)))
+    page.on('console', lambda m: console_errors.append(m.text) if m.type == 'error' else None)
+    ctx.route('https://**', lambda route: route.abort())
+    ctx.route('http://**', lambda route: route.abort() if '127.0.0.1' not in route.request.url else route.continue_())
+    try:
+        # 1) 세 언어 요약표: 200 · canonical · hreflang · 표 13행 × 2 · 배지
+        for path, lang, badge_txt in [
+            ('tables/token-cost-matrix/', 'ko', '최종 확인 2026-12-24'),
+            ('en/tables/token-cost-matrix/', 'en', 'Last verified 2026-12-24'),
+            ('ja/tables/token-cost-matrix/', 'ja', '最終確認 2026-12-24'),
+        ]:
+            r = page.request.get(f'{BASE}/{path}')
+            body = r.text() if r.status == 200 else ''
+            c.eq(f'/{path} 200', r.status, 200)
+            c.eq(f'/{path} canonical', re.findall(r'<link rel="canonical" href="([^"]+)"', body), [CF_URL + path])
+            c.eq(f'/{path} hreflang 4개', sorted(re.findall(r'hreflang="([^"]+)"', body)), ['en', 'ja', 'ko', 'x-default'])
+            c.eq(f'/{path} html lang', re.findall(r'<html lang="([^"]+)"', body), [lang])
+            c.eq(f'/{path} 표 행 수 13+13', body.count('<tr><td>'), 26)
+            c.eq(f'/{path} 표 4토큰 열', [body.count(f'>{x}</th>') for x in ('100K', '1M', '10M', '100M')], [2, 2, 2, 2])
+            c.check(f'/{path} 배지', badge_txt in re.sub(r'<[^>]+>', '', body), badge_txt)
+            c.check(f'/{path} 변경 이력 링크', 'href="/changelog/"' in body, 'changelog')
+        ko = page.request.get(f'{BASE}/tables/token-cost-matrix/').text()
+        c.check('KO 표 GPT-6.2 Sol 1M 입력 $2', re.search(r'GPT-6\.2 Sol.*?<td class="num">\$0\.20</td><td class="num">\$2</td><td class="num">\$20</td><td class="num">\$200</td>', ko, re.S) is not None, 'row')
+        c.check('KO 표 GPT-6 Luna 100K 입력 $0.01', re.search(r'GPT-6 Luna.*?<td class="num">\$0\.01</td><td class="num">\$0\.10</td><td class="num">\$1</td><td class="num">\$10</td>', ko, re.S) is not None, 'row')
+        c.check('KO 표 Claude Fable 입력 1억 $800 · 출력 1억 $4,000', '$800' in ko and '$4,000' in ko, '$800/$4,000')
+        en = page.request.get(f'{BASE}/en/tables/token-cost-matrix/').text()
+        c.check('EN 표 Haiku 번역', 'Claude Haiku 5.5 (≤100K prompt)' in en and 'Gemini 3.8 Flash (promo until 2026-12-31)' in en, 'en labels')
+        ja = page.request.get(f'{BASE}/ja/tables/token-cost-matrix/').text()
+        c.check('JA 표 번역', 'プロンプト10万トークン以下' in ja and '特別価格' in ja, 'ja labels')
+
+        # 2) /embed/ — 프리뷰 iframe + 1줄 코드(절대주소) + 복사 버튼
+        page.goto(f'{BASE}/embed/', wait_until='load')
+        c.eq('/embed/ canonical', page.get_attribute('link[rel="canonical"]', 'href'), CF_URL + 'embed/')
+        code_txt = page.locator('#embedCode').inner_text()
+        c.check('임베드 코드 1줄', '\n' not in code_txt and code_txt.startswith('<iframe ') and code_txt.endswith('</iframe>'), code_txt[:60])
+        c.check('임베드 코드 절대주소', 'src="https://llm-cost-calculator-9bv.pages.dev/embed/widget/"' in code_txt, code_txt[:120])
+        c.check('임베드 코드 상대경로 없음', 'src="/' not in code_txt, code_txt[:120])
+        c.check('임베드 코드 height 440', 'height="440"' in code_txt, code_txt[:120])
+        pv = page.locator('#widgetPreview')
+        c.eq('미리보기 iframe 존재', pv.count(), 1)
+        c.eq('미리보기 iframe src', pv.get_attribute('src'), '/embed/widget/')
+        fr = page.frame_locator('#widgetPreview')
+        c.check('미리보기 위젯 렌더', fr.locator('#wCost').inner_text().strip().startswith('$4.00'), fr.locator('#wCost').inner_text())
+        page.locator('#copyBtn').click()
+        page.wait_for_function("() => document.getElementById('copyStatus') && !document.getElementById('copyStatus').hidden", timeout=3000)
+        c.check('복사 버튼 → 상태 표시', ('복사' in page.locator('#copyStatus').inner_text()) or ('Copied' in page.locator('#copyStatus').inner_text()), page.locator('#copyStatus').inner_text())
+        shot(page, 'v2-11-embed-390.png', shots, full_page=True)
+
+        # 3) /embed/widget/ — 경량 위젯: 계산 · XSS 안전 · 390/1280 넘침 0
+        for w in (390, 1280):
+            pg2 = ctx.new_page()
+            errs2 = []
+            pg2.on('pageerror', lambda e: errs2.append(str(e)))
+            pg2.set_viewport_size({'width': w, 'height': 800})
+            pg2.goto(f'{BASE}/embed/widget/', wait_until='load')
+            c.eq(f'위젯 {w}px 기본값 $4.00', pg2.locator('#wCost').inner_text().strip(), '$4.00 / month')
+            c.check(f'위젯 {w}px 최저가 라인', 'GPT-6 Luna' in pg2.locator('#wCheap').inner_text(), pg2.locator('#wCheap').inner_text())
+            d = pg2.evaluate('[document.documentElement.scrollWidth, window.innerWidth]')
+            c.check(f'위젯 {w}px 가로 넘침 0', d[0] <= d[1], d)
+            if w == 390:
+                pg2.select_option('#modelSel', '3')
+                pg2.fill('#inTok', '0.5')
+                pg2.fill('#outTok', '0')
+                c.eq('위젯 재계산 $0.05', pg2.locator('#wCost').inner_text().strip(), '$0.05 / month')
+                pg2.fill('#inTok', '<img src=x onerror="window.__xss=1">')
+                pg2.wait_for_timeout(150)
+                c.check('위젯 잘못된 입력 → 오류 안내', pg2.locator('#wErr').is_visible() and pg2.locator('#wCost').inner_text().strip() == '—', pg2.locator('#wErr').inner_text())
+                c.eq('위젯 XSS 실행 안됨', pg2.evaluate('window.__xss ?? null'), None)
+                c.eq('위젯 입력값이 HTML로 주입 안 됨', pg2.locator('#wErr img').count(), 0)
+                shot(pg2, 'v2-11-widget-390.png', shots, full_page=False)
+            c.eq(f'위젯 {w}px 예외 0', errs2, [])
+            pg2.close()
+
+        # 4) /changelog/ — 배지·출처 섹션·변경 이력 표
+        page.goto(f'{BASE}/changelog/', wait_until='load')
+        c.eq('/changelog/ canonical', page.get_attribute('link[rel="canonical"]', 'href'), CF_URL + 'changelog/')
+        c.eq('changelog 출처 앵커', page.locator('#sources').count(), 1)
+        c.check('changelog 배지', '최종 확인 2026-12-24' in page.locator('.verify-badge').inner_text(), page.locator('.verify-badge').inner_text())
+        c.check('changelog 2026-12-24 검증 기록', '2026-12-24' in page.locator('table').inner_text() and '23건' in page.locator('main').inner_text(), 'rows')
+        c.check('changelog 공식 출처 링크', page.locator('#sources a').count() >= 5, page.locator('#sources a').count())
+        c.check('changelog English summary', 'English summary' in page.locator('main').inner_text() and 'Last verified' in page.locator('main').inner_text(), 'en')
+        shot(page, 'v2-11-changelog-390.png', shots, full_page=True)
+
+        # 5) index — 상단 검증 배지 + 결과 하단 Embed 버튼 + 푸터 링크
+        page.goto(f'{BASE}/', wait_until='load')
+        wait_ready(page)
+        c.check('index 검증 배지', '최종 확인 2026-12-24' in txt(page, '.verify-badge'), txt(page, '.verify-badge'))
+        c.check('index 배지 출처·변경이력 링크', page.locator('.verify-badge a[href="./changelog/#sources"]').count() == 1 and page.locator('.verify-badge a[href="./changelog/"]').count() == 1, 'links')
+        c.check('index 결과 하단 Embed 버튼', page.locator('#embedBox').count() == 1 and page.locator('#embedCopyBtn').count() == 1, 'embedBox')
+        c.check('index Embed 코드 절대주소', 'https://llm-cost-calculator-9bv.pages.dev/embed/widget/' in page.locator('#embedCode').inner_text(), page.locator('#embedCode').inner_text()[:80])
+        page.locator('#embedCopyBtn').scroll_into_view_if_needed()
+        page.locator('#embedCopyBtn').click()
+        page.wait_for_function("() => document.getElementById('embedStatus') && !document.getElementById('embedStatus').hidden", timeout=3000)
+        c.check('index 복사 버튼 → 상태 표시', '복사' in page.locator('#embedStatus').inner_text(), page.locator('#embedStatus').inner_text())
+        c.eq('index 푸터 새 링크 3개', [page.locator('.site-footer a').nth(i).get_attribute('href') for i in range(3)], ['./tables/token-cost-matrix/', './embed/', './changelog/'])
+        d = page.evaluate('[document.documentElement.scrollWidth, window.innerWidth]')
+        c.check('index 390px 가로 넘침 0', d[0] <= d[1], d)
+        shot(page, 'v2-11-index-embedbox-390.png', shots, selector='#embedBox')
+
+        # 6) _headers: 임베드 위젯만 프레이밍 허용 (/* 뒤에서 detach)
+        hdr = page.request.get(f'{BASE}/_headers').text()
+        c.check('_headers: /embed/widget/* detach', '/embed/widget/*\n  ! X-Frame-Options\n  Content-Security-Policy: frame-ancestors *' in hdr, 'detach')
+        c.check('_headers: /* 뒤에 위치', hdr.index('X-Frame-Options: DENY') < hdr.index('/embed/widget/*'), 'order')
+        c.eq('_headers: 나머지 페이지 DENY 유지', hdr.count('X-Frame-Options: DENY'), 1)
+
+        c.eq('페이지 예외 없음', page_errors, [])
+        c.eq('콘솔 오류 없음', console_errors, [])
+    finally:
+        ctx.close()
+
+
 def main():
     global BASE
     SHOT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1713,6 +1834,7 @@ def main():
         ('⑰(v2) v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0', t17),
         ('⑱(v2-4) 환율 자동 갱신·폴백·수동 우선·타임아웃·SW 비캐시', t18),
         ('⑲(v2-6) canonical·og:url·sitemap·robots·푸터 허브 링크', t19),
+        ('⑳(v2-11) Numsmith 3대 무기 — 요약표 EN/KO/JA·임베드 위젯·검증 배지·변경 이력', t20),
     ]
     try:
         with sync_playwright() as p:

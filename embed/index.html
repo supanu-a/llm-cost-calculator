@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Embed the LLM API cost widget on your site — one line of HTML</title>
+  <meta name="description" content="Add a lightweight token-cost calculator to your blog, docs or README with one iframe line. No scripts, no cookies, no signup. Prices verified 2026-12-24.">
+  <link rel="canonical" href="https://llm-cost-calculator-9bv.pages.dev/embed/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LLM API 요금 계산기">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Embed the LLM API cost widget on your site — one line of HTML">
+  <meta property="og:description" content="Add a lightweight token-cost calculator to your blog, docs or README with one iframe line. No scripts, no cookies, no signup. Prices verified 2026-12-24.">
+  <meta property="og:url" content="https://llm-cost-calculator-9bv.pages.dev/embed/">
+  <meta property="og:image" content="https://llm-cost-calculator-9bv.pages.dev/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Embed the LLM API cost widget on your site — one line of HTML">
+  <meta name="twitter:description" content="Add a lightweight token-cost calculator to your blog, docs or README with one iframe line. No scripts, no cookies, no signup. Prices verified 2026-12-24.">
+  <meta name="twitter:image" content="https://llm-cost-calculator-9bv.pages.dev/og-image.png">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f5f8fd; --surface: #ffffff; --surface-soft: #f8fafc;
+      --ink: #0f172a; --ink-soft: #334155; --muted: #56657a;
+      --line: #e2e8f0; --line-strong: #cbd5e1;
+      --blue: #2563eb; --blue-dark: #1d4ed8; --blue-soft: #eff6ff; --blue-ring: #bfdbfe;
+      --green-bg: #ecfdf5; --green-ink: #047857;
+      --radius: 16px; --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+      --font: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Noto Sans KR",
+        "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--font);
+      font-size: 16px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1;
+      background: radial-gradient(1100px 380px at 50% -140px, #dbeafe 0%, rgba(219, 234, 254, 0) 70%), var(--bg);
+    }
+    h1, h2, h3, p, ul, ol, dl, dd, dt, figure { margin: 0; }
+    h1, h2, h3 {
+      text-decoration: none; border: 0; box-shadow: none; background-image: none;
+    }
+    h1, h2, h3 { color: var(--ink); font-weight: 800; }
+    a { color: var(--blue-dark); text-underline-offset: 2px; }
+    a:focus-visible { outline: 3px solid var(--blue-ring); outline-offset: 2px; border-radius: 6px; }
+    .skip-link {
+      position: absolute; left: -999px; top: 0; padding: 10px 14px; background: var(--blue);
+      color: #fff; border-radius: 0 0 10px 0; font-size: 13px; font-weight: 700; text-decoration: none; z-index: 20;
+    }
+    .skip-link:focus { left: 0; }
+    .site-header { padding: 14px 0 4px; }
+    .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); font-size: 16px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; }
+    .brand-mark {
+      display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none;
+      border-radius: 8px; background: var(--blue); color: #fff; font-size: 16px; font-weight: 800;
+    }
+    .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .back-link {
+      flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px;
+      border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface);
+      color: var(--ink-soft); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    }
+    .wrap { width: 100%; max-width: 840px; margin: 0 auto; padding: 0 16px; }
+    main.wrap { padding-bottom: 8px; }
+    .crumbs { font-size: 12px; color: var(--muted); margin: 6px 0 14px; }
+    .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .crumbs a { color: inherit; text-decoration: none; }
+    .crumbs li + li::before { content: "›"; margin-right: 4px; color: #94a3b8; }
+    .crumbs [aria-current] { color: var(--ink-soft); font-weight: 600; }
+    h1 { font-size: 27px; line-height: 1.28; letter-spacing: -0.025em; margin: 0 0 12px; }
+    h2 { font-size: 19px; line-height: 1.35; letter-spacing: -0.015em; margin: 30px 0 10px; }
+    h3 { font-size: 15.5px; line-height: 1.4; margin: 0 0 4px; }
+    .lede {
+      font-size: 15.5px; line-height: 1.65; background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 15px 16px; margin: 0 0 8px; box-shadow: var(--shadow);
+    }
+    p { font-size: 14.5px; line-height: 1.68; color: var(--ink-soft); margin: 0 0 10px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px 15px; margin: 0 0 12px; box-shadow: var(--shadow);
+    }
+    .card p:last-child { margin-bottom: 0; }
+    .small { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+    .steps { margin: 0; padding-left: 19px; font-size: 14px; line-height: 1.68; color: var(--ink-soft); }
+    .steps li { margin: 0 0 6px; }
+    .steps li:last-child { margin-bottom: 0; }
+    .table-wrap {
+      width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line);
+      border-radius: 12px; background: var(--surface); margin: 0 0 12px; box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+    .table-wrap.wide table { min-width: var(--tw, 620px); }
+    th, td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { background: var(--blue-soft); color: #1e3a8a; font-weight: 700; white-space: normal; }
+    tr:last-child td { border-bottom: 0; }
+    th.num, td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.num { font-weight: 600; color: var(--ink); }
+    .win { color: var(--blue-dark); font-weight: 700; }
+    .muted { color: var(--muted); font-weight: 500; }
+    .cta {
+      display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 20px 0 4px;
+      padding: 0 18px; border-radius: 14px; background: var(--blue); color: #fff; text-decoration: none;
+      font-size: 15px; font-weight: 800; letter-spacing: -0.01em; box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+    }
+    .cta:hover { background: var(--blue-dark); }
+    .faq { margin-top: 4px; }
+    .qa { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; margin: 0 0 9px; }
+    .qa p { font-size: 13.5px; line-height: 1.65; margin: 0; }
+    .related { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+    .related a {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink-soft);
+      font-size: 13px; font-weight: 600; text-decoration: none;
+    }
+    .disclaimer { font-size: 12px; line-height: 1.65; color: var(--muted); margin: 22px 0 0; padding: 0 2px; }
+    .disclaimer p { font-size: 12px; line-height: 1.65; margin: 0 0 5px; color: inherit; }
+    .site-footer { margin-top: 18px; padding: 16px 0 calc(24px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+    .site-footer .wrap { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    .site-footer a { color: var(--blue-dark); font-weight: 700; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 2px; }
+    @media (min-width: 720px) {
+      .site-header { padding-top: 22px; }
+      h1 { font-size: 34px; }
+      h2 { font-size: 22px; margin-top: 34px; }
+      .lede { font-size: 16.5px; padding: 18px 20px; }
+      p { font-size: 15px; }
+      .card { padding: 16px 18px; }
+      .table-wrap { margin-bottom: 14px; }
+      table { font-size: 13.5px; }
+      .wrap { padding: 0 24px; }
+    }
+    @media (min-width: 1000px) {
+      .wrap { max-width: 980px; }
+    }
+  
+    /* Numsmith 3대 무기: 검증 배지 · 언어 전환 · 임베드 코드 (2026-12-28) */
+    .verify-badge { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+    .verify-badge strong { color: var(--ink); font-weight: 800; }
+    .verify-badge a { color: var(--blue-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    .verify-badge .sep { color: var(--line-strong); }
+    .lang-switch { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+    .lang-switch a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .lang-switch a[aria-current="page"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
+    .fact-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 0 0 12px; }
+    @media (min-width: 720px) { .fact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .fact { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); }
+    .fact dt { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 3px; }
+    .fact dd { font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.45; margin: 0; }
+    .fact dd small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .lang-note { font-size: 12.5px; color: var(--muted); }
+    .embed-code { display: block; margin: 0 0 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6; overflow-wrap: anywhere; word-break: break-all; white-space: pre-wrap; }
+    .copy-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--blue); border-radius: 10px; background: var(--blue); color: #ffffff; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .copy-btn:hover { background: var(--blue-dark); }
+    .copy-btn:focus-visible { outline: 3px solid var(--blue-ring); outline-offset: 2px; }
+    .copy-status { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: var(--green-ink); }
+    .embed-preview { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); margin: 0 0 12px; box-shadow: var(--shadow); }
+    .embed-preview iframe { display: block; width: 100%; border: 0; }
+    .src { margin: 4px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.7; color: var(--ink-soft); }
+    .badge-ok { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--green-bg); color: var(--green-ink); font-size: 11.5px; font-weight: 800; }
+
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Embed the LLM API cost widget on your site — one line of HTML",
+  "description": "Add a lightweight token-cost calculator to your blog, docs or README with one iframe line. No scripts, no cookies, no signup. Prices verified 2026-12-24.",
+  "url": "https://llm-cost-calculator-9bv.pages.dev/embed/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "LLM API Cost Calculator",
+    "url": "https://llm-cost-calculator-9bv.pages.dev/"
+  }
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">₩</span><span class="brand-name">LLM API Cost Calculator</span></a>
+      <a class="back-link" href="/">← Calculator</a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="https://tools-123.pages.dev/">Calculators 1·2·3·4</a></li><li><a href="/">LLM API Cost Calculator</a></li><li aria-current="page">Embed</li></ol></nav>
+
+    <h1>Embed the LLM API cost widget on your site</h1>
+    <p class="lede">One line of HTML adds a lightweight token-cost calculator to your blog, docs or README. No scripts, no cookies, no signup — the widget runs inside its own iframe on our domain.</p>
+    <div class="verify-badge">
+      <span>Last verified <strong>2026-12-24</strong></span><span class="sep" aria-hidden="true">·</span><a href="#sources">Sources</a><span class="sep" aria-hidden="true">·</span><a href="/changelog/">Changelog</a>
+    </div>
+
+    <h2>Preview</h2>
+    <div class="embed-preview"><iframe id="widgetPreview" src="/embed/widget/" width="100%" height="440" loading="lazy" title="LLM API cost widget preview"></iframe></div>
+
+    <h2>Copy the code</h2>
+    <pre class="embed-code" id="embedCode">&lt;iframe src=&quot;https://llm-cost-calculator-9bv.pages.dev/embed/widget/&quot; width=&quot;100%&quot; height=&quot;440&quot; style=&quot;border:1px solid #e2e8f0;border-radius:12px&quot; loading=&quot;lazy&quot; title=&quot;LLM API cost calculator&quot;&gt;&lt;/iframe&gt;</pre>
+    <button type="button" class="copy-btn" id="copyBtn">Copy code</button>
+    <p class="copy-status" id="copyStatus" role="status" hidden></p>
+
+    <h2>How it works</h2>
+    <div class="card">
+      <ul class="steps">
+        <li>Paste the single <code>&lt;iframe&gt;</code> line where you want the widget to appear. Width is responsive (<code>100%</code>); height 440px fits the whole widget on both desktop and mobile.</li>
+        <li>The widget loads only from <code>llm-cost-calculator-9bv.pages.dev/embed/widget/</code>. Your page does not load any script from us, and the widget cannot read your page.</li>
+        <li>The iframe has the <code>loading="lazy"</code> attribute so it only loads when a visitor scrolls to it.</li>
+        <li>The widget itself takes input/output tokens (millions) and a model, and shows the monthly cost plus the cheapest model for that usage. All math runs in the visitor's browser; nothing is sent to a server.</li>
+      </ul>
+    </div>
+
+    <h2>Framing policy</h2>
+    <div class="card"><p>Only <code>/embed/widget/</code> allows framing (<code>Content-Security-Policy: frame-ancestors *</code>). Every other page on this site stays protected with <code>X-Frame-Options: DENY</code>.</p></div>
+
+    <section id="sources" aria-labelledby="sourcesTitle">
+      <h2 id="sourcesTitle">Data sources</h2>
+      <div class="card"><p class="small">Prices verified on official pages on 2026-12-24 · next re-check 2026-12-31.</p>
+        <ul class="src">
+          <li><a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">OpenAI API Pricing</a></li>
+          <li><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener noreferrer">Anthropic Claude Pricing</a></li>
+          <li><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Google Gemini API Pricing</a></li>
+          <li><a href="/changelog/">Changelog</a> · <a href="/changelog/#sources">All sources</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <a class="cta" href="/en/tables/token-cost-matrix/">See the full 100K–100M token cost table →</a>
+    <nav class="related" aria-label="Related">
+      <a href="/">Calculator</a><a href="/en/tables/token-cost-matrix/">Token cost table</a><a href="/changelog/">Changelog</a><a href="/token-price/">1M token prices</a><a href="/faq/">FAQ</a>
+    </nav>
+    <div class="disclaimer">
+      <p>Independent tool · Nothing is sent to a server. The widget is a simple price comparison assuming standard-tier text pricing (cache, batch, tool calls and tax excluded).</p>
+      <p>Prices verified 2026-12-24 · next re-check 2026-12-31.</p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <span><strong>Prices verified 2026-12-24 · re-checked every 7 days</strong></span>
+      <span>Independent tool · Nothing is sent to a server.</span>
+      <span class="foot-links"><a href="/">← LLM API Cost Calculator</a><a href="https://tools-123.pages.dev/" target="_blank" rel="noopener noreferrer">More calculators — 1·2·3·4</a></span>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    var btn = document.getElementById('copyBtn');
+    var code = document.getElementById('embedCode');
+    var st = document.getElementById('copyStatus');
+    if (!btn || !code) return;
+    function done(ok) {
+      if (st) { st.textContent = ok ? "Copied. Paste it wherever you want the widget." : "Clipboard was blocked. Select the code and copy it manually."; st.hidden = false; }
+      btn.textContent = ok ? "Copied ✓" : "Copy code";
+    }
+    function fallback() {
+      try {
+        var r = document.createRange(); r.selectNodeContents(code);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        done(document.execCommand('copy'));
+      } catch (e) { done(false); }
+    }
+    btn.addEventListener('click', function () {
+      var text = code.textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+      } else { fallback(); }
+    });
+  })();
+  </script>
+</body>
+</html>

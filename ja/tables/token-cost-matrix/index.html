@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LLM トークン料金表 — 10万・100万・1,000万・1億トークン別のモデル別コスト</title>
+  <meta name="description" content="OpenAI・Anthropic・Google 13モデルの入力・出力コストを10万・100万・1,000万・1億トークン別に整理。2026-12-24に公式料金ページで確認、出典・変更履歴付き。">
+  <link rel="canonical" href="https://llm-cost-calculator-9bv.pages.dev/ja/tables/token-cost-matrix/">
+  <link rel="alternate" hreflang="ko" href="https://llm-cost-calculator-9bv.pages.dev/tables/token-cost-matrix/">
+  <link rel="alternate" hreflang="en" href="https://llm-cost-calculator-9bv.pages.dev/en/tables/token-cost-matrix/">
+  <link rel="alternate" hreflang="ja" href="https://llm-cost-calculator-9bv.pages.dev/ja/tables/token-cost-matrix/">
+  <link rel="alternate" hreflang="x-default" href="https://llm-cost-calculator-9bv.pages.dev/tables/token-cost-matrix/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LLM API 요금 계산기">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:title" content="LLM トークン料金表 — 10万・100万・1,000万・1億トークン別のモデル別コスト">
+  <meta property="og:description" content="OpenAI・Anthropic・Google 13モデルの入力・出力コストを10万・100万・1,000万・1億トークン別に整理。2026-12-24に公式料金ページで確認、出典・変更履歴付き。">
+  <meta property="og:url" content="https://llm-cost-calculator-9bv.pages.dev/ja/tables/token-cost-matrix/">
+  <meta property="og:image" content="https://llm-cost-calculator-9bv.pages.dev/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LLM トークン料金表 — 10万・100万・1,000万・1億トークン別のモデル別コスト">
+  <meta name="twitter:description" content="OpenAI・Anthropic・Google 13モデルの入力・出力コストを10万・100万・1,000万・1億トークン別に整理。2026-12-24に公式料金ページで確認、出典・変更履歴付き。">
+  <meta name="twitter:image" content="https://llm-cost-calculator-9bv.pages.dev/og-image.png">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f5f8fd; --surface: #ffffff; --surface-soft: #f8fafc;
+      --ink: #0f172a; --ink-soft: #334155; --muted: #56657a;
+      --line: #e2e8f0; --line-strong: #cbd5e1;
+      --blue: #2563eb; --blue-dark: #1d4ed8; --blue-soft: #eff6ff; --blue-ring: #bfdbfe;
+      --green-bg: #ecfdf5; --green-ink: #047857;
+      --radius: 16px; --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+      --font: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Noto Sans KR",
+        "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--font);
+      font-size: 16px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1;
+      background: radial-gradient(1100px 380px at 50% -140px, #dbeafe 0%, rgba(219, 234, 254, 0) 70%), var(--bg);
+    }
+    h1, h2, h3, p, ul, ol, dl, dd, dt, figure { margin: 0; }
+    h1, h2, h3 {
+      text-decoration: none; border: 0; box-shadow: none; background-image: none;
+    }
+    h1, h2, h3 { color: var(--ink); font-weight: 800; }
+    a { color: var(--blue-dark); text-underline-offset: 2px; }
+    a:focus-visible { outline: 3px solid var(--blue-ring); outline-offset: 2px; border-radius: 6px; }
+    .skip-link {
+      position: absolute; left: -999px; top: 0; padding: 10px 14px; background: var(--blue);
+      color: #fff; border-radius: 0 0 10px 0; font-size: 13px; font-weight: 700; text-decoration: none; z-index: 20;
+    }
+    .skip-link:focus { left: 0; }
+    .site-header { padding: 14px 0 4px; }
+    .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); font-size: 16px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; }
+    .brand-mark {
+      display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none;
+      border-radius: 8px; background: var(--blue); color: #fff; font-size: 16px; font-weight: 800;
+    }
+    .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .back-link {
+      flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px;
+      border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface);
+      color: var(--ink-soft); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    }
+    .wrap { width: 100%; max-width: 840px; margin: 0 auto; padding: 0 16px; }
+    main.wrap { padding-bottom: 8px; }
+    .crumbs { font-size: 12px; color: var(--muted); margin: 6px 0 14px; }
+    .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .crumbs a { color: inherit; text-decoration: none; }
+    .crumbs li + li::before { content: "›"; margin-right: 4px; color: #94a3b8; }
+    .crumbs [aria-current] { color: var(--ink-soft); font-weight: 600; }
+    h1 { font-size: 27px; line-height: 1.28; letter-spacing: -0.025em; margin: 0 0 12px; }
+    h2 { font-size: 19px; line-height: 1.35; letter-spacing: -0.015em; margin: 30px 0 10px; }
+    h3 { font-size: 15.5px; line-height: 1.4; margin: 0 0 4px; }
+    .lede {
+      font-size: 15.5px; line-height: 1.65; background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 15px 16px; margin: 0 0 8px; box-shadow: var(--shadow);
+    }
+    p { font-size: 14.5px; line-height: 1.68; color: var(--ink-soft); margin: 0 0 10px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px 15px; margin: 0 0 12px; box-shadow: var(--shadow);
+    }
+    .card p:last-child { margin-bottom: 0; }
+    .small { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+    .steps { margin: 0; padding-left: 19px; font-size: 14px; line-height: 1.68; color: var(--ink-soft); }
+    .steps li { margin: 0 0 6px; }
+    .steps li:last-child { margin-bottom: 0; }
+    .table-wrap {
+      width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line);
+      border-radius: 12px; background: var(--surface); margin: 0 0 12px; box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+    .table-wrap.wide table { min-width: var(--tw, 620px); }
+    th, td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { background: var(--blue-soft); color: #1e3a8a; font-weight: 700; white-space: normal; }
+    tr:last-child td { border-bottom: 0; }
+    th.num, td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.num { font-weight: 600; color: var(--ink); }
+    .win { color: var(--blue-dark); font-weight: 700; }
+    .muted { color: var(--muted); font-weight: 500; }
+    .cta {
+      display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 20px 0 4px;
+      padding: 0 18px; border-radius: 14px; background: var(--blue); color: #fff; text-decoration: none;
+      font-size: 15px; font-weight: 800; letter-spacing: -0.01em; box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+    }
+    .cta:hover { background: var(--blue-dark); }
+    .faq { margin-top: 4px; }
+    .qa { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; margin: 0 0 9px; }
+    .qa p { font-size: 13.5px; line-height: 1.65; margin: 0; }
+    .related { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+    .related a {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink-soft);
+      font-size: 13px; font-weight: 600; text-decoration: none;
+    }
+    .disclaimer { font-size: 12px; line-height: 1.65; color: var(--muted); margin: 22px 0 0; padding: 0 2px; }
+    .disclaimer p { font-size: 12px; line-height: 1.65; margin: 0 0 5px; color: inherit; }
+    .site-footer { margin-top: 18px; padding: 16px 0 calc(24px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+    .site-footer .wrap { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    .site-footer a { color: var(--blue-dark); font-weight: 700; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 2px; }
+    @media (min-width: 720px) {
+      .site-header { padding-top: 22px; }
+      h1 { font-size: 34px; }
+      h2 { font-size: 22px; margin-top: 34px; }
+      .lede { font-size: 16.5px; padding: 18px 20px; }
+      p { font-size: 15px; }
+      .card { padding: 16px 18px; }
+      .table-wrap { margin-bottom: 14px; }
+      table { font-size: 13.5px; }
+      .wrap { padding: 0 24px; }
+    }
+    @media (min-width: 1000px) {
+      .wrap { max-width: 980px; }
+    }
+  
+    /* Numsmith 3대 무기: 검증 배지 · 언어 전환 · 임베드 코드 (2026-12-28) */
+    .verify-badge { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+    .verify-badge strong { color: var(--ink); font-weight: 800; }
+    .verify-badge a { color: var(--blue-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    .verify-badge .sep { color: var(--line-strong); }
+    .lang-switch { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+    .lang-switch a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .lang-switch a[aria-current="page"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
+    .fact-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 0 0 12px; }
+    @media (min-width: 720px) { .fact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .fact { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); }
+    .fact dt { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 3px; }
+    .fact dd { font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.45; margin: 0; }
+    .fact dd small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .lang-note { font-size: 12.5px; color: var(--muted); }
+    .embed-code { display: block; margin: 0 0 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6; overflow-wrap: anywhere; word-break: break-all; white-space: pre-wrap; }
+    .copy-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--blue); border-radius: 10px; background: var(--blue); color: #ffffff; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .copy-btn:hover { background: var(--blue-dark); }
+    .copy-btn:focus-visible { outline: 3px solid var(--blue-ring); outline-offset: 2px; }
+    .copy-status { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: var(--green-ink); }
+    .embed-preview { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); margin: 0 0 12px; box-shadow: var(--shadow); }
+    .embed-preview iframe { display: block; width: 100%; border: 0; }
+    .src { margin: 4px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.7; color: var(--ink-soft); }
+    .badge-ok { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--green-bg); color: var(--green-ink); font-size: 11.5px; font-weight: 800; }
+
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "계산기 1·2·3·4",
+      "item": "https://tools-123.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "LLM API 요금 계산기",
+      "item": "https://llm-cost-calculator-9bv.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "トークン料金表",
+      "item": "https://llm-cost-calculator-9bv.pages.dev/ja/tables/token-cost-matrix/"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "10万・100万・1,000万・1億トークン、モデル別の料金表",
+  "description": "OpenAI・Anthropic・Google 13モデルの入力・出力コストを10万・100万・1,000万・1億トークン別に整理。2026-12-24に公式料金ページで確認、出典・変更履歴付き。",
+  "inLanguage": "ja",
+  "datePublished": "2026-12-28",
+  "dateModified": "2026-12-28",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://llm-cost-calculator-9bv.pages.dev/ja/tables/token-cost-matrix/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "계산기 1·2·3·4",
+    "url": "https://tools-123.pages.dev/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "계산기 1·2·3·4",
+    "url": "https://tools-123.pages.dev/"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "100万トークンはいくらですか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "表の1M列です。GPT-6.2 Solは入力 $2・出力 $10、GPT-6 Lunaは入力 $0.10・出力 $0.50、Claude Sonnet 5.6は入力 $2・出力 $10です。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "1億トークンはいくらですか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "1M単価の100倍です。GPT-6.2 Solの入力1億トークンは $200、Claude Fable 5.2の入力は $800、Gemini 3.5 Flash-Liteの入力は $30です。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "入力と出力で価格が違うのはなぜですか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "提供各社が入力トークンと出力トークンに別の単価を設定しているためです。この表は公式料金ページの入力・出力単価をそのまま使っています。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "料金はいつ再確認しますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "2026-12-24に公式料金ページで確認し、7日ごとに再確認します。次回は2026-12-31で、それを過ぎると計算機では「再確認が必要」と表示されます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "キャッシュやバッチは含まれますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "いいえ。標準ティア・テキストのみの通常料金です。キャッシュ読み取り・書き込み単価は /token-price/ の表をご覧ください。"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">₩</span><span class="brand-name">LLM API 料金計算機</span></a>
+      <a class="back-link" href="/">← 計算機へ</a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <nav class="crumbs" aria-label="現在の位置"><ol><li><a href="https://tools-123.pages.dev/">計算機 1·2・3・4</a></li><li><a href="/">LLM API 料金計算機</a></li><li aria-current="page">トークン料金表</li></ol></nav>
+
+    <h1>10万・100万・1,000万・1億トークン、モデル別の料金表</h1>
+    <p class="lede">2026-12-24時点の公式料金ページで確認した料金です。GPT-6.2 Sol（入力 $2/100万トークン）なら100万入力トークンは $2、1億トークンは $200。同じ1億トークンでも GPT-6 Luna の入力は $10、Claude Fable 5.2 の入力は $800 です（標準ティア・テキストのみ）。</p>
+    <div class="verify-badge">
+      <span>最終確認 <strong>2026-12-24</strong></span><span class="sep" aria-hidden="true">·</span><a href="#sources">出典</a><span class="sep" aria-hidden="true">·</span><a href="/changelog/">変更履歴</a>
+    </div>
+    <nav class="lang-switch" aria-label="言語"><a href="/tables/token-cost-matrix/">한국어</a><a href="/en/tables/token-cost-matrix/">English</a><a href="/ja/tables/token-cost-matrix/" aria-current="page">日本語</a></nav>
+
+    <dl class="fact-grid"><div class="fact"><dt>最安（入力1億）</dt><dd>$10<small>GPT-6 Luna · Claude Haiku 5.5（10万トークン以下）</small></dd></div><div class="fact"><dt>最高（入力1億）</dt><dd>$800<small>GPT-6.3 Astra · Claude Fable 5.2</small></dd></div><div class="fact"><dt>1M単価の範囲</dt><dd>$0.10〜$8.00 入力<small>出力 $0.50〜$40.00 · 13モデル</small></dd></div></dl>
+
+    <h2>入力トークンの料金（USD・標準ティア）</h2>
+<div class="table-wrap wide" style="--tw:700px"><table><thead><tr><th>モデル・ティア</th><th class="num">100K</th><th class="num">1M</th><th class="num">10M</th><th class="num">100M</th></tr></thead><tbody><tr><td>GPT-6.3 Astra<br><span class="muted">標準 · 1リクエスト入力272,000トークン以下</span></td><td class="num">$0.80</td><td class="num">$8</td><td class="num">$80</td><td class="num">$800</td></tr><tr><td>GPT-6.2 Sol<br><span class="muted">標準 · 1リクエスト入力272,000トークン以下</span></td><td class="num">$0.20</td><td class="num">$2</td><td class="num">$20</td><td class="num">$200</td></tr><tr><td>GPT-6.1 Terra<br><span class="muted">標準 · 1リクエスト入力272,000トークン以下</span></td><td class="num">$0.10</td><td class="num">$1</td><td class="num">$10</td><td class="num">$100</td></tr><tr><td>GPT-6 Luna<br><span class="muted">標準 · 1リクエスト入力272,000トークン以下</span></td><td class="num">$0.01</td><td class="num">$0.10</td><td class="num">$1</td><td class="num">$10</td></tr><tr><td>Claude Fable 5.2<br><span class="muted">標準</span></td><td class="num">$0.80</td><td class="num">$8</td><td class="num">$80</td><td class="num">$800</td></tr><tr><td>Claude Opus 5.6<br><span class="muted">標準</span></td><td class="num">$0.40</td><td class="num">$4</td><td class="num">$40</td><td class="num">$400</td></tr><tr><td>Claude Sonnet 5.6<br><span class="muted">標準</span></td><td class="num">$0.20</td><td class="num">$2</td><td class="num">$20</td><td class="num">$200</td></tr><tr><td>Claude Haiku 5.5（プロンプト10万トークン以下）<br><span class="muted">標準 · 1リクエスト10万トークン以下</span></td><td class="num">$0.01</td><td class="num">$0.10</td><td class="num">$1</td><td class="num">$10</td></tr><tr><td>Gemini 4 Carbon<br><span class="muted">標準（有料）</span></td><td class="num">$0.40</td><td class="num">$4</td><td class="num">$40</td><td class="num">$400</td></tr><tr><td>Gemini 4 Neon<br><span class="muted">標準（有料）</span></td><td class="num">$0.30</td><td class="num">$3</td><td class="num">$30</td><td class="num">$300</td></tr><tr><td>Gemini 4 Hydrogen<br><span class="muted">標準（有料）</span></td><td class="num">$0.15</td><td class="num">$1.50</td><td class="num">$15</td><td class="num">$150</td></tr><tr><td>Gemini 3.8 Flash（2026-12-31まで特別価格）<br><span class="muted">標準（有料）· 期間限定価格</span><br><span class="muted">2027-01-01から入力 $1.50・出力 $7.50に改定予定</span></td><td class="num">$0.075</td><td class="num">$0.75</td><td class="num">$7.50</td><td class="num">$75</td></tr><tr><td>Gemini 3.5 Flash-Lite<br><span class="muted">標準（有料）</span></td><td class="num">$0.03</td><td class="num">$0.30</td><td class="num">$3</td><td class="num">$30</td></tr></tbody></table></div>
+    <p class="small">単位は米ドル（USD）。標準ティア・テキストのみの通常料金で、キャッシュ・バッチ・ツール呼び出し・税は含みません。モデル・ティア表記は公式料金ページの区分に従っています。</p>
+
+    <h2>出力トークンの料金（USD・標準ティア）</h2>
+<div class="table-wrap wide" style="--tw:700px"><table><thead><tr><th>モデル・ティア</th><th class="num">100K</th><th class="num">1M</th><th class="num">10M</th><th class="num">100M</th></tr></thead><tbody><tr><td>GPT-6.3 Astra<br><span class="muted">標準 · 1リクエスト入力272,000トークン以下</span></td><td class="num">$4</td><td class="num">$40</td><td class="num">$400</td><td class="num">$4,000</td></tr><tr><td>GPT-6.2 Sol<br><span class="muted">標準 · 1リクエスト入力272,000トークン以下</span></td><td class="num">$1</td><td class="num">$10</td><td class="num">$100</td><td class="num">$1,000</td></tr><tr><td>GPT-6.1 Terra<br><span class="muted">標準 · 1リクエスト入力272,000トークン以下</span></td><td class="num">$0.50</td><td class="num">$5</td><td class="num">$50</td><td class="num">$500</td></tr><tr><td>GPT-6 Luna<br><span class="muted">標準 · 1リクエスト入力272,000トークン以下</span></td><td class="num">$0.05</td><td class="num">$0.50</td><td class="num">$5</td><td class="num">$50</td></tr><tr><td>Claude Fable 5.2<br><span class="muted">標準</span></td><td class="num">$4</td><td class="num">$40</td><td class="num">$400</td><td class="num">$4,000</td></tr><tr><td>Claude Opus 5.6<br><span class="muted">標準</span></td><td class="num">$2</td><td class="num">$20</td><td class="num">$200</td><td class="num">$2,000</td></tr><tr><td>Claude Sonnet 5.6<br><span class="muted">標準</span></td><td class="num">$1</td><td class="num">$10</td><td class="num">$100</td><td class="num">$1,000</td></tr><tr><td>Claude Haiku 5.5（プロンプト10万トークン以下）<br><span class="muted">標準 · 1リクエスト10万トークン以下</span></td><td class="num">$0.05</td><td class="num">$0.50</td><td class="num">$5</td><td class="num">$50</td></tr><tr><td>Gemini 4 Carbon<br><span class="muted">標準（有料）</span></td><td class="num">$2</td><td class="num">$20</td><td class="num">$200</td><td class="num">$2,000</td></tr><tr><td>Gemini 4 Neon<br><span class="muted">標準（有料）</span></td><td class="num">$1.50</td><td class="num">$15</td><td class="num">$150</td><td class="num">$1,500</td></tr><tr><td>Gemini 4 Hydrogen<br><span class="muted">標準（有料）</span></td><td class="num">$0.75</td><td class="num">$7.50</td><td class="num">$75</td><td class="num">$750</td></tr><tr><td>Gemini 3.8 Flash（2026-12-31まで特別価格）<br><span class="muted">標準（有料）· 期間限定価格</span><br><span class="muted">2027-01-01から入力 $1.50・出力 $7.50に改定予定</span></td><td class="num">$0.375</td><td class="num">$3.75</td><td class="num">$37.50</td><td class="num">$375</td></tr><tr><td>Gemini 3.5 Flash-Lite<br><span class="muted">標準（有料）</span></td><td class="num">$0.25</td><td class="num">$2.50</td><td class="num">$25</td><td class="num">$250</td></tr></tbody></table></div>
+    <p class="small">単位は米ドル（USD）。標準ティア・テキストのみの通常料金で、キャッシュ・バッチ・ツール呼び出し・税は含みません。モデル・ティア表記は公式料金ページの区分に従っています。</p>
+
+    <h2>表の読み方</h2>
+    <div class="card"><p>GPT-6.2 Solは入力100万トークン $2、出力100万トークン $10です。月に15万入力・20万出力トークンなら (0.15 × $2) + (0.2 × $10) = $2.30 です。計算機では為替レートで日本円にも換算できます。</p><p class="small">すべての数値は2026-12-24に公式料金ページで確認しました。次回の再確認は2026-12-31です。</p></div>
+
+    <h2>注意点</h2>
+    <div class="card"><ul class="steps"><li>標準ティア（短いコンテキスト）の料金です。OpenAIは1リクエスト入力272,000トークン以下、Claude Haiku 5.5は1リクエストのプロンプト10万トークン以下がこの区分です。超えるとリクエスト全体に高い単価が適用されます。</li><li>Gemini 3.8 Flashは2026-12-31まで特別価格（入力 $0.75・出力 $3.75）で、2027-01-01から入力 $1.50・出力 $7.50・キャッシュ読み取り $0.15に改定予定です。</li><li>キャッシュ・バッチ・ツール呼び出し・税は含みません。キャッシュ単価は100万トークン単価表（/token-price/）をご覧ください。</li><li>料金は7日ごとに再確認します。確認日から7日を過ぎると、計算機では「再確認が必要」と表示し、確定比較から外します。</li></ul></div>
+
+    <section id="sources" aria-labelledby="sourcesTitle">
+      <h2 id="sourcesTitle">出典</h2>
+      <div class="card"><p class="small">2026-12-24に公式ページで確認</p><ul class="src"><li><a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">OpenAI API Pricing</a> <span class="muted">— 2026-12-24</span></li><li><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener noreferrer">Anthropic Claude Pricing</a> <span class="muted">— 2026-12-24</span></li><li><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Google Gemini API Pricing</a> <span class="muted">— 2026-12-24</span></li><li><a href="https://chatgpt.com/pricing/" target="_blank" rel="noopener noreferrer">OpenAI ChatGPT pricing</a> <span class="muted">— 2026-12-24</span></li><li><a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">Claude plans</a> <span class="muted">— 2026-12-24</span></li><li><a href="https://gemini.google/subscriptions/" target="_blank" rel="noopener noreferrer">Google AI subscriptions</a> <span class="muted">— 2026-12-24</span></li><li><a href="https://api.frankfurter.dev/v1/latest?from=USD&to=KRW" target="_blank" rel="noopener noreferrer">Frankfurter FX (ECB reference)</a> <span class="muted">— 2026-12-24</span></li></ul></div>
+    </section>
+
+    <a class="cta" href="/">計算機で自分の使用量のコストを計算する →</a>
+
+    <section class="faq" aria-labelledby="faqTitle">
+      <h2 id="faqTitle">よくある質問</h2>
+      <div class="qa"><h3>100万トークンはいくらですか？</h3><p>表の1M列です。GPT-6.2 Solは入力 $2・出力 $10、GPT-6 Lunaは入力 $0.10・出力 $0.50、Claude Sonnet 5.6は入力 $2・出力 $10です。</p></div><div class="qa"><h3>1億トークンはいくらですか？</h3><p>1M単価の100倍です。GPT-6.2 Solの入力1億トークンは $200、Claude Fable 5.2の入力は $800、Gemini 3.5 Flash-Liteの入力は $30です。</p></div><div class="qa"><h3>入力と出力で価格が違うのはなぜですか？</h3><p>提供各社が入力トークンと出力トークンに別の単価を設定しているためです。この表は公式料金ページの入力・出力単価をそのまま使っています。</p></div><div class="qa"><h3>料金はいつ再確認しますか？</h3><p>2026-12-24に公式料金ページで確認し、7日ごとに再確認します。次回は2026-12-31で、それを過ぎると計算機では「再確認が必要」と表示されます。</p></div><div class="qa"><h3>キャッシュやバッチは含まれますか？</h3><p>いいえ。標準ティア・テキストのみの通常料金です。キャッシュ読み取り・書き込み単価は /token-price/ の表をご覧ください。</p></div>
+    </section>
+
+    <nav class="related" aria-label="関連ページ"><a href="/token-price/">100万トークン単価表</a><a href="/">計算機</a><a href="/embed/">埋め込みウィジェット</a><a href="/changelog/">変更履歴</a><a href="/faq/">FAQ</a></nav>
+    <div class="disclaimer"><p>サブスクリプションとAPIは別請求です。同じ使用量を仮定した単純な料金比較であり、実際の請求額はキャッシュ・バッチ・推論トークン・税・為替で変わります。</p><p>表示価格は公式出典の米ドル定価であり、実際の請求額と異なる場合があります。</p><p>料金確認日 2026-12-24 · 次回再確認 2026-12-31 · 非公式の独立ツール · 入力値はサーバーに送信されません。</p></div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <span><strong>料金確認日 2026-12-24 · 7日ごとに再確認</strong></span>
+      <span>非公式の独立ツール · 入力値はサーバーに送信されません。</span>
+      <span class="foot-links"><a href="/">← LLM API 料金計算機</a><a href="https://tools-123.pages.dev/" target="_blank" rel="noopener noreferrer">他の計算機を見る — 計算機 1・2・3・4</a></span>
+    </div>
+  </footer>
+</body>
+</html>

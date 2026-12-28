@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>변경 이력 · 가격 검증 기록 — LLM API 요금 계산기</title>
+  <meta name="description" content="LLM API 요금 계산기의 가격 검증 기록과 변경 이력. 2026-12-24 공식 가격표에서 API 13종·구독 10종(23건) 확인, 다음 재확인 2026-12-31, 공식 출처 링크 포함.">
+  <link rel="canonical" href="https://llm-cost-calculator-9bv.pages.dev/changelog/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LLM API 요금 계산기">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="변경 이력 · 가격 검증 기록 — LLM API 요금 계산기">
+  <meta property="og:description" content="LLM API 요금 계산기의 가격 검증 기록과 변경 이력. 2026-12-24 공식 가격표에서 API 13종·구독 10종(23건) 확인, 다음 재확인 2026-12-31, 공식 출처 링크 포함.">
+  <meta property="og:url" content="https://llm-cost-calculator-9bv.pages.dev/changelog/">
+  <meta property="og:image" content="https://llm-cost-calculator-9bv.pages.dev/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="변경 이력 · 가격 검증 기록 — LLM API 요금 계산기">
+  <meta name="twitter:description" content="LLM API 요금 계산기의 가격 검증 기록과 변경 이력. 2026-12-24 공식 가격표에서 API 13종·구독 10종(23건) 확인, 다음 재확인 2026-12-31, 공식 출처 링크 포함.">
+  <meta name="twitter:image" content="https://llm-cost-calculator-9bv.pages.dev/og-image.png">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f5f8fd; --surface: #ffffff; --surface-soft: #f8fafc;
+      --ink: #0f172a; --ink-soft: #334155; --muted: #56657a;
+      --line: #e2e8f0; --line-strong: #cbd5e1;
+      --blue: #2563eb; --blue-dark: #1d4ed8; --blue-soft: #eff6ff; --blue-ring: #bfdbfe;
+      --green-bg: #ecfdf5; --green-ink: #047857;
+      --radius: 16px; --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+      --font: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Noto Sans KR",
+        "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--font);
+      font-size: 16px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1;
+      background: radial-gradient(1100px 380px at 50% -140px, #dbeafe 0%, rgba(219, 234, 254, 0) 70%), var(--bg);
+    }
+    h1, h2, h3, p, ul, ol, dl, dd, dt, figure { margin: 0; }
+    h1, h2, h3 {
+      text-decoration: none; border: 0; box-shadow: none; background-image: none;
+    }
+    h1, h2, h3 { color: var(--ink); font-weight: 800; }
+    a { color: var(--blue-dark); text-underline-offset: 2px; }
+    a:focus-visible { outline: 3px solid var(--blue-ring); outline-offset: 2px; border-radius: 6px; }
+    .skip-link {
+      position: absolute; left: -999px; top: 0; padding: 10px 14px; background: var(--blue);
+      color: #fff; border-radius: 0 0 10px 0; font-size: 13px; font-weight: 700; text-decoration: none; z-index: 20;
+    }
+    .skip-link:focus { left: 0; }
+    .site-header { padding: 14px 0 4px; }
+    .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); font-size: 16px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; }
+    .brand-mark {
+      display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none;
+      border-radius: 8px; background: var(--blue); color: #fff; font-size: 16px; font-weight: 800;
+    }
+    .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .back-link {
+      flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px;
+      border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface);
+      color: var(--ink-soft); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    }
+    .wrap { width: 100%; max-width: 840px; margin: 0 auto; padding: 0 16px; }
+    main.wrap { padding-bottom: 8px; }
+    .crumbs { font-size: 12px; color: var(--muted); margin: 6px 0 14px; }
+    .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .crumbs a { color: inherit; text-decoration: none; }
+    .crumbs li + li::before { content: "›"; margin-right: 4px; color: #94a3b8; }
+    .crumbs [aria-current] { color: var(--ink-soft); font-weight: 600; }
+    h1 { font-size: 27px; line-height: 1.28; letter-spacing: -0.025em; margin: 0 0 12px; }
+    h2 { font-size: 19px; line-height: 1.35; letter-spacing: -0.015em; margin: 30px 0 10px; }
+    h3 { font-size: 15.5px; line-height: 1.4; margin: 0 0 4px; }
+    .lede {
+      font-size: 15.5px; line-height: 1.65; background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 15px 16px; margin: 0 0 8px; box-shadow: var(--shadow);
+    }
+    p { font-size: 14.5px; line-height: 1.68; color: var(--ink-soft); margin: 0 0 10px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px 15px; margin: 0 0 12px; box-shadow: var(--shadow);
+    }
+    .card p:last-child { margin-bottom: 0; }
+    .small { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+    .steps { margin: 0; padding-left: 19px; font-size: 14px; line-height: 1.68; color: var(--ink-soft); }
+    .steps li { margin: 0 0 6px; }
+    .steps li:last-child { margin-bottom: 0; }
+    .table-wrap {
+      width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line);
+      border-radius: 12px; background: var(--surface); margin: 0 0 12px; box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+    .table-wrap.wide table { min-width: var(--tw, 620px); }
+    th, td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { background: var(--blue-soft); color: #1e3a8a; font-weight: 700; white-space: normal; }
+    tr:last-child td { border-bottom: 0; }
+    th.num, td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.num { font-weight: 600; color: var(--ink); }
+    .win { color: var(--blue-dark); font-weight: 700; }
+    .muted { color: var(--muted); font-weight: 500; }
+    .cta {
+      display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 20px 0 4px;
+      padding: 0 18px; border-radius: 14px; background: var(--blue); color: #fff; text-decoration: none;
+      font-size: 15px; font-weight: 800; letter-spacing: -0.01em; box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+    }
+    .cta:hover { background: var(--blue-dark); }
+    .faq { margin-top: 4px; }
+    .qa { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; margin: 0 0 9px; }
+    .qa p { font-size: 13.5px; line-height: 1.65; margin: 0; }
+    .related { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+    .related a {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink-soft);
+      font-size: 13px; font-weight: 600; text-decoration: none;
+    }
+    .disclaimer { font-size: 12px; line-height: 1.65; color: var(--muted); margin: 22px 0 0; padding: 0 2px; }
+    .disclaimer p { font-size: 12px; line-height: 1.65; margin: 0 0 5px; color: inherit; }
+    .site-footer { margin-top: 18px; padding: 16px 0 calc(24px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+    .site-footer .wrap { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    .site-footer a { color: var(--blue-dark); font-weight: 700; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 2px; }
+    @media (min-width: 720px) {
+      .site-header { padding-top: 22px; }
+      h1 { font-size: 34px; }
+      h2 { font-size: 22px; margin-top: 34px; }
+      .lede { font-size: 16.5px; padding: 18px 20px; }
+      p { font-size: 15px; }
+      .card { padding: 16px 18px; }
+      .table-wrap { margin-bottom: 14px; }
+      table { font-size: 13.5px; }
+      .wrap { padding: 0 24px; }
+    }
+    @media (min-width: 1000px) {
+      .wrap { max-width: 980px; }
+    }
+  
+    /* Numsmith 3대 무기: 검증 배지 · 언어 전환 · 임베드 코드 (2026-12-28) */
+    .verify-badge { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+    .verify-badge strong { color: var(--ink); font-weight: 800; }
+    .verify-badge a { color: var(--blue-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    .verify-badge .sep { color: var(--line-strong); }
+    .lang-switch { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+    .lang-switch a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .lang-switch a[aria-current="page"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
+    .fact-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 0 0 12px; }
+    @media (min-width: 720px) { .fact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .fact { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); }
+    .fact dt { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 3px; }
+    .fact dd { font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.45; margin: 0; }
+    .fact dd small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .lang-note { font-size: 12.5px; color: var(--muted); }
+    .embed-code { display: block; margin: 0 0 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6; overflow-wrap: anywhere; word-break: break-all; white-space: pre-wrap; }
+    .copy-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--blue); border-radius: 10px; background: var(--blue); color: #ffffff; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .copy-btn:hover { background: var(--blue-dark); }
+    .copy-btn:focus-visible { outline: 3px solid var(--blue-ring); outline-offset: 2px; }
+    .copy-status { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: var(--green-ink); }
+    .embed-preview { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); margin: 0 0 12px; box-shadow: var(--shadow); }
+    .embed-preview iframe { display: block; width: 100%; border: 0; }
+    .src { margin: 4px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.7; color: var(--ink-soft); }
+    .badge-ok { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--green-bg); color: var(--green-ink); font-size: 11.5px; font-weight: 800; }
+
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "계산기 1·2·3·4",
+      "item": "https://tools-123.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "LLM API 요금 계산기",
+      "item": "https://llm-cost-calculator-9bv.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "변경 이력",
+      "item": "https://llm-cost-calculator-9bv.pages.dev/changelog/"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "변경 이력과 가격 검증 기록",
+  "description": "LLM API 요금 계산기의 가격 검증 기록과 변경 이력. 2026-12-24 공식 가격표에서 API 13종·구독 10종(23건) 확인, 다음 재확인 2026-12-31, 공식 출처 링크 포함.",
+  "inLanguage": "ko",
+  "datePublished": "2026-12-28",
+  "dateModified": "2026-12-28",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://llm-cost-calculator-9bv.pages.dev/changelog/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "계산기 1·2·3·4",
+    "url": "https://tools-123.pages.dev/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "계산기 1·2·3·4",
+    "url": "https://tools-123.pages.dev/"
+  }
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">₩</span><span class="brand-name">LLM API 요금 계산기</span></a>
+      <a class="back-link" href="/">← 계산기로</a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="https://tools-123.pages.dev/">계산기 1·2·3·4</a></li><li><a href="/">LLM API 요금 계산기</a></li><li aria-current="page">변경 이력</li></ol></nav>
+
+    <h1>변경 이력과 가격 검증 기록</h1>
+    <p class="lede">가격 데이터를 언제 어떤 공식 문서로 확인했고, 사이트가 무엇을 언제 바꿨는지 기록합니다. 검증일 7일 규칙에 따라 2026-12-24 기준 가격은 2026-12-31까지 유효합니다.</p>
+    <div class="verify-badge">
+      <span>최종 확인 <strong>2026-12-24</strong></span><span class="sep" aria-hidden="true">·</span><a href="#sources">공식 출처</a><span class="sep" aria-hidden="true">·</span><a href="/changelog/">변경 이력</a>
+    </div>
+
+    <h2>가격 검증 상태</h2>
+    <div class="card">
+      <ul class="steps">
+        <li><strong>최종 확인 2026-12-24</strong> — API 13종 + 구독 10종 = 23건 모두 공식 가격표에서 확인(<span class="badge-ok">23/23 verified</span>).</li>
+        <li><strong>다음 재확인 2026-12-31</strong> — 검증일이 7일을 넘기면 계산기에서 ‘재확인 필요’로 표시하고 확정 비교에서 제외합니다.</li>
+        <li><strong>예정된 변경</strong> — Gemini 3.8 Flash는 2026-12-31까지 특가(입력 $0.75·출력 $3.75)이고 2027-01-01부터 입력 $1.50·출력 $7.50·캐시 읽기 $0.15로 인상됩니다.</li>
+      </ul>
+    </div>
+
+    <h2>변경 이력</h2>
+    <div class="table-wrap wide" style="--tw:620px"><table><thead><tr><th>날짜</th><th>구분</th><th>내용</th></tr></thead><tbody><tr><td class="num">2026-12-28</td><td class="num">사이트</td><td>토큰별 비용표(/tables/token-cost-matrix/ · 한국어·English·日本語)·임베드 위젯(/embed/)·검증 배지·이 변경 이력 페이지 추가. 내부 문서 302 차단, 확장자 없는 canonical, 대비 4.5:1 정리.</td></tr><tr><td class="num">2026-12-25</td><td class="num">사이트</td><td>SEO 서브페이지 6장 공개 — 100만 토큰 단가표(/token-price/), ChatGPT·Claude·Google AI vs API, 내 사용량 확인, FAQ.</td></tr><tr><td class="num">2026-12-24</td><td class="num">가격</td><td>API 13종·구독 10종(23건) 공식 가격표 재검증 — 가격 변동 없음. Google 캐시 읽기 4건 공식값으로 채움. 검증일 2026-12-24.</td></tr><tr><td class="num">2026-12-23</td><td class="num">가격</td><td>ChatGPT 구독 3종(Go·Plus·Pro) 공식 요금제 확인으로 23/23 검증 완료.</td></tr><tr><td class="num">2026-12-23</td><td class="num">기능</td><td>환율 자동 갱신 도입 — Frankfurter(ECB 기준), 실패 시 저장값 → 1,400원/USD 폴백, 직접 입력 우선.</td></tr><tr><td class="num">2026-12-22</td><td class="num">시작</td><td>API 13종·구독 10종 단가와 구독 vs API 손익분기 계산기 공개.</td></tr></tbody></table></div>
+
+    <section id="sources" aria-labelledby="sourcesTitle">
+      <h2 id="sourcesTitle">공식 출처</h2>
+      <div class="card">
+        <p class="small">가격·요금제·환율을 확인한 1차 출처입니다(2026-12-24 확인).</p>
+        <ul class="src"><li><a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">OpenAI API Pricing</a> <span class="muted">— 확인 2026-12-24</span></li><li><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener noreferrer">Anthropic Claude Pricing</a> <span class="muted">— 확인 2026-12-24</span></li><li><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Google Gemini API Pricing</a> <span class="muted">— 확인 2026-12-24</span></li><li><a href="https://chatgpt.com/pricing/" target="_blank" rel="noopener noreferrer">OpenAI ChatGPT pricing</a> <span class="muted">— 확인 2026-12-24</span></li><li><a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">Claude plans</a> <span class="muted">— 확인 2026-12-24</span></li><li><a href="https://gemini.google/subscriptions/" target="_blank" rel="noopener noreferrer">Google AI subscriptions</a> <span class="muted">— 확인 2026-12-24</span></li><li><a href="https://api.frankfurter.dev/v1/latest?from=USD&to=KRW" target="_blank" rel="noopener noreferrer">Frankfurter FX (ECB reference)</a> <span class="muted">— 확인 2026-12-24</span></li></ul>
+      </div>
+    </section>
+
+    <h2>English summary</h2>
+    <div class="card">
+      <ul class="steps">
+        <li><strong>Last verified:</strong> 2026-12-24 (API 13 + subscription 10 = 23 prices, all confirmed on official pricing pages). Next re-check: 2026-12-31.</li>
+        <li><strong>2026-12-28:</strong> Added the 100K/1M/10M/100M token cost table (KO/EN/JA), the embeddable widget (<code>/embed/</code>), the verification badge and this changelog.</li>
+        <li><strong>2026-12-25:</strong> Published six SEO subpages (1M token price table, ChatGPT/Claude/Google AI vs API, usage guide, FAQ).</li>
+        <li><strong>2026-12-24:</strong> Re-verified all 23 prices — no changes. Gemini 3.8 Flash is on a promo rate until 2026-12-31 (input $0.75 / output $3.75; from 2027-01-01: $1.50 / $7.50).</li>
+        <li><strong>2026-12-23:</strong> Automatic USD/KRW FX via Frankfurter (ECB); fallback 1,400 KRW/USD. ChatGPT Go/Plus/Pro pricing confirmed.</li>
+      </ul>
+    </div>
+
+    <a class="cta" href="/">계산기에서 내 사용량으로 비용 계산하기 →</a>
+    <nav class="related" aria-label="관련 페이지">
+      <a href="/tables/token-cost-matrix/">토큰별 비용표</a><a href="/en/tables/token-cost-matrix/">Token cost table (EN)</a><a href="/ja/tables/token-cost-matrix/">トークン料金表 (JA)</a><a href="/token-price/">100만 토큰 단가표</a><a href="/embed/">임베드 위젯</a><a href="/faq/">FAQ</a>
+    </nav>
+    <div class="disclaimer">
+      <p>구독과 API는 별도 청구 상품이며, 기능·한도·사용량이 같다고 가정한 단순 가격 비교입니다. 텍스트 일반 과금 기준(캐시·배치·도구 호출·세금 제외)입니다.</p>
+      <p>가격 검증일 2026-12-24 · 다음 재확인 2026-12-31 · 비공식 독립 도구 · 입력값은 서버로 전송되지 않습니다.</p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <span><strong>가격 기준: 2026-12-24 · 검증 기한 7일</strong></span>
+      <span>비공식 독립 도구 · 입력값은 서버로 전송되지 않습니다.</span>
+      <span class="foot-links"><a href="/">← LLM API 요금 계산기</a><a href="https://tools-123.pages.dev/" target="_blank" rel="noopener noreferrer">다른 계산기 보기 — 계산기 1·2·3·4</a></span>
+    </div>
+  </footer>
+</body>
+</html>

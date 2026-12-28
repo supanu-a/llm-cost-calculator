@@ -1348,3 +1348,59 @@ input[type="number"][aria-invalid="true"] {
     background: transparent;
   }
 }
+
+/* ---------- Numsmith 3대 무기: 검증 배지 · 임베드 박스 (2026-12-28) ---------- */
+.verify-badge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.verify-badge strong { color: var(--ink); font-weight: 800; }
+.verify-badge a { color: var(--blue-dark); font-weight: 700; }
+.verify-badge .sep { color: var(--line-strong); }
+.embed-box {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  padding: 12px 14px;
+}
+.embed-box .embed-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 2px;
+}
+.embed-box .embed-head strong { font-size: 0.9rem; color: var(--ink); }
+.embed-box .embed-more { font-size: 0.78rem; font-weight: 700; color: var(--blue-dark); }
+.embed-box .embed-desc { font-size: 0.78rem; line-height: 1.5; color: var(--muted); margin: 0 0 8px; }
+.embed-box .embed-code {
+  display: block;
+  margin: 0 0 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+.embed-box .btn-secondary.embed-copy { margin-top: 0; font-size: 0.8rem; }
+.embed-box .embed-status { margin-top: 6px; font-size: 0.76rem; font-weight: 700; color: var(--green-ink); }
+.site-footer .foot-links { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 2px; }
+.site-footer .foot-links a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

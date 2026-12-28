@@ -46,6 +46,9 @@
   </header>
 
   <main class="wrap" id="main">
+    <div class="verify-badge">
+      <span>최종 확인 <strong>2026-12-24</strong></span><span class="sep" aria-hidden="true">·</span><a href="./changelog/#sources">공식 출처</a><span class="sep" aria-hidden="true">·</span><a href="./changelog/">변경 이력</a>
+    </div>
     <section class="hero">
       <p class="eyebrow">LLM 구독 vs API · 손익분기 계산</p>
       <h1>내 사용량으론, 구독이 쌀까 API가 쌀까?</h1>
@@ -246,6 +249,17 @@
             <li>텍스트 일반 과금 기준입니다. 캐시·배치·도구 호출·세금은 제외하며, 추론 토큰이 과금되면 ‘월 과금 출력 토큰 (추론 포함 시 합산)’에 합산해 입력해 주세요.</li>
           </ul>
         </aside>
+
+        <div class="embed-box" id="embedBox">
+          <div class="embed-head">
+            <strong>Embed on your site</strong>
+            <a class="embed-more" href="./embed/">위젯 미리보기 →</a>
+          </div>
+          <p class="embed-desc">이 계산기의 경량 위젯을 다른 사이트에 iframe 1줄로 넣을 수 있어요.</p>
+          <code class="embed-code" id="embedCode">&lt;iframe src=&quot;https://llm-cost-calculator-9bv.pages.dev/embed/widget/&quot; width=&quot;100%&quot; height=&quot;440&quot; style=&quot;border:1px solid #e2e8f0;border-radius:12px&quot; loading=&quot;lazy&quot; title=&quot;LLM API cost calculator&quot;&gt;&lt;/iframe&gt;</code>
+          <button type="button" class="btn-secondary embed-copy" id="embedCopyBtn">코드 복사</button>
+          <p class="embed-status" id="embedStatus" role="status" hidden></p>
+        </div>
       </section>
     </div>
 
@@ -334,11 +348,42 @@
       <span><strong id="footerBasis">가격 기준: 확인 중</strong></span>
       <span>구독과 API는 별도 청구 상품이며, 기능·한도·사용량이 같다고 가정한 단순 가격 비교입니다. 텍스트 일반 과금 기준입니다.</span>
       <span>표시된 가격은 공식 출처의 미국 달러(USD) 정가 기준이며 실제 청구액과 다를 수 있습니다.</span>
-      <a href="./privacy" style="display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px">개인정보처리방침</a>
+      <nav class="foot-links" aria-label="사이트 안내">
+        <a href="./tables/token-cost-matrix/">토큰별 비용표</a>
+        <a href="./embed/">임베드</a>
+        <a href="./changelog/">변경 이력</a>
+        <a href="./privacy">개인정보처리방침</a>
+      </nav>
       <a class="hub-link" href="https://tools-123.pages.dev" target="_blank" rel="noopener noreferrer">다른 계산기 보기</a>
     </div>
   </footer>
 
   <script src="./app.js" defer></script>
+
+  <script>
+  (function () {
+    var btn = document.getElementById('embedCopyBtn');
+    var code = document.getElementById('embedCode');
+    var st = document.getElementById('embedStatus');
+    if (!btn || !code) return;
+    function done(ok) {
+      if (st) { st.textContent = ok ? '복사했어요. 붙여 넣을 곳에 그대로 넣으면 됩니다.' : '복사가 막혔어요. 코드를 길게 눌러 직접 복사해 주세요.'; st.hidden = false; }
+      btn.textContent = ok ? '복사 완료 ✓' : '코드 복사';
+    }
+    function fallback() {
+      try {
+        var r = document.createRange(); r.selectNodeContents(code);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        done(document.execCommand('copy'));
+      } catch (e) { done(false); }
+    }
+    btn.addEventListener('click', function () {
+      var text = code.textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+      } else { fallback(); }
+    });
+  })();
+  </script>
 </body>
 </html>

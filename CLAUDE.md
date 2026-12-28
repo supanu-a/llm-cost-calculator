@@ -6,7 +6,7 @@
 
 ## 배포 순서
 1. 변경 → 로컬 확인: `python3 -m http.server 8000` → `http://127.0.0.1:8000/`
-2. 앱 셸(`index.html`·`app.js`·`styles.css`·`sw.js`)을 바꿨으면 `sw.js`의 `CACHE_NAME`과 `app.js`의 `SW_CACHE_HINT`를 함께 올린다(현재 `llm-calc-v2-11`). `activate`는 `llm-calc-` 접두사 캐시만 지운다. 페이지 이동 오프라인 폴백은 문서별 캐시 → 앱 셸(`/`) → 미캐시 문서에는 오프라인 안내(503)다.
+2. 앱 셸(`index.html`·`app.js`·`styles.css`·`sw.js`)을 바꿨으면 `sw.js`의 `CACHE_NAME`과 `app.js`의 `SW_CACHE_HINT`를 함께 올린다(현재 `llm-calc-v2-12`). `activate`는 `llm-calc-` 접두사 캐시만 지운다. 페이지 이동 오프라인 폴백은 문서별 캐시 → 앱 셸(`/`) → 미캐시 문서에는 오프라인 안내(503)다.
 3. `docs/decisions.md` 버전 이력 한 줄 추가 → 커밋
 4. `bash ops/deploy.sh` (verify 통과 → `main` push → 같은 커밋을 `gh-pages`에 push)
 5. 1~2분 뒤 `bash ops/verify_live.sh`
@@ -42,6 +42,7 @@
 - `og-image.png`(1200×630): 공유 미리보기 이미지. 제목을 바꾸면 함께 다시 만든다.
 - `google958add09e59c6094.html` · `.txt` · `_redirects`: Google Search Console 소유권 인증(계정 단위 같은 파일). `.html` 주소가 200으로 바로 열려야 하므로 지우지 않는다.
 - SEO 서브페이지 6장(`/chatgpt-vs-api/` 등)은 `docs/seo-phase2.md` 참조.
+- 2026-12-28 Numsmith 3대 무기: `/tables/token-cost-matrix/`(KO·`/en/`·`/ja/`), `/embed/`(미리보기·1줄 코드), `/embed/widget/`(iframe 경량 위젯), `/changelog/`(검증 배지·출처·변경 이력). `_headers`의 `/embed/widget/*` 블록이 `/*` 뒤에서 `X-Frame-Options`를 detach한다. `tests/verify.py` ⑳가 확인. 요약표 수치는 `prices.json`에서 생성한다(생성기: `work/numsmith-weapons-1-5-8/build/gen_1.py`).
 - `GA4_ID`를 넣게 되면 `privacy.html`에 Google Analytics 항목을 먼저 추가한다.
 - 첫 페이지 머리에 `<link rel="privacy-policy">`, 푸터에 개인정보처리방침 링크.
 

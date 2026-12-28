@@ -31,3 +31,9 @@
   Cache-Control: public, max-age=604800
 
 # 글꼴: 1호는 외부 글꼴 파일 없이 시스템 글꼴 스택만 쓴다(0B) → /fonts/* 캐시 규칙 해당 없음(2026-12-28 감사).
+
+# 임베드 위젯은 다른 사이트 iframe에 들어갈 수 있어야 하므로 /* 규칙 뒤에서 X-Frame-Options를 해제한다(2026-12-28 Numsmith 무기).
+# Cloudflare Pages _headers는 파일 순서대로 적용되므로 반드시 /* 블록 뒤에 둔다.
+/embed/widget/*
+  ! X-Frame-Options
+  Content-Security-Policy: frame-ancestors *
