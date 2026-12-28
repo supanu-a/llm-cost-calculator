@@ -1623,9 +1623,9 @@ def t19(browser, c, shots):
         c.contains('robots.txt 전체 허용', robots, 'User-agent: *\nAllow: /\n')
         root = ET.fromstring((SITE_DIR / 'sitemap.xml').read_bytes())
         ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
-        c.eq('sitemap URL 7개', [u.findtext(f'{ns}loc') for u in root.findall(f'{ns}url')],
-             [CF_URL] + [CF_URL + s + '/' for s in SEO_SUBPAGES])
-        c.eq('sitemap lastmod', [u.findtext(f'{ns}lastmod') for u in root.findall(f'{ns}url')], ['2026-12-25'] * 7)
+        c.eq('sitemap URL 8개', [u.findtext(f'{ns}loc') for u in root.findall(f'{ns}url')],
+             [CF_URL] + [CF_URL + s + '/' for s in SEO_SUBPAGES] + [CF_URL + 'privacy.html'])
+        c.eq('sitemap lastmod', [u.findtext(f'{ns}lastmod') for u in root.findall(f'{ns}url')], ['2026-12-25'] * 7 + ['2026-12-28'])
         c.eq('og:image', page.eval_on_selector_all('meta[property="og:image"]', 'els => els.map(e => e.getAttribute("content"))'),
              [CF_URL + 'og-image.png'])
         red = (SITE_DIR / '_redirects').read_text(encoding='utf-8')
