@@ -17,6 +17,8 @@
 | v2-7 | 2026-12-24 | `9f49a33` | 쉬운 모드 오류 문구 조사 수정(‘횟수를/횟수는’, ‘일수를/일수는’), 비교표 캡션 날짜를 데이터 검증일로 자동 표시, 가격 데이터 검증 테스트(`tests/prices-data-test.js`) 추가, `CACHE_NAME = llm-calc-v2-7` | 데이터 테스트 464/464 PASS · 브라우저 테스트 미실행(환경에서 브라우저 다운로드 차단) |
 | v2-8 | 2026-12-24 | (이 커밋) | 점검 문구 5건 수정(`100k`→`100,000토큰`, `input/output/cacheRead` 한글화, 띄어쓰기 2곳, 비교표의 `tier`·`modelId`·`planId` 노출 제거), `CACHE_NAME = llm-calc-v2-8` | `verify.py` 19/19 · 데이터 테스트 471/471 PASS |
 | v2-9 | 2026-12-27 | (이 커밋) | PC(≥1024px) 레이아웃 통일: `.wrap` 1280px·헤더 풀폭 sticky 56px·`.calc-grid` `minmax(0,1fr) 476px`(gap 20)·`.result-panel` `sticky top:68px; max-height:calc(100vh - 80px); overflow-y:auto`. 모바일(<1024) 무변경, 로직·prices.json 무변경, `CACHE_NAME = llm-calc-v2-9` | `verify.py` 19/19 · 데이터 테스트 475/475 PASS |
+| v2-10 | 2026-12-28 | 작업 브랜치 `audit/top10-2026-12-28` | 감사 TOP 10 패치: 내부 문서 302·/privacy canonical·og:image 전 페이지·스킵 링크·대비 토큰, `CACHE_NAME = llm-calc-v2-10` | `verify.py` 19/19 |
+| v2-11 | 2026-12-28 | 작업 브랜치 `audit/top10-2026-12-28` | Dots 교차 검증 보완: SW 오프라인 문서 폴백 분리(문서별 캐시→앱 셸→미캐시 문서 503 안내, `index.html` 무조건 폴백 제거)·`llm-calc-` 접두사 캐시 필터 확인, `CACHE_NAME = llm-calc-v2-11` | `verify.py` 19/19 |
 | 가격 재검증 | 2026-12-24 | (이 커밋) | 23건 모두 공식 페이지로 재확인, 값 변동 없음. `verifiedAt`·`verifiedDateDefault` = 2026-12-24(2026-12-31까지 유효). Google 캐시 읽기 4건(Carbon $0.20 · Neon $0.15 · Hydrogen $0.075 · 3.5 Flash-Lite $0.03) 공식값으로 채움(참고값, 계산 미반영) | 데이터 테스트 475/475 PASS |
 
 ## v2-4 변경 내용
@@ -100,3 +102,8 @@
 - `_headers`: 1호는 글꼴 파일이 없어(시스템 글꼴) `/fonts/*` 규칙 해당 없음 주석만 추가. `sw.js`는 프리캐시에 글꼴이 없어 이중 다운로드 해당 없음(앱 셸 `reload` 유지).
 - `tests/verify.py` ⑲: sitemap URL `privacy`·lastmod 2026-12-28로 갱신.
 - 앱 셸(`index.html`·`styles.css`)을 바꿨으므로 `CACHE_NAME`·`SW_CACHE_HINT`를 `llm-calc-v2-10`으로 올렸다(재방문자 캐시 갱신). `tests/verify.py` ⑯ 기대값도 `llm-calc-v2-10`으로 갱신.
+
+## 2026-12-28 Dots 교차 검증 보완 (작업 브랜치 `audit/top10-2026-12-28`, 배포 전)
+- `sw.js` `activate`는 `k.startsWith('llm-calc-') && k !== CACHE_NAME` 접두사 필터를 이미 쓰고 있음을 확인(같은 origin의 다른 앱 캐시 보존).
+- `sw.js` 오프라인 문서 폴백 분리: 페이지 이동은 네트워크 우선 → 실패 시 문서별 캐시(`cache.put(new Request(req.url), ...)`) → 앱 셸(`/`·`/index.html`)만 사전 캐시 `index.html` → 캐시에 없는 문서(`/privacy` 등)는 계산기 대신 간결한 오프라인 안내(HTTP 503, 3개 언어). `prices.json` 오프라인 실패는 기존처럼 JSON 503 폴백.
+- `CACHE_NAME = llm-calc-v2-11`, `SW_CACHE_HINT = llm-calc-v2-11`. `tests/verify.py` ⑯에 문서별 캐시(`/faq/`)·미캐시 문서 503 안내 검증 추가.

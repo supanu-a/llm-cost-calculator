@@ -36,6 +36,12 @@
 - `CACHE_NAME`·`SW_CACHE_HINT` = `llm-calc-v2-10`.
 - 테스트: `verify.py` 19/19 · `prices-data-test.js` 475/475 PASS.
 
+## v2-11에서 달라진 것 (Dots 교차 검증 보완 — SW 오프라인 문서 폴백)
+- `sw.js` 페이지 이동 오프라인 폴백을 문서별 캐시 → 앱 셸(`/`) → 미캐시 문서 오프라인 안내(HTTP 503, 3개 언어)로 분리했다. 미캐시 문서(`/privacy` 등) 요청에 `index.html` 계산기를 돌려주지 않는다.
+- `activate`의 `llm-calc-` 접두사 필터는 그대로 확인(타 앱 캐시 보존).
+- `CACHE_NAME`·`SW_CACHE_HINT` = `llm-calc-v2-11`.
+- 테스트: `verify.py` 19/19(오프라인 문서 폴백 검증 추가).
+
 ## 파일 구성
 
 | 파일 | 설명 |
@@ -260,7 +266,7 @@ PRICES_TODAY=2026-12-30 node tests/prices-data-test.js   # 기준 '오늘' 고�
 
 - `manifest.json`: `name: LLM API 요금 계산기`, `short_name: LLM 계산기`, `display: standalone`, `theme_color: #2563eb`, `background_color: #ffffff`, `start_url: "./"`, `scope: "./"` — GitHub Pages 하위 경로(`/llm-cost-calculator/`)와 Cloudflare Pages 루트(`/`) 모두에서 동작합니다.
 - 아이콘: `icons/icon-192.png`·`icon-512.png`(any), `icon-maskable-192.png`·`icon-maskable-512.png`(maskable), `apple-touch-icon.png`(180×180).
-- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선·오프라인 시 캐시된 `index.html`. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`(현재 `llm-calc-v2-10`)을 올리면 이 앱의 이전 캐시(`llm-calc-` 접두사)만 정리됩니다. `app.js`의 `SW_CACHE_HINT`도 같은 값으로 맞추세요. 외부 도메인 요청은 캐시하지 않습니다.
+- `sw.js`: 설치 시 `index.html`, `styles.css`, `app.js`, `manifest.json`, 아이콘을 사전 캐시. 페이지 이동은 네트워크 우선이고 오프라인이면 문서별 캐시 → 앱 셸(`/`) → 캐시에 없는 문서(`/privacy` 등)에는 `index.html` 계산기를 대신 보여 주지 않고 간결한 오프라인 안내(HTTP 503)를 돌려줍니다. **`prices.json`은 네트워크 우선(최신 가격 반영)으로 성공 시 캐시를 갱신하고, 네트워크 실패 시에만 캐시 폴백**합니다. `CACHE_NAME`(현재 `llm-calc-v2-11`)을 올리면 이 앱의 이전 캐시(`llm-calc-` 접두사)만 정리해 같은 origin의 다른 앱 캐시는 보존합니다. `app.js`의 `SW_CACHE_HINT`도 같은 값으로 맞추세요. 외부 도메인 요청은 캐시하지 않습니다.
 - 앱 셸을 수정한 뒤 배포하면 방문자의 서비스 워커가 백그라운드에서 새 버전을 받아 `skipWaiting` + `clients.claim`으로 갱신하고, 열려 있던 화면은 한 번만 새로고침합니다(첫 방문 제외).
 
 ## 환율
