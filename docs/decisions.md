@@ -19,6 +19,7 @@
 | v2-9 | 2026-12-27 | (이 커밋) | PC(≥1024px) 레이아웃 통일: `.wrap` 1280px·헤더 풀폭 sticky 56px·`.calc-grid` `minmax(0,1fr) 476px`(gap 20)·`.result-panel` `sticky top:68px; max-height:calc(100vh - 80px); overflow-y:auto`. 모바일(<1024) 무변경, 로직·prices.json 무변경, `CACHE_NAME = llm-calc-v2-9` | `verify.py` 19/19 · 데이터 테스트 475/475 PASS |
 | v2-11 | 2026-12-28 | `51fdc4a` (작업 브랜치) | Dots 교차 검증 보완: SW 오프라인 문서 폴백 분리(문서별 캐시→앱 셸→미캐시 문서 503 안내, `index.html` 무조건 폴백 제거)·`llm-calc-` 접두사 캐시 필터 확인, `CACHE_NAME = llm-calc-v2-11` | `verify.py` 19/19 |
 | v2-12 | 2026-12-29 | (이 커밋) | Numsmith 3대 무기 병합: `/tables/token-cost-matrix/`(KO·EN·JA), `/embed/`+`/embed/widget/`, `/changelog/`, 검증 배지, 결과 하단 Embed 박스, `_headers` `/embed/widget/*` 프레이밍 허용(detach)·v2-11 Dots 오프라인 문서 폴백 유지, `CACHE_NAME = llm-calc-v2-12` | `verify.py` 20/20 ×2 · 데이터 테스트·`predeploy_check` ×2 |
+| v2-12 Dots 보완 | 2026-12-29 | (작업 브랜치 `audit/dots-polish-2026-12-29`, 배포 전) | 요약표 3장 `<caption>`(시각 숨김)·행 헤더 `th scope="row"`·열 헤더 `scope="col"`·100M 총량 안내 1문장, `/embed/widget/` `X-Robots-Tag: noindex` + `sitemap.xml` 제외(13 URL) | `verify.py` 20/20 ×2 · 데이터 테스트 475/475 · `predeploy_check` 84/0/0 ×2 · `site_verify` 9/9 ×2 (`--allow-missing-from-sitemap embed/widget/index.html`) |
 | 가격 재검증 | 2026-12-24 | (이 커밋) | 23건 모두 공식 페이지로 재확인, 값 변동 없음. `verifiedAt`·`verifiedDateDefault` = 2026-12-24(2026-12-31까지 유효). Google 캐시 읽기 4건(Carbon $0.20 · Neon $0.15 · Hydrogen $0.075 · 3.5 Flash-Lite $0.03) 공식값으로 채움(참고값, 계산 미반영) | 데이터 테스트 475/475 PASS |
 
 ## v2-4 변경 내용
@@ -117,3 +118,12 @@
 - 격리 사본 `work/numsmith-weapons-1-5-8/1-llm-cost-calculator/`(v2-10 기반)을 작업 브랜치 v2-11(Dots 보완)과 수동 병합했다. `sw.js`는 v2-11의 오프라인 문서 폴백을 유지하고 `CACHE_NAME`만 `llm-calc-v2-12`로 올렸고(양쪽 모두 v2-11을 쓰고 있어 충돌), `app.js`의 `SW_CACHE_HINT`도 `llm-calc-v2-12`로 맞췄다. `tests/verify.py`는 ⑳ Numsmith 테스트와 v2-11의 ⑯ 오프라인 문서 폴백 검증을 모두 포함한다.
 - `tests/verify.py` ⑯ 기대값 갱신, ⑲ sitemap 14 URL, ⑳ Numsmith 무기 테스트 추가.
 - 생성기: `work/numsmith-weapons-1-5-8/build/gen_1.py` (요약표 숫자는 `prices.json`에서 계산).
+
+## 2026-12-29 Dots 1호 지적 보완 (작업 브랜치 `audit/dots-polish-2026-12-29`, 배포 전)
+- Dots(`1587274900153045074`) 지적 반영. 라이브 CF 재배포·`main` 푸시 없음.
+- **요약표 3장**(`tables/token-cost-matrix/`·`en/...`·`ja/...`): 표 2개(입력·출력)에 `<caption class="sr-only">` 추가(시각 숨김 — 화면 디자인 무변경), `<thead>` 열 헤더 5개에 `scope="col"`, 각 행 첫 칸을 `<td>` → `<th scope="row">`로 바꿈(`tbody th[scope="row"]`·`.sr-only` CSS 추가, 마지막 행 테두리 보정). 숫자·문구·가격은 무변경.
+- **100M 열 오해 방지 1문장**(표 아래 small, 3개 언어): "100M 열은 1M 단가의 100배로 환산한 총량이며, 요청 하나에 1억 토큰을 넣는 단가가 아닙니다." (EN·JA 동일)
+- **`/embed/widget/` 색인 제외**: `_headers`의 `/embed/widget/*` 블록에 `X-Robots-Tag: noindex` 추가 + 슬래시 없는 `/embed/widget` 블록도 추가(308 요청 경로 대비). HTML meta noindex는 쓰지 않는다(`site_verify.py` V04가 HTML 안 noindex 문자를 FAIL 처리). `sitemap.xml`에서 `/embed/widget/` URL 제거(14→13 URL), 표 3장 `lastmod` 2026-12-29. `/embed/`는 종전대로 색인·sitemap 포함.
+- 앱 셸(`index.html`·`styles.css`·`app.js`) 무변경 → `CACHE_NAME`·`SW_CACHE_HINT`는 `llm-calc-v2-12` 유지(표·`_headers`는 페이지 이동이라 네트워크 우선으로 바로 반영).
+- `tests/verify.py` ⑲ sitemap 13 URL·lastmod 혼합 기대값, ⑳ 행/열 헤더 `scope`·`caption`·100M 안내·`_headers` noindex·위젯 HTML noindex 없음 검증 추가.
+- 검증: `site_verify.py`는 sitemap 예외를 `--allow-missing-from-sitemap embed/widget/index.html`로 명시해야 V05가 통과한다(noindex는 헤더로 보내므로 HTML 스캔은 여전히 색인 대상으로 셈).

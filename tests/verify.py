@@ -1629,7 +1629,9 @@ CF_URL = 'https://llm-cost-calculator-9bv.pages.dev/'
 # 2026-12-25 SEO Phase 2 서브페이지 6장 + Google Search Console 소유권 인증 파일
 SEO_SUBPAGES = ['chatgpt-vs-api', 'claude-vs-api', 'gemini-vs-api', 'token-price', 'usage', 'faq']
 # 2026-12-28 Numsmith 3대 무기: 정적 요약표(KO/EN/JA) · 임베드 · 변경 이력
-WEAPON_PAGES = ['tables/token-cost-matrix/', 'en/tables/token-cost-matrix/', 'ja/tables/token-cost-matrix/', 'embed/', 'embed/widget/', 'changelog/']
+# 2026-12-29 Dots 보완: /embed/widget/ 은 응답 헤더 X-Robots-Tag: noindex 로 색인 제외 → sitemap 에서 뺐다(13 URL).
+WEAPON_PAGES = ['tables/token-cost-matrix/', 'en/tables/token-cost-matrix/', 'ja/tables/token-cost-matrix/', 'embed/', 'changelog/']
+NOINDEX_WIDGET = 'embed/widget/'
 GSC_FILE = 'google958add09e59c6094.html'
 GSC_BODY = 'google-site-verification: google958add09e59c6094.html'
 
@@ -1649,9 +1651,11 @@ def t19(browser, c, shots):
         c.contains('robots.txt 전체 허용', robots, 'User-agent: *\nAllow: /\n')
         root = ET.fromstring((SITE_DIR / 'sitemap.xml').read_bytes())
         ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
-        c.eq('sitemap URL 14개', [u.findtext(f'{ns}loc') for u in root.findall(f'{ns}url')],
+        c.eq('sitemap URL 13개 (embed/widget 제외)', [u.findtext(f'{ns}loc') for u in root.findall(f'{ns}url')],
              [CF_URL] + [CF_URL + s + '/' for s in SEO_SUBPAGES] + [CF_URL + 'privacy'] + [CF_URL + p for p in WEAPON_PAGES])
-        c.eq('sitemap lastmod', [u.findtext(f'{ns}lastmod') for u in root.findall(f'{ns}url')], ['2026-12-28'] * 14)
+        c.check('sitemap에 embed/widget 없음', NOINDEX_WIDGET not in (SITE_DIR / 'sitemap.xml').read_text(encoding='utf-8'), NOINDEX_WIDGET)
+        c.eq('sitemap lastmod (표 3장 2026-12-29)', [u.findtext(f'{ns}lastmod') for u in root.findall(f'{ns}url')],
+             ['2026-12-28'] * 8 + ['2026-12-29'] * 3 + ['2026-12-28'] * 2)
         c.eq('og:image', page.eval_on_selector_all('meta[property="og:image"]', 'els => els.map(e => e.getAttribute("content"))'),
              [CF_URL + 'og-image.png'])
         red = (SITE_DIR / '_redirects').read_text(encoding='utf-8')
@@ -1702,10 +1706,10 @@ def t20(browser, c, shots):
     ctx.route('http://**', lambda route: route.abort() if '127.0.0.1' not in route.request.url else route.continue_())
     try:
         # 1) 세 언어 요약표: 200 · canonical · hreflang · 표 13행 × 2 · 배지
-        for path, lang, badge_txt in [
-            ('tables/token-cost-matrix/', 'ko', '최종 확인 2026-12-24'),
-            ('en/tables/token-cost-matrix/', 'en', 'Last verified 2026-12-24'),
-            ('ja/tables/token-cost-matrix/', 'ja', '最終確認 2026-12-24'),
+        for path, lang, badge_txt, note_needle in [
+            ('tables/token-cost-matrix/', 'ko', '최종 확인 2026-12-24', '100M 열은 1M 단가의 100배로 환산한 총량이며'),
+            ('en/tables/token-cost-matrix/', 'en', 'Last verified 2026-12-24', 'The 100M column is 100× the 1M rate for total volume'),
+            ('ja/tables/token-cost-matrix/', 'ja', '最終確認 2026-12-24', '100M列は1M単価を100倍した総量換算で'),
         ]:
             r = page.request.get(f'{BASE}/{path}')
             body = r.text() if r.status == 200 else ''
@@ -1713,8 +1717,13 @@ def t20(browser, c, shots):
             c.eq(f'/{path} canonical', re.findall(r'<link rel="canonical" href="([^"]+)"', body), [CF_URL + path])
             c.eq(f'/{path} hreflang 4개', sorted(re.findall(r'hreflang="([^"]+)"', body)), ['en', 'ja', 'ko', 'x-default'])
             c.eq(f'/{path} html lang', re.findall(r'<html lang="([^"]+)"', body), [lang])
-            c.eq(f'/{path} 표 행 수 13+13', body.count('<tr><td>'), 26)
+            # 2026-12-29 Dots 보완: 행 헤더 th scope=row 13+13 · 열 헤더 scope=col 5+5 · caption 2
+            c.eq(f'/{path} 표 행 헤더 13+13 (th scope=row)', body.count('<th scope="row">'), 26)
+            c.eq(f'/{path} 표 열 헤더 5+5 (scope=col)', body.count('scope="col"'), 10)
+            c.eq(f'/{path} 표 caption 2개', body.count('<caption'), 2)
+            c.check(f'/{path} caption 시각 숨김(.sr-only)', 'caption class="sr-only"' in body and '.sr-only {' in body, 'sr-only')
             c.eq(f'/{path} 표 4토큰 열', [body.count(f'>{x}</th>') for x in ('100K', '1M', '10M', '100M')], [2, 2, 2, 2])
+            c.eq(f'/{path} 100M 총량 안내 문구 2회', body.count(note_needle), 2)
             c.check(f'/{path} 배지', badge_txt in re.sub(r'<[^>]+>', '', body), badge_txt)
             c.check(f'/{path} 변경 이력 링크', 'href="/changelog/"' in body, 'changelog')
         ko = page.request.get(f'{BASE}/tables/token-cost-matrix/').text()
@@ -1795,11 +1804,15 @@ def t20(browser, c, shots):
         c.check('index 390px 가로 넘침 0', d[0] <= d[1], d)
         shot(page, 'v2-11-index-embedbox-390.png', shots, selector='#embedBox')
 
-        # 6) _headers: 임베드 위젯만 프레이밍 허용 (/* 뒤에서 detach)
+        # 6) _headers: 임베드 위젯만 프레이밍 허용 (/* 뒤에서 detach) + 2026-12-29 Dots 보완: 위젯만 X-Robots-Tag: noindex
         hdr = page.request.get(f'{BASE}/_headers').text()
-        c.check('_headers: /embed/widget/* detach', '/embed/widget/*\n  ! X-Frame-Options\n  Content-Security-Policy: frame-ancestors *' in hdr, 'detach')
+        c.check('_headers: /embed/widget/* detach + noindex', '/embed/widget/*\n  ! X-Frame-Options\n  Content-Security-Policy: frame-ancestors *\n  X-Robots-Tag: noindex' in hdr, 'detach')
+        c.check('_headers: /embed/widget (슬래시 없음) detach + noindex', '\n/embed/widget\n  ! X-Frame-Options\n  Content-Security-Policy: frame-ancestors *\n  X-Robots-Tag: noindex' in hdr, 'noslash')
         c.check('_headers: /* 뒤에 위치', hdr.index('X-Frame-Options: DENY') < hdr.index('/embed/widget/*'), 'order')
         c.eq('_headers: 나머지 페이지 DENY 유지', hdr.count('X-Frame-Options: DENY'), 1)
+        c.eq('_headers: X-Robots-Tag: noindex 헤더 줄 2개(위젯 블록만)', hdr.count('\n  X-Robots-Tag: noindex'), 2)
+        wg = page.request.get(f'{BASE}/embed/widget/').text()
+        c.check('위젯 HTML 에 meta noindex 없음(헤더 담당)', 'noindex' not in wg and '<meta name="robots"' not in wg, 'meta robots')
 
         c.eq('페이지 예외 없음', page_errors, [])
         c.eq('콘솔 오류 없음', console_errors, [])

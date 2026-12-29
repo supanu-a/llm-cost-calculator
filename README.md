@@ -46,6 +46,7 @@
 - 정적 요약표 `/tables/token-cost-matrix/`(KO·EN·JA), `/embed/`·`/embed/widget/`, `/changelog/`, 검증 배지, 결과 하단 Embed 박스. v2-11의 오프라인 문서 폴백 유지.
 - `CACHE_NAME`·`SW_CACHE_HINT` = `llm-calc-v2-12`.
 - 테스트: `verify.py` 20/20(⑳ Numsmith 추가) · `prices-data-test.js` 475/475 PASS.
+- 2026-12-29 Dots 보완(작업 브랜치 `audit/dots-polish-2026-12-29`): 요약표 3장에 `<caption>`·`scope="row"`/`scope="col"`·100M 총량 안내 1문장, `/embed/widget/`은 `_headers`의 `X-Robots-Tag: noindex`로 색인 제외하고 sitemap에서 뺐다(13 URL). 앱 셸 무변경이라 `CACHE_NAME`은 `llm-calc-v2-12` 유지.
 
 ## 파일 구성
 
@@ -246,7 +247,7 @@ PRICES_TODAY=2026-12-30 node tests/prices-data-test.js   # 기준 '오늘' 고�
 | ⑯ | (v2) PWA manifest·아이콘·서비스 워커 등록 오류 0·`_headers` | `t16` |
 | ⑰ | (v2) v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0 | `t17` |
 | ⑱ | (v2-4) 환율 자동 갱신·폴백·직접 입력 우선·SW 비캐시 | `t18` |
-| ⑲ | (v2-6) canonical·og:url·sitemap(14 URL)·robots·서브페이지 6장·GSC 인증 파일·푸터 허브 링크 | `t19` |
+| ⑲ | (v2-6) canonical·og:url·sitemap(13 URL)·robots·서브페이지 6장·GSC 인증 파일·푸터 허브 링크 | `t19` |
 | ⑳ | (v2-12) Numsmith 3대 무기 — 요약표 EN/KO/JA·임베드 위젯·검증 배지·변경 이력 | `t20` |
 
 ⑨~⑪은 v1 검증을 유지하되, v2에서 기본 탭이 쉬운 모드로 바뀐 만큼 토큰 입력 검증 전에 `#tabTokens`로 전환합니다.

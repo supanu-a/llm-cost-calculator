@@ -43,6 +43,7 @@
 - `google958add09e59c6094.html` · `.txt` · `_redirects`: Google Search Console 소유권 인증(계정 단위 같은 파일). `.html` 주소가 200으로 바로 열려야 하므로 지우지 않는다.
 - SEO 서브페이지 6장(`/chatgpt-vs-api/` 등)은 `docs/seo-phase2.md` 참조.
 - 2026-12-28 Numsmith 3대 무기: `/tables/token-cost-matrix/`(KO·`/en/`·`/ja/`), `/embed/`(미리보기·1줄 코드), `/embed/widget/`(iframe 경량 위젯), `/changelog/`(검증 배지·출처·변경 이력). `_headers`의 `/embed/widget/*` 블록이 `/*` 뒤에서 `X-Frame-Options`를 detach한다. `tests/verify.py` ⑳가 확인. 요약표 수치는 `prices.json`에서 생성한다(생성기: `work/numsmith-weapons-1-5-8/build/gen_1.py`).
+- 2026-12-29 Dots 보완(작업 브랜치 `audit/dots-polish-2026-12-29`): 요약표 3장에 `<caption class="sr-only">`·`th scope="row"`·`scope="col"`, `/embed/widget/`은 `_headers`의 `X-Robots-Tag: noindex`로 색인 제외(HTML meta noindex 금지 — `site_verify.py` V04)하고 `sitemap.xml`에서 다시 뺐다(13 URL). 공용 검증: `site_verify.py . --allow-missing-from-sitemap embed/widget/index.html --run-twice`.
 - `GA4_ID`를 넣게 되면 `privacy.html`에 Google Analytics 항목을 먼저 추가한다.
 - 첫 페이지 머리에 `<link rel="privacy-policy">`, 푸터에 개인정보처리방침 링크.
 
