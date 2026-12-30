@@ -31,16 +31,629 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="stylesheet" href="./styles.css">
+  <style id="notion-skin">
+/* ============================================================================
+   1호 LLM API 요금 계산기 · Notion / Raycast 톤 스킨 (2026-12-31 · index.html 전용 인라인)
+   - 기존 styles.css 는 그대로 두고 이 벽돌 뒤에서 덮어쓴다 (색·글꼴·선·간격·라운드만).
+   - 배경 #FFFFFF + 웜그레이 #F7F7F5 · 헤어라인 1px rgba(15,23,42,.08)
+   - 카드 radius 14px · 컨트롤 10px · 칩 999px
+   - 단일 산세리프 Pretendard · 자간 -0.02em · tabular-nums
+   - 포인트: 차콜 #18181B + 차분한 딥 인디고 #3730A3 (큰 면·버튼·슬라이더·강조 카드는 차콜/뉴트럴)
+   - JS 계약(id·class·data-*)과 문구는 손대지 않는다.
+   ============================================================================ */
+@font-face{font-family:'Pretendard Variable';font-style:normal;font-weight:45 920;font-display:swap;src:url('./fonts/PretendardVariable.woff2') format('woff2-variations')}
+body.notion{
+  --bg:#FFFFFF;
+  --surface:#FFFFFF;
+  --surface-soft:#F7F7F5;
+  --subtle:#F7F7F5;
+  --subtle-2:#F1F1EF;
+  --ink:#18181B;
+  --ink-2:#3F3F46;
+  --ink-3:#52525B;
+  --ink-4:#71717A;
+  --ink-soft:#3F3F46;
+  --muted:#71717A;
+  --line:rgba(15,23,42,.08);
+  --line-2:rgba(15,23,42,.13);
+  --line-strong:rgba(15,23,42,.13);
+  --accent:#4338CA;
+  --accent-ink:#3730A3;
+  --accent-soft:#F4F4F5;
+  --accent-line:rgba(15,23,42,.13);
+  --blue:#4338CA;
+  --blue-dark:#3730A3;
+  --blue-soft:#F4F4F5;
+  --blue-ring:rgba(15,23,42,.10);
+  --amber-bg:#FFFBEB;
+  --amber-line:rgba(180,83,9,.16);
+  --amber-ink:#92400E;
+  --green-bg:#ECFDF5;
+  --green-line:rgba(4,120,87,.18);
+  --green-ink:#047857;
+  --red:#DC2626;
+  --red-bg:#FEF2F2;
+  --red-line:rgba(220,38,38,.18);
+  --shadow-card:0 1px 2px rgba(15,23,42,.04), 0 4px 12px rgba(15,23,42,.03);
+  --shadow-pop:0 12px 32px rgba(15,23,42,.12), 0 2px 6px rgba(15,23,42,.05);
+  --radius:14px;
+  --radius-sm:10px;
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 4px 12px rgba(15,23,42,.03);
+  --wrap:1280px;
+  --topbar-h:60px;
+  --sans:'Pretendard Variable','Pretendard','Inter','Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;
+  --font:'Pretendard Variable','Pretendard','Inter','Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font);
+  font-size:14px;
+  font-weight:500;
+  line-height:1.6;
+  letter-spacing:-0.02em;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum" 1;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+body.notion *,body.notion *::before,body.notion *::after{box-sizing:border-box}
+body.notion img,body.notion svg{display:block}
+body.notion svg{flex-shrink:0}
+body.notion a{color:var(--accent-ink)}
+body.notion :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
+body.notion ::selection{background:#E4E4E7;color:var(--ink)}
+/* 키보드 '본문 바로가기' — 차콜 바탕 + 흰 글자(대비 17.4:1, WCAG 1.4.3 AA) */
+body.notion a.skip-link{
+  position:absolute;left:16px;top:-48px;z-index:200;padding:10px 14px;
+  background:#18181B;color:#FFFFFF;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;transition:top .15s;
+}
+body.notion a.skip-link:focus,body.notion a.skip-link:focus-visible{top:10px;color:#FFFFFF}
+body.notion .wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 24px}
+body.notion .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+/* ---------- 상단바: 60px 블러 바 (tools-123 로고 · 계산기 드롭다운 · 상태 칩) ---------- */
+body.notion .topbar{
+  position:sticky;top:0;z-index:100;height:var(--topbar-h);
+  background:rgba(255,255,255,.82);
+  -webkit-backdrop-filter:blur(12px) saturate(180%);
+  backdrop-filter:blur(12px) saturate(180%);
+  border-bottom:1px solid var(--line);
+}
+body.notion .topbar-in{
+  max-width:var(--wrap);margin:0 auto;height:100%;padding:0 24px;
+  display:flex;align-items:center;gap:10px;
+}
+body.notion .topbar .brand{
+  display:inline-flex;align-items:center;gap:10px;padding:0;border-radius:10px;
+  font-size:inherit;font-weight:inherit;letter-spacing:inherit;white-space:nowrap;text-decoration:none;
+}
+body.notion .topbar .brand-mark{
+  width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;
+  display:grid;place-items:center;box-shadow:0 1px 2px rgba(15,23,42,.18);
+  font-size:0;line-height:0;
+}
+body.notion .topbar .brand-mark svg{width:17px;height:17px}
+body.notion .topbar .brand-name{font-size:15.5px;font-weight:750;letter-spacing:-0.03em;color:var(--ink)}
+body.notion .topbar-div{width:1px;height:20px;background:var(--line-2);margin:0 4px}
+body.notion .nav-dd{position:relative}
+body.notion .nav-btn{
+  list-style:none;cursor:pointer;user-select:none;
+  display:inline-flex;align-items:center;gap:5px;
+  height:36px;padding:0 11px;border-radius:10px;
+  font-size:13.5px;font-weight:600;color:var(--ink-2);
+  transition:background .15s,color .15s;
+}
+body.notion .nav-btn::-webkit-details-marker{display:none}
+body.notion .nav-btn:hover{background:var(--subtle);color:var(--ink)}
+body.notion .nav-dd[open] .nav-btn{background:var(--subtle);color:var(--ink)}
+body.notion .nav-btn svg{width:15px;height:15px;color:var(--ink-4);transition:transform .18s}
+body.notion .nav-dd[open] .nav-btn svg{transform:rotate(180deg)}
+body.notion .nav-menu{
+  position:absolute;top:calc(100% + 10px);left:0;z-index:120;
+  min-width:312px;padding:8px;margin:0;list-style:none;
+  background:#fff;border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow-pop);
+  display:grid;gap:2px;
+}
+body.notion .nav-dd:not([open]) .nav-menu{display:none}
+body.notion .nav-menu a{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px;border-radius:8px;
+  font-size:13px;font-weight:550;color:var(--ink-2);text-decoration:none;
+  transition:background .12s;
+}
+body.notion .nav-menu a:hover{background:var(--subtle);color:var(--ink)}
+body.notion .nav-no{width:28px;font-size:11px;font-weight:700;color:var(--ink-4);font-variant-numeric:tabular-nums;letter-spacing:0}
+body.notion .nav-name{flex:1;white-space:nowrap}
+body.notion .nav-menu a[aria-current="page"]{background:var(--accent-soft);color:var(--ink);font-weight:650}
+body.notion .nav-menu a[aria-current="page"] .nav-no{color:var(--ink)}
+body.notion .topbar-spacer{flex:1}
+body.notion .data-badge{
+  display:inline-flex;align-items:center;gap:7px;margin:0;
+  height:30px;padding:0 12px;border-radius:999px;
+  background:var(--subtle);border:1px solid var(--line);
+  font-size:12px;font-weight:550;color:var(--ink-3);white-space:nowrap;
+}
+body.notion .data-badge::before{
+  content:"";width:6px;height:6px;border-radius:50%;
+  background:#18181B;box-shadow:0 0 0 3px rgba(24,24,27,.08);flex:none;
+}
+body.notion .data-badge.warn{background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber-ink)}
+body.notion .data-badge.warn::before{background:#F59E0B;box-shadow:none}
+
+/* ---------- 검증 배지 띠 ---------- */
+body.notion .verify-badge{
+  display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;
+  margin:18px 0 0;padding:6px 12px;
+  border:1px solid var(--line);border-radius:999px;background:var(--subtle);
+  font-size:12px;line-height:1.5;color:var(--ink-3);
+}
+body.notion .verify-badge strong{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+body.notion .verify-badge a{color:var(--accent-ink);font-weight:600;text-decoration:none}
+body.notion .verify-badge a:hover{text-decoration:underline;text-underline-offset:3px}
+body.notion .verify-badge .sep{color:#C4C4CC}
+
+/* ---------- 히어로 ---------- */
+body.notion .hero{position:relative;padding:44px 0 6px;overflow:hidden}
+body.notion .hero::before{
+  content:"";position:absolute;left:50%;top:-120px;width:900px;height:340px;transform:translateX(-50%);
+  background:radial-gradient(520px 220px at 50% 0%,rgba(15,23,42,.035),transparent 72%);
+  pointer-events:none;
+}
+body.notion .hero > *{position:relative}
+body.notion .eyebrow{
+  display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;margin:0;
+  border-radius:999px;background:var(--subtle);border:1px solid var(--line);
+  font-size:12px;font-weight:650;color:var(--ink-2);letter-spacing:-0.01em;
+}
+body.notion .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:#18181B;flex:none}
+body.notion h1{
+  margin-top:16px;max-width:none;
+  font-size:40px;line-height:1.2;font-weight:780;letter-spacing:-0.038em;color:var(--ink);
+}
+body.notion .lede{margin-top:12px;max-width:660px;font-size:16px;line-height:1.65;color:var(--ink-3)}
+
+/* ---------- 배너 ---------- */
+body.notion .banner{
+  margin:14px 0 0;padding:12px 14px;border-radius:10px;
+  border:1px solid var(--amber-line);background:var(--amber-bg);color:#7C2D12;
+  font-size:12.5px;font-weight:550;line-height:1.55;
+}
+
+/* ---------- 계산기 2단 ---------- */
+body.notion .calc-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;margin-top:26px}
+body.notion .panel{
+  min-width:0;padding:18px 22px 22px;
+  background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-card);
+}
+body.notion .result-panel{position:static;max-height:none;overflow:visible;background:var(--bg)}
+body.notion .inputs-panel > h2,
+body.notion .result-panel > h2{
+  display:flex;align-items:center;gap:10px;
+  margin:-18px -22px 16px;padding:15px 22px 13px;
+  border-bottom:1px solid var(--line);
+  font-size:15.5px;font-weight:730;letter-spacing:-0.02em;line-height:1.3;color:var(--ink);
+}
+body.notion .panel h2{font-size:15.5px;font-weight:730;letter-spacing:-0.02em;color:var(--ink)}
+body.notion .section-sub{margin:4px 0 14px;color:var(--ink-4);font-size:12.5px;line-height:1.5}
+
+/* 입력 방식 세그먼트 */
+body.notion .mode-tabs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+  padding:4px;margin-top:14px;background:var(--subtle);border:1px solid var(--line);border-radius:10px;
+}
+body.notion .mode-tab{
+  appearance:none;border:0;border-radius:8px;background:transparent;box-shadow:none;
+  min-height:44px;padding:8px 6px;font-size:13px;font-weight:600;line-height:1.3;
+  color:var(--ink-3);transition:background .12s,color .12s,box-shadow .12s;
+}
+body.notion .mode-tab:hover{color:var(--ink);border:0}
+body.notion .mode-tab.active,
+body.notion .mode-tab[aria-selected="true"]{
+  background:#fff;color:var(--ink);border:0;box-shadow:0 1px 2px rgba(15,23,42,.08),0 0 0 1px rgba(15,23,42,.06);
+}
+body.notion .mode-panel{margin-top:2px}
+
+/* 프리셋 칩 */
+body.notion .presets{gap:8px;margin-top:14px}
+body.notion .chip{
+  appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  border-radius:999px;padding:7px 13px;min-height:36px;
+  font-size:12.5px;font-weight:600;letter-spacing:-0.01em;
+  transition:background .12s,border-color .12s,color .12s;
+}
+body.notion .chip:hover{border-color:rgba(15,23,42,.20);color:var(--ink)}
+body.notion .chip.active{background:#F4F4F5;border-color:rgba(15,23,42,.16);color:var(--ink);box-shadow:none}
+
+/* 필드 */
+body.notion .field{margin-top:18px}
+body.notion .field > label{display:block;margin-bottom:8px;font-size:13px;font-weight:650;color:var(--ink);letter-spacing:-0.015em}
+body.notion .input-row{gap:8px}
+body.notion input[type="text"],
+body.notion input[type="number"]{
+  height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--subtle);font-size:14px;font-weight:650;color:var(--ink);
+  font-variant-numeric:tabular-nums;
+  transition:background .12s,border-color .12s,box-shadow .12s;
+}
+body.notion input[type="text"]:hover,
+body.notion input[type="number"]:hover{border-color:var(--line-2)}
+body.notion input[type="text"]:focus,
+body.notion input[type="number"]:focus{outline:none;background:#fff;border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,23,42,.10)}
+body.notion input[type="text"][aria-invalid="true"],
+body.notion input[type="number"][aria-invalid="true"]{border-color:var(--red);background:var(--red-bg)}
+body.notion input[type="text"][aria-invalid="true"]:focus,
+body.notion input[type="number"][aria-invalid="true"]:focus{box-shadow:0 0 0 3px rgba(220,38,38,.14)}
+body.notion input[type="number"]{width:72px;text-align:center;flex:none}
+body.notion .range-row{gap:10px;margin-top:2px}
+body.notion .range-row input[type="range"]{accent-color:#18181B;height:44px}
+body.notion input[type="radio"],body.notion input[type="checkbox"]{accent-color:#18181B}
+body.notion .num-with-unit{gap:6px;font-size:13px;font-weight:550;color:var(--ink-3)}
+body.notion .unit-toggle{
+  display:inline-flex;flex:none;gap:2px;padding:3px;overflow:visible;
+  border:1px solid var(--line);border-radius:10px;background:var(--subtle);
+}
+body.notion .unit-btn{
+  min-height:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;
+  font-size:12px;font-weight:650;color:var(--ink-4);white-space:nowrap;
+  transition:background .12s,color .12s,box-shadow .12s;
+}
+body.notion .unit-btn + .unit-btn{border-left:0}
+body.notion .unit-btn:hover{color:var(--ink)}
+body.notion .unit-btn.active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.08),0 0 0 1px rgba(15,23,42,.05)}
+body.notion .fx-row{align-items:center}
+body.notion .fx-row .prefix,
+body.notion .fx-row .suffix{flex:none;color:var(--ink-3);font-size:13px;font-weight:550}
+body.notion .fx-row input{flex:1;max-width:150px;text-align:left}
+body.notion .field-help{margin-top:6px;font-size:12px;line-height:1.5;color:var(--ink-4)}
+body.notion .field-error{margin-top:6px;font-size:12px;font-weight:600;color:var(--red)}
+body.notion select{
+  display:block;width:100%;height:44px;padding:0 40px 0 14px;
+  border:1px solid var(--line);border-radius:10px;background-color:var(--subtle);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371717A' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;background-size:16px;
+  font-size:13.5px;font-weight:600;color:var(--ink);
+  transition:background-color .12s,border-color .12s,box-shadow .12s;
+}
+body.notion select:hover{border-color:var(--line-2)}
+body.notion select:focus{outline:none;background-color:#fff;border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,23,42,.10)}
+
+/* 안내 상자 */
+body.notion .note-box{
+  margin-top:8px;padding:10px 12px;border-radius:10px;
+  border:1px solid var(--amber-line);background:var(--amber-bg);color:#7C2D12;
+  font-size:12px;font-weight:550;line-height:1.55;
+}
+body.notion .note-box strong{font-size:12px;font-weight:650;color:var(--amber-ink)}
+body.notion .note-box.subtle{border-color:var(--line);background:var(--subtle);color:var(--ink-3)}
+body.notion .note-box.danger{border-color:var(--red-line);background:var(--red-bg);color:var(--red)}
+
+/* 배지 */
+body.notion .badge{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  font-size:11px;font-weight:650;letter-spacing:-0.005em;line-height:1.35;white-space:nowrap;border:1px solid transparent;
+}
+body.notion .badge-ok{background:var(--green-bg);color:var(--green-ink);border-color:transparent}
+body.notion .badge-warn{background:var(--amber-bg);color:var(--amber-ink);border-color:var(--amber-line)}
+body.notion .badge-retired{background:var(--subtle);color:var(--ink-3);border-color:var(--line)}
+
+/* 대화 길이 선택 카드 */
+body.notion .length-field{border:0;padding:0;margin-left:0;margin-right:0;min-width:0}
+body.notion .length-field legend{padding:0;margin-bottom:8px;font-size:13px;font-weight:650;color:var(--ink);letter-spacing:-0.015em}
+body.notion .legend-sub{font-size:12px;font-weight:500;color:var(--ink-4)}
+body.notion .length-option{
+  align-items:center;gap:12px;min-height:56px;padding:11px 14px;
+  border:1px solid var(--line);border-radius:10px;background:#fff;
+  transition:border-color .12s,background .12s,box-shadow .12s;
+}
+body.notion .length-option + .length-option{margin-top:8px}
+body.notion .length-option:hover{border-color:var(--line-2);background:#FCFCFB}
+body.notion .length-option:has(input:checked){border-color:rgba(15,23,42,.22);background:#FAFAF9;box-shadow:0 0 0 3px rgba(15,23,42,.05)}
+body.notion .length-option input[type="radio"]{flex:none;margin:0;width:18px;height:18px;accent-color:#18181B}
+body.notion .len-title{font-size:13px;font-weight:650;color:var(--ink);letter-spacing:-0.015em;line-height:1.4}
+body.notion .len-desc{font-size:11.5px;font-weight:500;color:var(--ink-4);line-height:1.45}
+
+body.notion .easy-preview{
+  margin-top:14px;padding:12px 14px;border-radius:10px;
+  border:1px solid var(--line);background:var(--subtle);color:var(--ink-2);
+  font-size:12.5px;font-weight:600;line-height:1.55;font-variant-numeric:tabular-nums;
+}
+body.notion .btn-secondary{
+  appearance:none;display:block;width:100%;margin-top:10px;min-height:44px;padding:0 16px;
+  border:1px solid var(--line-2);border-radius:10px;background:#fff;color:var(--ink);
+  font-size:13px;font-weight:650;letter-spacing:-0.015em;
+  transition:background .12s,border-color .12s;
+}
+body.notion .btn-secondary:hover:not([disabled]){background:var(--subtle)}
+body.notion .btn-secondary[disabled]{border-color:var(--line);color:var(--ink-4);background:var(--subtle)}
+body.notion .assumption-note{margin-top:8px;font-size:12px;line-height:1.55;color:var(--ink-4)}
+
+/* Short 구간 고지 · 토큰 가이드 */
+body.notion .assumption-banner{
+  margin-top:16px;padding:12px 14px;border-radius:10px;
+  border:1px solid var(--line);background:#F7F7F5;color:var(--ink-2);
+  font-size:12.5px;line-height:1.6;
+}
+body.notion .assumption-banner strong{display:block;margin-bottom:2px;font-size:13px;font-weight:680;color:var(--ink)}
+body.notion .token-guide{
+  margin-top:14px;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;
+}
+body.notion .token-guide summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:44px;padding:11px 14px;font-size:12.5px;font-weight:650;color:var(--ink);
+}
+body.notion .token-guide summary::-webkit-details-marker{display:none}
+body.notion .token-guide summary::after{content:"+";color:var(--ink-4);font-size:16px;font-weight:600;flex:none;line-height:1}
+body.notion .token-guide[open] summary::after{content:"−"}
+body.notion .token-guide-body{padding:0 14px 12px;font-size:12px;line-height:1.65;color:var(--ink-3)}
+body.notion .token-guide-body ul{padding-left:16px;margin-top:4px;display:flex;flex-direction:column;gap:4px}
+body.notion .token-guide-body a{font-weight:600;color:var(--accent-ink);word-break:break-word}
+body.notion .token-guide-note{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line-2);color:var(--ink-3)}
+
+/* 기준일 단가 토글 */
+body.notion .basis-toggle{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#F4F4F5;font-size:12px}
+body.notion .basis-title{display:block;margin-bottom:6px;font-size:12px;font-weight:650;color:var(--ink)}
+body.notion .basis-btns{gap:6px}
+body.notion .basis-btn{
+  appearance:none;min-height:44px;padding:8px 6px;border:1px solid var(--line-2);border-radius:8px;
+  background:#fff;color:var(--ink-2);font-size:12px;font-weight:650;line-height:1.3;
+}
+body.notion .basis-btn small{display:block;margin-top:2px;font-size:11px;font-weight:500;color:var(--ink-4);font-variant-numeric:tabular-nums}
+body.notion .basis-btn.active,body.notion .basis-btn[aria-pressed="true"]{background:#18181B;border-color:#18181B;color:#fff;box-shadow:none}
+body.notion .basis-btn.active small,body.notion .basis-btn[aria-pressed="true"] small{color:#D4D4D8}
+body.notion .basis-note{margin-top:6px;font-size:11.5px;color:var(--ink-3);line-height:1.5}
+body.notion .basis-flag{display:block;margin-top:2px;font-size:11px;font-weight:600;color:var(--ink-2)}
+
+/* ---------- 결과 패널 ---------- */
+body.notion .result-error{padding:12px 14px;border-radius:10px;border:1px solid var(--red-line);background:var(--red-bg);color:var(--red);font-size:12.5px;font-weight:600}
+body.notion .verdict{
+  border:0;background:none;padding:0;border-radius:0;color:var(--ink);
+  font-size:19px;font-weight:760;letter-spacing:-0.028em;line-height:1.42;
+}
+body.notion .verdict.excluded{
+  padding:12px 14px;border-radius:10px;border:1px solid var(--amber-line);background:var(--amber-bg);
+  color:var(--amber-ink);font-size:13px;font-weight:650;letter-spacing:-0.015em;line-height:1.55;
+}
+body.notion .verdict-note{margin-top:6px;font-size:12.5px;line-height:1.55;color:var(--ink-4)}
+body.notion .figures{gap:10px;margin-top:16px}
+body.notion .figure{
+  padding:14px;border-radius:12px;background:var(--subtle);border:1px solid rgba(15,23,42,.05);min-width:0;
+}
+body.notion .figure.highlight{background:#F1F1F4;border-color:rgba(15,23,42,.14)}
+body.notion .figure dt{font-size:11.5px;font-weight:600;color:var(--ink-3);line-height:1.45;letter-spacing:-0.01em}
+body.notion .figure dd{margin-top:6px;font-size:19px;font-weight:760;letter-spacing:-0.025em;color:var(--ink);line-height:1.25;font-variant-numeric:tabular-nums}
+body.notion .figure .sub{display:block;margin-top:2px;font-size:11.5px;font-weight:550;color:var(--ink-4);line-height:1.45;font-variant-numeric:tabular-nums}
+body.notion .figure.highlight dt{color:var(--ink-3)}
+body.notion .figure.highlight dd{color:var(--ink)}
+body.notion .figure.highlight .sub{color:var(--ink-3)}
+body.notion .figures.is-reference .figure,
+body.notion .figures.is-reference .figure.highlight{background:var(--subtle);border:1px dashed var(--line-2)}
+body.notion .figures.is-reference .figure dd{color:var(--ink-4)}
+body.notion .figures.is-reference .figure .sub{color:var(--amber-ink)}
+body.notion .breakeven{margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+body.notion .breakeven dt{font-size:12px;font-weight:600;color:var(--ink-3);line-height:1.5}
+body.notion .breakeven dd{margin-top:3px;font-size:16px;font-weight:750;letter-spacing:-0.02em;color:var(--ink)}
+body.notion .breakeven .be-detail{margin-top:5px;font-size:12px;line-height:1.55;color:var(--ink-3)}
+body.notion .breakeven .be-hint{margin-top:5px;font-size:12px;font-weight:650;color:var(--ink-2);line-height:1.55}
+body.notion .result-badges{margin-top:12px;gap:6px;font-size:12px;color:var(--amber-ink)}
+body.notion .result-badges .row{gap:6px}
+body.notion .result-sources{margin-top:12px;font-size:11.5px;line-height:1.55;color:var(--ink-3);gap:3px}
+body.notion .result-sources a{font-weight:600;color:var(--accent-ink)}
+
+body.notion .notice{
+  margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--subtle);
+}
+body.notion .notice h3{margin-bottom:8px;font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:-0.015em}
+body.notion .notice ul{padding-left:15px;color:var(--ink-2);font-size:12px;line-height:1.62}
+body.notion .notice li + li{margin-top:5px}
+body.notion .notice li::marker{color:var(--ink-4)}
+
+body.notion .embed-box{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+body.notion .embed-box .embed-head strong{font-size:12.5px;font-weight:650;color:var(--ink)}
+body.notion .embed-box .embed-more{font-size:11.5px;font-weight:600;color:var(--accent-ink);text-decoration:none}
+body.notion .embed-box .embed-desc{margin:2px 0 8px;font-size:11.5px;line-height:1.5;color:var(--ink-4)}
+body.notion .embed-box .embed-code{
+  display:block;max-width:100%;margin:0 0 8px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--subtle);
+  color:var(--ink-2);font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;font-size:11.5px;line-height:1.55;
+  overflow-x:auto;overflow-y:hidden;white-space:pre;word-break:normal;overflow-wrap:normal;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+}
+body.notion .embed-box .btn-secondary.embed-copy{margin-top:0;min-height:40px;font-size:12.5px}
+body.notion .embed-box .embed-status{margin-top:6px;font-size:11.5px;font-weight:600;color:var(--green-ink)}
+
+/* ---------- 모델별 단가 비교표 (섹션 + 카드 표) ---------- */
+body.notion .panel.table-panel{margin-top:44px;padding:0;background:transparent;border:0;box-shadow:none}
+/* 긴 나열 접어두기: 모델별 단가 비교표 + 구독 플랜 표 */
+body.notion .ts-fold > summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:56px;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-card);
+  transition:background .12s;
+}
+body.notion .ts-fold > summary:hover{background:#FAFAF9}
+body.notion .ts-fold > summary::-webkit-details-marker{display:none}
+body.notion .ts-fold > summary h2{font-size:20px;font-weight:760;letter-spacing:-0.03em;line-height:1.3;margin:0}
+body.notion .ts-fold-hint{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink-3);white-space:nowrap;flex:none}
+body.notion .ts-fold-hint::after{content:"+";font-size:17px;font-weight:600;color:var(--ink-4);line-height:1}
+body.notion .ts-fold[open] > summary{margin-bottom:16px}
+body.notion .ts-fold[open] > summary .ts-fold-hint::after{content:"−"}
+body.notion .table-panel > h2{font-size:20px;font-weight:760;letter-spacing:-0.03em;line-height:1.3;margin-bottom:4px}
+/* 단가 셀 소수점 자리 정렬: 정수부 오른쪽 · 소수부 왼쪽 (tabular-nums 고정폭) */
+body.notion table.price-table td.num .dec{display:inline-flex;align-items:baseline;justify-content:flex-end}
+body.notion table.price-table td.num .dec-i{display:inline-block;min-width:4ch;text-align:right}
+body.notion table.price-table td.num .dec-f{display:inline-block;min-width:5ch;text-align:left}
+body.notion .table-wrap{
+  width:100%;margin-bottom:18px;background:#fff;border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow-card);overflow-x:auto;
+}
+body.notion table.price-table{font-size:12.5px;min-width:980px}
+body.notion table.price-table caption{
+  padding:13px 20px;border-bottom:1px solid var(--line);text-align:left;
+  font-size:12.5px;font-weight:500;color:var(--ink-4);letter-spacing:-0.01em;
+}
+body.notion table.price-table th{
+  padding:10px 14px;background:var(--subtle);border-bottom:1px solid var(--line);
+  text-align:left;font-size:11.5px;font-weight:650;color:var(--ink-3);letter-spacing:-0.005em;white-space:nowrap;
+}
+body.notion table.price-table th:first-child,
+body.notion table.price-table td:first-child{padding-left:20px}
+body.notion table.price-table th:last-child,
+body.notion table.price-table td:last-child{padding-right:20px}
+body.notion table.price-table td{
+  padding:11px 14px;border-top:1px solid rgba(15,23,42,.05);border-bottom:0;
+  font-size:12.5px;font-weight:550;color:var(--ink-2);white-space:nowrap;letter-spacing:-0.01em;
+}
+body.notion table.price-table td.cell-model{white-space:normal}
+body.notion table.price-table tbody tr:first-child td{border-top:0}
+body.notion table.price-table tbody tr:hover{background:#FAFAF9}
+body.notion table.price-table tbody tr.is-invalid td{background:#FFFDF5}
+body.notion table.price-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+body.notion .model-cell .model-name{display:block;font-weight:700;color:var(--ink);letter-spacing:-0.01em}
+body.notion .model-cell .model-meta{display:block;margin-top:1px;font-size:11px;color:var(--ink-4)}
+body.notion .model-cell .model-note-flag{display:block;margin-top:3px;font-size:11px;font-weight:600;color:var(--amber-ink)}
+body.notion .reason-text{margin-top:4px;font-size:11px;color:var(--amber-ink);line-height:1.4}
+body.notion .cache-na{color:var(--ink-4);font-size:11.5px}
+body.notion .source-link{font-weight:600;color:var(--accent-ink);text-decoration:underline;text-decoration-color:rgba(55,48,163,.35);text-underline-offset:2px}
+body.notion .sub-table-title{margin:26px 0 10px;font-size:16px;font-weight:730;letter-spacing:-0.02em;color:var(--ink)}
+
+/* ---------- FAQ (한 장의 카드 + 행 구분선) ---------- */
+body.notion .faq{margin-top:44px}
+body.notion .faq h2{margin-bottom:14px;font-size:20px;font-weight:760;letter-spacing:-0.03em;line-height:1.3}
+body.notion .faq-list{
+  display:block;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-card);overflow:hidden;
+}
+body.notion .faq details{padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+body.notion .faq details + details{border-top:1px solid var(--line)}
+body.notion .faq summary{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  min-height:52px;padding:16px 20px;font-size:14px;font-weight:650;letter-spacing:-0.015em;color:var(--ink);
+  transition:background .12s;
+}
+body.notion .faq summary:hover{background:#FAFAF9}
+body.notion .faq summary::after{content:"+";color:var(--ink-4);font-size:16px;font-weight:600;flex:none;line-height:1}
+body.notion .faq details[open] summary::after{content:"−"}
+body.notion .faq details p{margin:0;padding:0 20px 18px;max-width:960px;font-size:13px;line-height:1.72;color:var(--ink-2)}
+
+/* ---------- 자료팩 CTA ---------- */
+body.notion .pack-panel{
+  margin-top:44px;padding:30px 20px;text-align:center;
+  border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow-card);
+}
+body.notion .pack-panel h2{margin-bottom:8px;font-size:20px;font-weight:760;letter-spacing:-0.03em;line-height:1.3}
+body.notion .pack-panel .pack-desc{max-width:52ch;margin:0 auto;font-size:13.5px;line-height:1.65;color:var(--ink-3)}
+body.notion .btn-primary{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;
+  margin-top:16px;min-height:44px;padding:0 18px;border:0;border-radius:10px;
+  background:#18181B;color:#fff;font-size:13px;font-weight:650;letter-spacing:-0.015em;
+  box-shadow:0 1px 2px rgba(15,23,42,.12);transition:background .12s;
+}
+body.notion .btn-primary:hover{background:#2B2B30;filter:none;transform:none}
+body.notion .btn-primary:active{transform:none}
+body.notion .btn-primary[disabled]{background:var(--subtle);color:var(--ink-4);box-shadow:none}
+body.notion .pack-thanks{
+  margin:12px auto 0;max-width:48ch;padding:10px 12px;border-radius:10px;
+  border:1px solid var(--green-line);background:var(--green-bg);color:var(--green-ink);
+  font-size:12.5px;font-weight:650;
+}
+body.notion .pack-sub{margin-top:10px;font-size:12px;color:var(--ink-4)}
+
+/* ---------- 슬림 푸터 ---------- */
+body.notion .site-footer{
+  margin-top:76px;padding:36px 0 44px;border-top:1px solid var(--line);
+  text-align:center;color:var(--ink-3);font-size:13px;
+}
+body.notion .site-footer .wrap{display:flex;flex-direction:column;align-items:center;gap:0}
+body.notion .footer-nav{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 10px;
+  font-size:13px;font-weight:550;color:var(--ink-3);
+}
+body.notion .footer-nav a{
+  display:inline-flex;align-items:center;min-height:44px;border-radius:6px;
+  color:var(--ink-3);text-decoration:none;transition:color .12s;
+}
+body.notion .footer-nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+body.notion .footer-nav .sep{color:#C4C4CC}
+body.notion .footer-meta{margin-top:8px;max-width:760px;font-size:12px;line-height:1.6;color:var(--ink-4)}
+body.notion .footer-meta strong{color:var(--ink-3);font-weight:600}
+body.notion .site-footer .hub-link{
+  display:inline-flex;align-items:center;align-self:center;min-height:44px;margin-top:8px;
+  color:var(--accent-ink);font-size:12.5px;font-weight:650;text-decoration:none;
+}
+body.notion .site-footer .hub-link:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- 반응형 ---------- */
+@media (min-width:1024px){
+  body.notion .calc-grid{grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:24px}
+  body.notion .result-panel{
+    position:sticky;top:84px;max-height:calc(100vh - 104px);
+    overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#D4D4D8 transparent;
+  }
+  body.notion .result-panel::-webkit-scrollbar{width:8px}
+  body.notion .result-panel::-webkit-scrollbar-thumb{background:#D4D4D8;border:2px solid #fff;border-radius:4px}
+  body.notion .result-panel::-webkit-scrollbar-track{background:transparent}
+}
+@media (max-width:760px){
+  body.notion .table-wrap{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+  body.notion table.price-table{min-width:0}
+  body.notion table.price-table caption{padding:0 0 8px;border-bottom:0}
+  body.notion table.price-table tr{border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:none}
+  body.notion table.price-table td::before{color:var(--ink-3);font-weight:600}
+}
+@media (max-width:720px){
+  body.notion .wrap{padding:0 16px}
+  body.notion .topbar{height:auto}
+  body.notion .topbar-in{flex-wrap:wrap;height:auto;min-height:56px;padding:8px 16px;gap:6px;row-gap:6px}
+  body.notion .nav-menu{position:fixed;left:16px;right:16px;top:var(--ts-nav-top,94px);min-width:0;width:auto;max-height:calc(100vh - 106px);overflow-y:auto}
+  /* iOS 자동 줌 방지: 입력 필드 16px */
+  body.notion input[type="text"],body.notion input[type="number"],body.notion select{font-size:16px}
+  body.notion .data-badge{flex:1 0 100%;order:5;height:auto;min-height:28px;padding:5px 10px;font-size:11.5px;white-space:normal;line-height:1.45}
+  body.notion .hero{padding:32px 0 4px}
+  body.notion h1{font-size:28px}
+  body.notion .lede{font-size:15px}
+  body.notion .panel{padding:16px 16px 18px}
+  body.notion .inputs-panel > h2,
+  body.notion .result-panel > h2{margin:-16px -16px 14px;padding:14px 16px 12px;font-size:15px}
+  body.notion .figures{grid-template-columns:1fr}
+  body.notion .figure dd{white-space:normal}
+  body.notion .faq summary{padding:14px 16px}
+  body.notion .faq details p{padding:0 16px 16px}
+  body.notion .table-panel > h2,
+  body.notion .ts-fold > summary h2,
+  body.notion .faq h2{font-size:18px}
+}
+  </style>
 </head>
-<body>
+<body class="notion">
   <a class="skip-link" href="#main">본문 바로가기</a>
 
-  <header class="site-header">
-    <div class="wrap">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">₩</span>
-        <span class="brand-name">LLM API 요금 계산기</span>
-      </div>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="https://tools-123.pages.dev/" aria-label="tools-123 홈">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="3" width="18" height="18"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+        </span>
+        <span class="brand-name">tools-123</span>
+      </a>
+      <span class="topbar-div" aria-hidden="true"></span>
+      <details class="nav-dd">
+        <summary class="nav-btn">
+          계산기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <ul class="nav-menu" id="ts-calc-nav">
+          <li><a href="https://llm-cost-calculator-9bv.pages.dev/" aria-current="page"><span class="nav-no">01</span><span class="nav-name">LLM API 요금 계산기</span></a></li>
+          <li><a href="https://pass-calendar.pages.dev/"><span class="nav-no">02</span><span class="nav-name">횟수권 달력 비교기</span></a></li>
+          <li><a href="https://pet-food-calc-18c.pages.dev/"><span class="nav-no">03</span><span class="nav-name">반려동물 사료·간식 계산기</span></a></li>
+          <li><a href="https://whisky-return-calc.pages.dev/"><span class="nav-no">04</span><span class="nav-name">위스키 귀국 계산기</span></a></li>
+          <li><a href="https://appstore-net-calc.pages.dev/"><span class="nav-no">05</span><span class="nav-name">앱스토어·구글플레이 예상 정산액 계산기</span></a></li>
+          <li><a href="https://webtoon-credit-calc.pages.dev/"><span class="nav-no">06</span><span class="nav-name">웹툰 제작비 세액공제 계산기</span></a></li>
+          <li><a href="https://direct-import-basket-calc.pages.dev/"><span class="nav-no">07</span><span class="nav-name">해외직구 장바구니 통관 판정기</span></a></li>
+          <li><a href="https://mor-migration-calc.pages.dev/"><span class="nav-no">08</span><span class="nav-name">한국 MoR 이주·실수령 판정기</span></a></li>
+          <li><a href="https://tools-123.pages.dev/"><span class="nav-no">ALL</span><span class="nav-name">전체 계산기 · tools-123</span></a></li>
+        </ul>
+      </details>
+      <span class="topbar-spacer"></span>
       <p class="data-badge" id="dataBadge">가격 기준일 확인 중…</p>
     </div>
   </header>
@@ -65,8 +678,8 @@
         <h2 id="inputTitle">1. 사용량 입력</h2>
 
         <div class="mode-tabs" role="tablist" aria-label="사용량 입력 방식">
-          <button type="button" class="mode-tab active" id="tabEasy" role="tab" aria-selected="true" aria-controls="panelEasy">💬 대화량으로 계산 (쉬운 모드)</button>
-          <button type="button" class="mode-tab" id="tabTokens" role="tab" aria-selected="false" aria-controls="panelTokens" tabindex="-1">🔢 토큰 직접 입력</button>
+          <button type="button" class="mode-tab active" id="tabEasy" role="tab" aria-selected="true" aria-controls="panelEasy">대화량으로 계산 (쉬운 모드)</button>
+          <button type="button" class="mode-tab" id="tabTokens" role="tab" aria-selected="false" aria-controls="panelTokens" tabindex="-1">토큰 직접 입력</button>
         </div>
 
         <!-- 쉬운 모드: 대화량으로 계산 -->
@@ -263,9 +876,12 @@
       </section>
     </div>
 
-    <!-- ===== 모델별 비교표 ===== -->
-    <section class="panel table-panel" id="compareSection" aria-labelledby="compareTitle">
-      <h2 id="compareTitle">모델별 단가 비교표</h2>
+    <!-- ===== 모델별 비교표 (긴 나열 → <details> 접어두기 · 검색/SEO용 DOM 텍스트는 그대로) ===== -->
+    <details class="panel table-panel ts-fold" id="compareSection" aria-labelledby="compareTitle">
+      <summary class="ts-fold-summary">
+        <h2 id="compareTitle">모델별 단가 비교표</h2>
+        <span class="ts-fold-hint">펼쳐 보기</span>
+      </summary>
       <p class="section-sub">공식 가격표 기준 표준 구간(짧은 컨텍스트), 1M 토큰당 단가입니다. 캐시 단가는 참고용이며 계산에는 넣지 않습니다.</p>
       <div class="table-wrap">
         <table class="price-table" id="priceTable">
@@ -304,7 +920,7 @@
           <tbody id="planTableBody"></tbody>
         </table>
       </div>
-    </section>
+    </details>
 
     <!-- ===== FAQ ===== -->
     <section class="faq" aria-labelledby="faqTitle">
@@ -345,15 +961,18 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <span><strong id="footerBasis">가격 기준: 확인 중</strong></span>
-      <span>구독과 API는 별도 청구 상품이며, 기능·한도·사용량이 같다고 가정한 단순 가격 비교입니다. 텍스트 일반 과금 기준입니다.</span>
-      <span>표시된 가격은 공식 출처의 미국 달러(USD) 정가 기준이며 실제 청구액과 다를 수 있습니다.</span>
-      <nav class="foot-links" aria-label="사이트 안내">
+      <nav class="footer-nav" aria-label="사이트 안내">
         <a href="./tables/token-cost-matrix/">토큰별 비용표</a>
+        <span class="sep" aria-hidden="true">·</span>
         <a href="./embed/">임베드</a>
+        <span class="sep" aria-hidden="true">·</span>
         <a href="./changelog/">변경 이력</a>
+        <span class="sep" aria-hidden="true">·</span>
         <a href="./privacy">개인정보처리방침</a>
       </nav>
+      <p class="footer-meta"><strong id="footerBasis">가격 기준: 확인 중</strong> · 구독과 API는 별도 청구 상품이며, 기능·한도·사용량이 같다고 가정한 단순 가격 비교입니다. 텍스트 일반 과금 기준입니다.</p>
+      <p class="footer-meta">표시된 가격은 공식 출처의 미국 달러(USD) 정가 기준이며 실제 청구액과 다를 수 있습니다.</p>
+      <p class="footer-meta">tools-123 · 무료 계산기 1~8 · 로그인 없음 · 입력한 값은 이 기기에만 남습니다 · 업데이트 2026-12-31</p>
       <a class="hub-link" href="https://tools-123.pages.dev" target="_blank" rel="noopener noreferrer">다른 계산기 보기</a>
     </div>
   </footer>
@@ -383,6 +1002,50 @@
         navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
       } else { fallback(); }
     });
+  })();
+  </script>
+  <script id="ts-yellow-fix">
+  (function () {
+    'use strict';
+    // 1) 단가 표 소수점 자리 정렬 — 표시 문자는 그대로 두고 정수부/소수부 span으로만 나눈다.
+    function splitNumCell(td) {
+      if (td.getAttribute('data-dec') === '1' || td.children.length) return;
+      var t = (td.textContent || '').trim();
+      var m = /^([$₩][\d,]+)(\.\d+)?$/.exec(t);
+      if (!m) return;
+      td.setAttribute('data-dec', '1');
+      td.textContent = '';
+      var w = document.createElement('span'); w.className = 'dec';
+      var i = document.createElement('span'); i.className = 'dec-i'; i.textContent = m[1];
+      var f = document.createElement('span'); f.className = 'dec-f'; f.textContent = m[2] || '';
+      w.appendChild(i); w.appendChild(f); td.appendChild(w);
+    }
+    function runDecimal() {
+      var cells = document.querySelectorAll('#priceTableBody td.num, #planTableBody td.num');
+      for (var i = 0; i < cells.length; i++) splitNumCell(cells[i]);
+    }
+    // 2) 모바일에서 상단바가 2줄로 접혀도 드롭다운이 상단바 아래에서 열리게.
+    function placeMenu() {
+      var dd = document.querySelector('.nav-dd'); var bar = document.querySelector('header.topbar');
+      if (!dd || !bar) return;
+      if (window.innerWidth <= 720) {
+        var b = bar.getBoundingClientRect();
+        document.documentElement.style.setProperty('--ts-nav-top', Math.max(0, Math.round(b.bottom + 6)) + 'px');
+      } else {
+        document.documentElement.style.removeProperty('--ts-nav-top');
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function () { runDecimal(); placeMenu(); });
+    if (window.MutationObserver) {
+      var mo = new MutationObserver(runDecimal);
+      var pt = document.getElementById('priceTableBody'); var pl = document.getElementById('planTableBody');
+      if (pt) mo.observe(pt, { childList: true });
+      if (pl) mo.observe(pl, { childList: true });
+    }
+    var dd0 = document.querySelector('.nav-dd');
+    if (dd0) dd0.addEventListener('toggle', placeMenu);
+    window.addEventListener('resize', placeMenu);
+    window.addEventListener('scroll', function () { if (dd0 && dd0.open) placeMenu(); }, { passive: true });
   })();
   </script>
 </body>
