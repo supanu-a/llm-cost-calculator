@@ -51,7 +51,7 @@
 ## v2-13에서 달라진 것 (검증일 2026-12-30 갱신)
 - 가격 재검증(2026-12-30 06:10 KST 공식 스냅샷 33 URL HTTP 200 · 23/23 변동 0건) 결과로 `prices.json`의 `verifiedDateDefault` 1곳 + `verifiedAt` 23곳 + ChatGPT 메모 3곳 = 27줄의 날짜만 `2026-12-24` → `2026-12-30`으로 올렸다. **가격값 변경 0줄.** 유효기간은 2027-01-06까지(2027-01-07부터 '재확인 필요').
 - 동반 갱신: `index.html` 검증 배지, 정적 서브페이지 12장의 검증일·다음 재확인일(2026-12-31 → 2027-01-06, Gemini 3.8 Flash 특가 종료일 2026-12-31은 그대로), `changelog` 2026-12-30 행 추가, `tests/verify.py` 기대값, `CLAUDE.md` 7일 규칙 설명.
-- `CACHE_NAME`·`SW_CACHE_HINT` = `llm-calc-v2-13`.
+- `CACHE_NAME`·`SW_CACHE_HINT` = `llm-calc-v2-14`.
 
 ## 파일 구성
 

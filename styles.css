@@ -700,7 +700,7 @@ table.price-table tbody tr.is-invalid td {
 .model-cell .model-note-flag {
   display: inline-block;
   margin-top: 3px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--amber-ink);
 }
@@ -713,7 +713,7 @@ table.price-table tbody tr.is-invalid td {
 .reason-text {
   display: block;
   margin-top: 4px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--amber-ink);
   line-height: 1.4;
 }
@@ -890,7 +890,7 @@ table.price-table tbody tr.is-invalid td {
   appearance: none;
   border: 0;
   margin-top: 16px;
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
   color: #fff;
   font-weight: 800;
   font-size: 1rem;
@@ -1240,7 +1240,7 @@ input[type="number"][aria-invalid="true"] {
 .basis-btn small {
   display: block;
   margin-top: 2px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -1265,7 +1265,7 @@ input[type="number"][aria-invalid="true"] {
 .basis-flag {
   display: block;
   margin-top: 2px;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--blue-dark);
 }
@@ -1394,7 +1394,7 @@ input[type="number"][aria-invalid="true"] {
   background: var(--surface);
   color: var(--ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   line-height: 1.55;
   overflow-wrap: anywhere;
   word-break: break-all;
