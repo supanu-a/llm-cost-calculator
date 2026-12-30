@@ -6,7 +6,7 @@
 - 라이브(대표 주소, Cloudflare Pages): https://llm-cost-calculator-9bv.pages.dev/
 - 병존 주소(GitHub Pages): https://supanu-a.github.io/llm-cost-calculator/ — 그대로 서비스하며 `canonical`은 대표 주소를 가리킵니다.
 - 저장소: `supanu-a/llm-cost-calculator` (공개, GitHub Pages 활성 — **배포 원본: `gh-pages` 브랜치**, `main`과 항상 동일)
-- 데이터 기준일: **2026-12-24** (`prices.json`의 `verifiedDateDefault`, 모델별 `verifiedAt`)
+- 데이터 기준일: **2026-12-30** (`prices.json`의 `verifiedDateDefault`, 모델별 `verifiedAt`)
 
 ## v2에서 새로 추가된 것
 
@@ -48,6 +48,11 @@
 - 테스트: `verify.py` 20/20(⑳ Numsmith 추가) · `prices-data-test.js` 475/475 PASS.
 - 2026-12-29 Dots 보완(작업 브랜치 `audit/dots-polish-2026-12-29`): 요약표 3장에 `<caption>`·`scope="row"`/`scope="col"`·100M 총량 안내 1문장, `/embed/widget/`은 `_headers`의 `X-Robots-Tag: noindex`로 색인 제외하고 sitemap에서 뺐다(13 URL). 앱 셸 무변경이라 `CACHE_NAME`은 `llm-calc-v2-12` 유지.
 
+## v2-13에서 달라진 것 (검증일 2026-12-30 갱신)
+- 가격 재검증(2026-12-30 06:10 KST 공식 스냅샷 33 URL HTTP 200 · 23/23 변동 0건) 결과로 `prices.json`의 `verifiedDateDefault` 1곳 + `verifiedAt` 23곳 + ChatGPT 메모 3곳 = 27줄의 날짜만 `2026-12-24` → `2026-12-30`으로 올렸다. **가격값 변경 0줄.** 유효기간은 2027-01-06까지(2027-01-07부터 '재확인 필요').
+- 동반 갱신: `index.html` 검증 배지, 정적 서브페이지 12장의 검증일·다음 재확인일(2026-12-31 → 2027-01-06, Gemini 3.8 Flash 특가 종료일 2026-12-31은 그대로), `changelog` 2026-12-30 행 추가, `tests/verify.py` 기대값, `CLAUDE.md` 7일 규칙 설명.
+- `CACHE_NAME`·`SW_CACHE_HINT` = `llm-calc-v2-13`.
+
 ## 파일 구성
 
 | 파일 | 설명 |
@@ -55,7 +60,7 @@
 | `index.html` | 정적 페이지 (SEO·PWA 메타, 쉬운 모드/토큰 탭, 입력/결과/비교표/FAQ/자료팩 관심 클릭) |
 | `styles.css` | 화이트·슬레이트·블루 핀테크/개발자 툴 스타일. 모바일 우선(390px 가로 스크롤 없음), 980px 이상 2컬럼 |
 | `app.js` | 파싱·검증·계산·렌더링, 쉬운 모드 환산, 기준일 단가 토글, 서비스 워커 등록, GA4 이벤트 훅, 테스트용 `window.LLMCalc` API |
-| `prices.json` | 가격 데이터 (API 13개 모델 + 구독 10개 플랜, 2026-12-24 기준 · `gemini-3.8-flash`에 `datePricing` 2구간) |
+| `prices.json` | 가격 데이터 (API 13개 모델 + 구독 10개 플랜, 2026-12-30 기준 · `gemini-3.8-flash`에 `datePricing` 2구간) |
 | `manifest.json` | PWA 매니페스트 (한국어 이름 `LLM API 요금 계산기`, 짧은 이름 `LLM 계산기`, 테마 `#2563eb`, 배경 `#ffffff`) |
 | `sw.js` | 서비스 워커 — 앱 셸·아이콘 캐시 우선, `prices.json`은 네트워크 우선(실패 시에만 캐시 폴백) |
 | `icons/` | `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png`, `apple-touch-icon.png`(180×180) |
@@ -100,7 +105,7 @@ PRICES_TODAY=2026-12-30 node tests/prices-data-test.js   # 기준 '오늘' 고�
 ```
 
 - 가격값을 바꿀 때는 공식 페이지를 다시 확인한 뒤 `prices.json`과 테스트의 값 고정표(`PINNED_API`·`PINNED_SUB`)를 함께 바꿔야 통과합니다.
-- 점검 기록: `docs/audit-2026-12-24.md`
+- 점검 기록: `docs/audit-2026-12-24.md`, `docs/audit-2026-12-30.md`
 
 - 테스트 날짜는 `?today=YYYY-MM-DD` 쿼리 또는 `window.LLMCalc.setToday('YYYY-MM-DD')`로 고정할 수 있습니다(기본은 Asia/Seoul 오늘).
 - v2 테스트(⑫~⑰): 쉬운 모드 환산 정확도·탭 전환·미세 조정 넘기기 / 토큰 확인 가이드 렌더링·FAQ 연결 / Gemini 3.8 Flash 기준일 토글 / 팀 검수 4건 문구 / PWA manifest·아이콘·서비스 워커 등록 오류 0·`_headers` / v2 UI 모바일 390·데스크톱 1280 가로 스크롤 0.
@@ -190,7 +195,7 @@ PRICES_TODAY=2026-12-30 node tests/prices-data-test.js   # 기준 '오늘' 고�
 
 - `datePricing`이 있는 모델은 선택 시 **기준일 단가 토글**이 나타납니다. `state.priceBasis = 'auto'`면 오늘 날짜(`?today=` 기준)로 `until`/`from`에 맞는 구간이 자동 선택됩니다.
 - `note`가 있는 모델은 선택 시 선택 상자 아래 노란 메모 상자에 눈에 띄게 표시됩니다(예: `gemini-3.8-flash`).
-- 현재 `status: "unverified"`인 항목은 없습니다(API 13 + 구독 10 = 23/23 검증, 2026-12-24).
+- 현재 `status: "unverified"`인 항목은 없습니다(API 13 + 구독 10 = 23/23 검증, 2026-12-30).
 
 ### 운영 규칙 (가격 갱신)
 

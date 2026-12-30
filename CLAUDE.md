@@ -6,7 +6,7 @@
 
 ## 배포 순서
 1. 변경 → 로컬 확인: `python3 -m http.server 8000` → `http://127.0.0.1:8000/`
-2. 앱 셸(`index.html`·`app.js`·`styles.css`·`sw.js`)을 바꿨으면 `sw.js`의 `CACHE_NAME`과 `app.js`의 `SW_CACHE_HINT`를 함께 올린다(현재 `llm-calc-v2-12`). `activate`는 `llm-calc-` 접두사 캐시만 지운다. 페이지 이동 오프라인 폴백은 문서별 캐시 → 앱 셸(`/`) → 미캐시 문서에는 오프라인 안내(503)다.
+2. 앱 셸(`index.html`·`app.js`·`styles.css`·`sw.js`)을 바꿨으면 `sw.js`의 `CACHE_NAME`과 `app.js`의 `SW_CACHE_HINT`를 함께 올린다(현재 `llm-calc-v2-13`). `activate`는 `llm-calc-` 접두사 캐시만 지운다. 페이지 이동 오프라인 폴백은 문서별 캐시 → 앱 셸(`/`) → 미캐시 문서에는 오프라인 안내(503)다.
 3. `docs/decisions.md` 버전 이력 한 줄 추가 → 커밋
 4. `bash ops/deploy.sh` (verify 통과 → `main` push → 같은 커밋을 `gh-pages`에 push)
 5. 1~2분 뒤 `bash ops/verify_live.sh`
@@ -18,7 +18,7 @@
 
 ## 금지 사항
 - `prices.json` 가격값(`input`·`output`·`cacheRead`·`monthlyPrice` 등) 임의 변경 금지. 바꿀 때는 공식 페이지를 다시 확인하고 `verifiedAt`과 테스트 고정표(`PINNED_API`·`PINNED_SUB`)를 함께 바꾼다.
-- 가격 검증일은 7일 유효. 2026-12-24 검증분은 2026-12-31부터 '재확인 필요'로 바뀌므로 그 전에 재검증(Gemini 3.8 Flash 특가도 12-31 종료).
+- 가격 검증일은 검증일+7일까지 유효(코드 판정은 `age > 7`, 즉 8일째부터 '재확인 필요'). 2026-12-30 검증분은 2027-01-06까지 유효하고 2027-01-07부터 '재확인 필요'로 바뀌므로 그 전에 재검증(Gemini 3.8 Flash 특가는 2026-12-31 종료, 2027-01-01부터 정상가 자동 전환).
 - canonical·og:url·sitemap·robots는 대표 주소 유지. GitHub Pages 사본은 삭제·리다이렉트하지 않는다.
 - 화면에 내부 파일명·버전·ID(`tier`·`modelId`·`planId`)·AI 티 나는 부연 설명을 노출하지 않는다.
 - `GA4_ID`는 현재 빈 값. 찬우님이 ID를 주기 전에는 넣지 않는다. 결제 연동 없음.

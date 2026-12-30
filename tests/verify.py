@@ -1319,9 +1319,9 @@ def t16(browser, c, shots):
         st = state(page)
         c.eq('서비스 워커 등록 성공', st['swRegistered'], True)
         c.eq('서비스 워커 등록 오류 없음', st['swError'], None)
-        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-12', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-12')
+        c.eq('앱 SW 캐시 힌트 = llm-calc-v2-13', page.evaluate('window.LLMCalc.constants.SW_CACHE_HINT'), 'llm-calc-v2-13')
         sw_txt = urllib.request.urlopen(BASE + '/sw.js', timeout=15).read().decode('utf-8')
-        c.contains('sw.js CACHE_NAME = llm-calc-v2-12', sw_txt, "const CACHE_NAME = 'llm-calc-v2-12';")
+        c.contains('sw.js CACHE_NAME = llm-calc-v2-13', sw_txt, "const CACHE_NAME = 'llm-calc-v2-13';")
         regs = page.evaluate("async () => (await navigator.serviceWorker.getRegistrations()).map(r => ({scope: r.scope, ok: !!(r.active || r.waiting || r.installing)}))")
         c.check('getRegistrations ≥ 1', len(regs) >= 1, regs)
         c.check('SW scope = 로컬 루트', any(r['scope'].rstrip('/') == BASE.rstrip('/') for r in regs), regs)
@@ -1338,7 +1338,7 @@ def t16(browser, c, shots):
         }""")
         urls = cache_info['urls']
         c.check('SW 캐시 생성', len(cache_info['keys']) >= 1, cache_info['keys'])
-        c.check('SW 캐시 이름 llm-calc-v2-12 포함', 'llm-calc-v2-12' in cache_info['keys'], cache_info['keys'])
+        c.check('SW 캐시 이름 llm-calc-v2-13 포함', 'llm-calc-v2-13' in cache_info['keys'], cache_info['keys'])
         for asset in ['/index.html', '/styles.css', '/app.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png']:
             c.check(f'사전 캐시에 {asset}', any(u.endswith(asset) for u in urls), urls)
         c.check('prices.json은 사전 캐시에 없음(네트워크 우선)', not any(u.endswith('/prices.json') for u in urls), urls)
@@ -1707,9 +1707,9 @@ def t20(browser, c, shots):
     try:
         # 1) 세 언어 요약표: 200 · canonical · hreflang · 표 13행 × 2 · 배지
         for path, lang, badge_txt, note_needle in [
-            ('tables/token-cost-matrix/', 'ko', '최종 확인 2026-12-24', '100M 열은 1M 단가의 100배로 환산한 총량이며'),
-            ('en/tables/token-cost-matrix/', 'en', 'Last verified 2026-12-24', 'The 100M column is 100× the 1M rate for total volume'),
-            ('ja/tables/token-cost-matrix/', 'ja', '最終確認 2026-12-24', '100M列は1M単価を100倍した総量換算で'),
+            ('tables/token-cost-matrix/', 'ko', '최종 확인 2026-12-30', '100M 열은 1M 단가의 100배로 환산한 총량이며'),
+            ('en/tables/token-cost-matrix/', 'en', 'Last verified 2026-12-30', 'The 100M column is 100× the 1M rate for total volume'),
+            ('ja/tables/token-cost-matrix/', 'ja', '最終確認 2026-12-30', '100M列は1M単価を100倍した総量換算で'),
         ]:
             r = page.request.get(f'{BASE}/{path}')
             body = r.text() if r.status == 200 else ''
@@ -1782,8 +1782,8 @@ def t20(browser, c, shots):
         page.goto(f'{BASE}/changelog/', wait_until='load')
         c.eq('/changelog/ canonical', page.get_attribute('link[rel="canonical"]', 'href'), CF_URL + 'changelog/')
         c.eq('changelog 출처 앵커', page.locator('#sources').count(), 1)
-        c.check('changelog 배지', '최종 확인 2026-12-24' in page.locator('.verify-badge').inner_text(), page.locator('.verify-badge').inner_text())
-        c.check('changelog 2026-12-24 검증 기록', '2026-12-24' in page.locator('table').inner_text() and '23건' in page.locator('main').inner_text(), 'rows')
+        c.check('changelog 배지', '최종 확인 2026-12-30' in page.locator('.verify-badge').inner_text(), page.locator('.verify-badge').inner_text())
+        c.check('changelog 2026-12-30 검증 기록', '2026-12-30' in page.locator('table').inner_text() and '23건' in page.locator('main').inner_text(), 'rows')
         c.check('changelog 공식 출처 링크', page.locator('#sources a').count() >= 5, page.locator('#sources a').count())
         c.check('changelog English summary', 'English summary' in page.locator('main').inner_text() and 'Last verified' in page.locator('main').inner_text(), 'en')
         shot(page, 'v2-11-changelog-390.png', shots, full_page=True)
@@ -1791,7 +1791,7 @@ def t20(browser, c, shots):
         # 5) index — 상단 검증 배지 + 결과 하단 Embed 버튼 + 푸터 링크
         page.goto(f'{BASE}/', wait_until='load')
         wait_ready(page)
-        c.check('index 검증 배지', '최종 확인 2026-12-24' in txt(page, '.verify-badge'), txt(page, '.verify-badge'))
+        c.check('index 검증 배지', '최종 확인 2026-12-30' in txt(page, '.verify-badge'), txt(page, '.verify-badge'))
         c.check('index 배지 출처·변경이력 링크', page.locator('.verify-badge a[href="./changelog/#sources"]').count() == 1 and page.locator('.verify-badge a[href="./changelog/"]').count() == 1, 'links')
         c.check('index 결과 하단 Embed 버튼', page.locator('#embedBox').count() == 1 and page.locator('#embedCopyBtn').count() == 1, 'embedBox')
         c.check('index Embed 코드 절대주소', 'https://llm-cost-calculator-9bv.pages.dev/embed/widget/' in page.locator('#embedCode').inner_text(), page.locator('#embedCode').inner_text()[:80])
