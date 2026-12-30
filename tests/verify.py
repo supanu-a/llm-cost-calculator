@@ -245,6 +245,13 @@ def txt(page, sel):
     return page.locator(sel).inner_text().strip()
 
 
+def trow(loc):
+    """비교표 행/셀 내용은 접어둔 <details> 안에서도 DOM 텍스트 그대로 읽는다 (textContent).
+    2026-12-31: 모델별 단가 비교표를 <details>로 접어두면서 inner_text가 빈 문자열이 되어
+    표 내용 단언은 textContent로 읽는다 — 단언 기대값·계약은 그대로."""
+    return (loc.text_content() or '').strip()
+
+
 def shot(page, name, shots, full_page=True, selector=None):
     SHOT_DIR.mkdir(parents=True, exist_ok=True)
     path = SHOT_DIR / name
@@ -497,14 +504,14 @@ def t6(browser, c, shots):
         load_fixture(page, data)
 
         zero_row = page.locator('tr[data-model-key="test|zero-model|standard"]')
-        c.eq('표: 단가 0 입력 셀은 "$0"', zero_row.locator('td[data-label="입력 ($/1M)"]').inner_text().strip(), '$0')
-        c.eq('표: 단가 0 출력 셀은 "$0"', zero_row.locator('td[data-label="출력 ($/1M)"]').inner_text().strip(), '$0')
-        c.check('표: 단가 0은 "미확인" 아님(입력·출력 셀)', '미확인' not in zero_row.locator('td[data-label="입력 ($/1M)"]').inner_text() + zero_row.locator('td[data-label="출력 ($/1M)"]').inner_text(), zero_row.inner_text())
-        c.contains('표: 단가 0 모델 검증 완료', zero_row.inner_text(), '검증 완료')
+        c.eq('표: 단가 0 입력 셀은 "$0"', trow(zero_row.locator('td[data-label="입력 ($/1M)"]')), '$0')
+        c.eq('표: 단가 0 출력 셀은 "$0"', trow(zero_row.locator('td[data-label="출력 ($/1M)"]')), '$0')
+        c.check('표: 단가 0은 "미확인" 아님(입력·출력 셀)', '미확인' not in trow(zero_row.locator('td[data-label="입력 ($/1M)"]')) + trow(zero_row.locator('td[data-label="출력 ($/1M)"]')), trow(zero_row))
+        c.contains('표: 단가 0 모델 검증 완료', trow(zero_row), '검증 완료')
         null_row = page.locator('tr[data-model-key="test|null-model|standard"]')
-        null_txt = null_row.inner_text()
-        c.eq('표: null 입력 단가는 "미확인" 셀', null_row.locator('td[data-label="입력 ($/1M)"]').inner_text().strip(), '미확인')
-        c.eq('표: null 모델도 출력 단가는 "$5"', null_row.locator('td[data-label="출력 ($/1M)"]').inner_text().strip(), '$5')
+        null_txt = trow(null_row)
+        c.eq('표: null 입력 단가는 "미확인" 셀', trow(null_row.locator('td[data-label="입력 ($/1M)"]')), '미확인')
+        c.eq('표: null 모델도 출력 단가는 "$5"', trow(null_row.locator('td[data-label="출력 ($/1M)"]')), '$5')
         c.contains('표: null 단가 모델 재확인 필요', null_txt, '재확인 필요')
         c.contains('표: null 단가 모델 사용량 비용 제외', null_txt, '제외')
         c.check('표: null 단가를 0원으로 표시하지 않음', '0원' not in null_txt, null_txt)
@@ -568,15 +575,15 @@ def t7(browser, c, shots):
         dup_rows = page.locator('tr[data-model-key="dupco|dup-model|standard"]')
         c.eq('중복 ID 행 2개', dup_rows.count(), 2)
         for i in range(dup_rows.count()):
-            t = dup_rows.nth(i).inner_text()
+            t = trow(dup_rows.nth(i))
             c.contains(f'중복 ID 행 {i + 1}: 재확인 필요', t, '재확인 필요')
             c.contains(f'중복 ID 행 {i + 1}: 사유 ID 중복', t, 'ID 중복')
         # 표: 단종
-        retired_txt = page.locator('tr[data-model-key="oldco|old-model|standard"]').inner_text()
+        retired_txt = trow(page.locator('tr[data-model-key="oldco|old-model|standard"]'))
         c.contains('단종 모델: 재확인 필요', retired_txt, '재확인 필요')
         c.contains('단종 모델: 단종 표기', retired_txt, '단종')
         # 표: 미검증
-        unv_txt = page.locator('tr[data-model-key="newco|new-model|standard"]').inner_text()
+        unv_txt = trow(page.locator('tr[data-model-key="newco|new-model|standard"]'))
         c.contains('미검증 모델: 재확인 필요', unv_txt, '재확인 필요')
         c.contains('미검증 모델: 사유 미검증', unv_txt, '미검증')
 
@@ -658,12 +665,12 @@ def t8(browser, c, shots):
         # UI: 7일째에는 검증 완료, 8일째에는 재확인 필요 + 확정 비교 제외
         page.evaluate("() => window.LLMCalc.setToday('2026-12-29')")
         row = page.locator('tr[data-model-key="test|age-model|standard"]')
-        c.contains('UI 7일째: 검증 완료', row.inner_text(), '검증 완료')
-        c.check('UI 7일째: 재확인 필요 없음', '재확인 필요' not in row.inner_text(), row.inner_text())
+        c.contains('UI 7일째: 검증 완료', trow(row), '검증 완료')
+        c.check('UI 7일째: 재확인 필요 없음', '재확인 필요' not in trow(row), trow(row))
         c.check('헤더 배지 7일째 정상', '재확인 필요' not in txt(page, '#dataBadge'), txt(page, '#dataBadge'))
 
         page.evaluate("() => window.LLMCalc.setToday('2026-12-30')")
-        row_txt = row.inner_text()
+        row_txt = trow(row)
         c.contains('UI 8일째: 재확인 필요', row_txt, '재확인 필요')
         c.contains('UI 8일째: 사유 8일 경과', row_txt, '8일 경과')
         c.contains('헤더 배지 8일째 경고', txt(page, '#dataBadge'), '재확인 필요')
@@ -673,18 +680,18 @@ def t8(browser, c, shots):
 
         # 미래 날짜·출처 누락·검증일 누락/형식 오류
         page.evaluate("() => window.LLMCalc.setToday('2026-12-22')")
-        fut = page.locator('tr[data-model-key="test|future-model|standard"]').inner_text()
+        fut = trow(page.locator('tr[data-model-key="test|future-model|standard"]'))
         c.contains('미래 날짜 행 재확인 필요', fut, '재확인 필요')
         c.contains('미래 날짜 사유', fut, '미래')
-        ns = page.locator('tr[data-model-key="test|no-source|standard"]').inner_text()
+        ns = trow(page.locator('tr[data-model-key="test|no-source|standard"]'))
         c.contains('출처 누락 행 재확인 필요', ns, '재확인 필요')
         c.contains('출처 누락 사유', ns, '출처 누락')
         c.contains('출처 누락 셀 표시', ns, '출처 누락')
-        bs = page.locator('tr[data-model-key="test|bad-source|standard"]').inner_text()
+        bs = trow(page.locator('tr[data-model-key="test|bad-source|standard"]'))
         c.contains('출처 형식 오류(ftp) 재확인 필요', bs, '출처 누락')
-        nd = page.locator('tr[data-model-key="test|no-date|standard"]').inner_text()
+        nd = trow(page.locator('tr[data-model-key="test|no-date|standard"]'))
         c.contains('검증일 누락 재확인 필요', nd, '검증일 누락')
-        bd = page.locator('tr[data-model-key="test|bad-date|standard"]').inner_text()
+        bd = trow(page.locator('tr[data-model-key="test|bad-date|standard"]'))
         c.contains('검증일 형식 오류 재확인 필요', bd, '검증일 누락')
         slim = page.evaluate("""() => window.LLMCalc.validateRecords([
             {provider:'t', modelId:'a', tier:'s', currency:'USD', unitTokens:1000000, input:1, output:1,
@@ -969,7 +976,7 @@ def t11(browser, c, shots):
             tr.querySelectorAll('.badge-ok').length ? out.subValid++ : out.subInvalid.push(k);
           });
           const noteRow = document.querySelector('tr[data-model-key="google|gemini-3.8-flash|standard-paid-promo"]');
-          return Object.assign(out, {noteRow: noteRow ? noteRow.innerText : null});
+          return Object.assign(out, {noteRow: noteRow ? noteRow.textContent : null});
         }""")
         c.eq('실데이터: API 13개 모두 검증 완료', valid['apiValid'], 13)
         c.eq('실데이터: API 무효 0개', valid['apiInvalid'], [])
@@ -1192,8 +1199,8 @@ def t14(browser, c, shots):
         c.contains('결과 출처에 적용 단가', txt(page, '#resultSources'), '2027-01-01부터 정상가')
         c.contains('결과 출처에 선택 기준일 단가의 월 환산', txt(page, '#resultSources'), '선택 기준일 단가의 월 환산')
         row = page.locator('tr[data-model-key="google|gemini-3.8-flash|standard-paid-promo"]')
-        c.eq('표 입력 단가 $1.5 반영', row.locator('td[data-label="입력 ($/1M)"]').inner_text().strip(), '$1.5')
-        c.eq('표 출력 단가 $7.5 반영', row.locator('td[data-label="출력 ($/1M)"]').inner_text().strip(), '$7.5')
+        c.eq('표 입력 단가 $1.5 반영', trow(row.locator('td[data-label="입력 ($/1M)"]')), '$1.5')
+        c.eq('표 출력 단가 $7.5 반영', trow(row.locator('td[data-label="출력 ($/1M)"]')), '$7.5')
 
         # 다시 특가로 전환
         page.click('#geminiBasisToggle .basis-btn[data-basis="promo"]')
@@ -1201,7 +1208,7 @@ def t14(browser, c, shots):
         c.close('특가 복귀 API $4.125', r['api']['usd'], 4.125)
         c.eq('특가 복귀 화면 5,775원', txt(page, '#apiCostKrw'), '5,775원')
         row = page.locator('tr[data-model-key="google|gemini-3.8-flash|standard-paid-promo"]')
-        c.eq('표 입력 단가 $0.75 복귀', row.locator('td[data-label="입력 ($/1M)"]').inner_text().strip(), '$0.75')
+        c.eq('표 입력 단가 $0.75 복귀', trow(row.locator('td[data-label="입력 ($/1M)"]')), '$0.75')
 
         # 다른 모델 선택 시 토글 숨김
         page.select_option('#modelSelect', DEFAULT_MODEL)
