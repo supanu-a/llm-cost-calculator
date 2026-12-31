@@ -2,7 +2,7 @@
    밝고 신뢰감 있는 한국어 핀테크/개발자 툴 스타일: 화이트 · 슬레이트 · 선명한 블루 */
 
 :root {
-  --bg: #f5f8fd;
+  --bg:#F7F7F5;
   --surface: #ffffff;
   --surface-soft: #f8fafc;
   --ink: #0f172a;
@@ -1404,3 +1404,13 @@ input[type="number"][aria-invalid="true"] {
 .embed-box .embed-status { margin-top: 6px; font-size: 0.76rem; font-weight: 700; color: var(--green-ink); }
 .site-footer .foot-links { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 2px; }
 .site-footer .foot-links a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* unify-tone: tools-123 / whisky family */
+@media screen{
+body.notion{background:#F7F7F5}
+body.notion .inputs-panel{background:#fff;border:1px solid rgba(15,23,42,.08);border-radius:14px;padding:18px 16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+body.notion .inputs-panel>h2{border-top:0;padding-top:0}
+body.notion #resultBody{border-radius:14px}
+body.notion .btn-primary,body.notion .btn-secondary{border-radius:10px}
+body.notion .topbar{background:#fff}
+}

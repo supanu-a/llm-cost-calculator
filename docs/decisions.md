@@ -130,3 +130,8 @@
 - 앱 셸(`index.html`·`styles.css`·`app.js`) 무변경 → `CACHE_NAME`·`SW_CACHE_HINT`는 `llm-calc-v2-12` 유지(표·`_headers`는 페이지 이동이라 네트워크 우선으로 바로 반영).
 - `tests/verify.py` ⑲ sitemap 13 URL·lastmod 혼합 기대값, ⑳ 행/열 헤더 `scope`·`caption`·100M 안내·`_headers` noindex·위젯 HTML noindex 없음 검증 추가.
 - 검증: `site_verify.py`는 sitemap 예외를 `--allow-missing-from-sitemap embed/widget/index.html`로 명시해야 V05가 통과한다(noindex는 헤더로 보내므로 HTML 스캔은 여전히 색인 대상으로 셈).
+
+## 2026-12-31 톤 통일 (작업 브랜치 `impeccable/unify-tone`, 배포 전)
+- tools-123·4호와 같은 헤더·카드·버튼 톤(뉴트럴 바탕, 얇은 선, 카드 14px·컨트롤 10px, 먹색 버튼, 인디고 강조). 계산식·데이터·head 메타·id/data-* 무변경.
+- 캐시명 `llm-calc-v2-18`. 테스트의 캐시명 기대값 갱신.
+- 검증: 로직 테스트 + `tests/verify.py` 통과.

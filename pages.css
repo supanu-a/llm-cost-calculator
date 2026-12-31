@@ -2,7 +2,7 @@
    각 페이지 <style> 뒤에 온다. */
 @font-face{font-family:'Pretendard Variable';font-style:normal;font-weight:45 920;font-display:swap;src:url('./fonts/PretendardVariable.woff2') format('woff2-variations')}
 :root{
-  --bg:#fff; --surface:#fff; --surface-soft:#F4F4F2; --ink:#18181B; --ink-soft:#3F3F46; --muted:#5F5F68;
+  --bg:#F7F7F5; --surface:#fff; --surface-soft:#F4F4F2; --ink:#18181B; --ink-soft:#3F3F46; --muted:#5F5F68;
   --line:rgba(15,23,42,.13); --line-strong:rgba(15,23,42,.22);
   --blue:#18181B; --blue-dark:#3730A3; --blue-soft:#F4F4F2; --blue-ring:#A5A2D8; --shadow:none;
   --font:'Pretendard Variable','Pretendard','Noto Sans KR','Hiragino Sans','Yu Gothic UI','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;
