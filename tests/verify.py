@@ -1278,7 +1278,9 @@ def t16(browser, c, shots):
     page_errors = []
     console_errors = []
     page.on('pageerror', lambda e: page_errors.append(str(e)))
-    page.on('console', lambda m: console_errors.append(m.text) if m.type == 'error' else None)
+    # 오프라인 안내 문서에서 Chrome이 자동 요청하는 /favicon.ico 의 504만 제외한다(글꼴 등 다른 504는 실패로 잡는다)
+    page.on('console', lambda m: console_errors.append(m.text) if m.type == 'error' and not (
+        '504 (Offline)' in m.text and m.location.get('url') == f'{BASE}/favicon.ico') else None)
     ctx.route(FX_PATTERN, lambda route: fulfill_fx(route))  # 테스트는 실제 외부 호출을 하지 않는다
     try:
         page.goto(f'{BASE}/?today={TODAY}', wait_until='load')
