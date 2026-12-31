@@ -53,6 +53,12 @@
 - 동반 갱신: `index.html` 검증 배지, 정적 서브페이지 12장의 검증일·다음 재확인일(2026-12-31 → 2027-01-06, Gemini 3.8 Flash 특가 종료일 2026-12-31은 그대로), `changelog` 2026-12-30 행 추가, `tests/verify.py` 기대값, `CLAUDE.md` 7일 규칙 설명.
 - `CACHE_NAME`·`SW_CACHE_HINT` = `llm-calc-v2-13`.
 
+## v2-17에서 달라진 것 (디자인)
+
+- 비교 결과를 첫 화면에서 가장 크게 보여 주고, API와 구독 금액을 막대 두 개로 비교합니다. 막대는 화면에 표시된 금액의 비율만 씁니다.
+- 하위 페이지 공용 스타일은 `pages.css`(각 페이지 `<style>` 뒤에 연결). 외부 요청은 늘지 않았습니다.
+- `CACHE_NAME`·`SW_CACHE_HINT` = `llm-calc-v2-17`.
+
 ## v2-16에서 달라진 것 (접근성)
 - 작은 글자 11.5px → 12px, `styles.css` 작은 글자 0.75rem, 기본 버튼 대비 5.2:1. 계산·가격·문구 변경 없음.
 - `CACHE_NAME`·`SW_CACHE_HINT` = `llm-calc-v2-16`.

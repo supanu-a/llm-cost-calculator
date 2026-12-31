@@ -622,6 +622,173 @@ body.notion .site-footer .hub-link:hover{text-decoration:underline;text-underlin
   body.notion .ts-fold > summary h2,
   body.notion .faq h2{font-size:18px}
 }
+/* ============================================================================
+   v2-17: 답을 가장 크게 — 상자·알약을 걷고, 결과만 차콜 면으로 세운다.
+   ============================================================================ */
+body.notion{--muted:#5F5F68;--ink-4:#5F5F68;font-size:15px}
+body.notion .panel{padding:0;border:0;border-radius:0;box-shadow:none;background:none}
+body.notion .hero::before{content:none}
+
+/* 표지: 제목이 먼저, 보조 정보는 그 아래 한 줄씩 */
+body.notion .hero{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(28px,4.4vw,60px) 0 0;overflow:visible}
+body.notion h1{margin:0;font-size:clamp(38px,6.1vw,78px);line-height:1.12;font-weight:800;letter-spacing:-.055em;text-wrap:balance;max-width:14em}
+body.notion h1 span{display:inline-block}
+body.notion .lede{margin-top:20px;max-width:none;font-size:clamp(16px,1.5vw,19px);color:var(--ink-2)}
+body.notion .eyebrow{order:1;height:auto;margin-top:6px;padding:0;border:0;background:none;font-size:14px;font-weight:500;color:var(--ink-3)}
+body.notion .eyebrow::before{content:none}
+body.notion .verify-badge{margin-top:14px;padding:0;border:0;border-radius:0;background:none;font-size:13px}
+body.notion .verify-badge a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+body.notion .data-badge{height:auto;padding:0;border:0;border-radius:0;background:none;font-size:13px}
+body.notion .data-badge::before{box-shadow:none}
+body.notion .nav-btn{height:44px;font-size:15px}
+body.notion .nav-menu a{min-height:44px;font-size:15px}
+body.notion .nav-no{font-size:13px}
+
+/* 입력 */
+body.notion .calc-grid{margin-top:clamp(32px,4.4vw,60px);gap:20px}
+body.notion .inputs-panel > h2,body.notion .result-panel > h2{
+  margin:0;padding:14px 0 0;border:0;border-top:3px solid var(--ink);
+  font-size:clamp(22px,2.2vw,28px);font-weight:800;letter-spacing:-.04em;
+}
+body.notion .mode-tab{font-size:14.5px}
+body.notion .field{margin-top:26px}
+body.notion .field > label:not(.length-option),body.notion .length-field legend{font-size:15.5px;font-weight:700}
+body.notion .field > .length-option{display:flex;margin:0;min-height:60px;padding:10px 2px;border:0;border-top:1px solid var(--line-2);border-radius:0;background:none;box-shadow:none}
+body.notion .field > .length-option:has(input:checked){background:none;box-shadow:none}
+body.notion .length-option:last-of-type{border-bottom:1px solid var(--line-2)}
+body.notion .length-option:hover .len-title{text-decoration:underline;text-underline-offset:4px}
+body.notion .length-option input[type="radio"]{width:22px;height:22px}
+body.notion .len-title{font-size:15.5px}
+body.notion .len-desc,body.notion .legend-sub,body.notion .field-help,body.notion .assumption-note{font-size:13.5px}
+body.notion .field-error{font-size:13.5px}
+body.notion input[type="text"],body.notion input[type="number"],body.notion select{height:48px;font-size:16px;border-color:transparent;background-color:var(--subtle-2)}
+body.notion .num-with-unit,body.notion .fx-row .prefix,body.notion .fx-row .suffix{font-size:15px}
+body.notion .easy-preview{margin-top:18px;padding:0;border:0;background:none;font-size:15px;font-weight:700;color:var(--ink)}
+body.notion .btn-secondary{min-height:48px;font-size:15px;border-color:var(--ink)}
+body.notion .chip{min-height:44px;font-size:14.5px}
+body.notion .unit-btn{min-height:44px;font-size:13.5px}
+body.notion .basis-btn{font-size:14px}
+body.notion .basis-btn small,body.notion .basis-flag,body.notion .basis-title,body.notion .basis-note,
+body.notion .badge,body.notion .reason-text,body.notion .cache-na,
+body.notion .model-cell .model-meta,body.notion .model-cell .model-note-flag{font-size:13px}
+body.notion .note-box,body.notion .note-box strong{font-size:13.5px}
+body.notion .note-box.subtle{padding:0;border:0;background:none}
+body.notion .assumption-banner{margin-top:28px;padding:16px 0 0;border:0;border-top:1px solid var(--line-2);border-radius:0;background:none;font-size:13.5px}
+body.notion .assumption-banner strong{font-size:15px}
+body.notion .token-guide{border:0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);border-radius:0}
+body.notion .token-guide summary{min-height:52px;padding:0 2px;font-size:15px}
+body.notion .token-guide-body{padding:0 2px 16px;font-size:14px}
+
+/* 결과: 화면에서 가장 무거운 면. 막대 길이 = 두 금액의 비율 */
+body.notion .result-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;position:static;max-height:none;overflow:visible}
+body.notion #resultBody{min-width:0;padding:clamp(22px,3vw,40px);border-radius:14px;background:#18181B;color:#FAFAFA}
+body.notion .verdict{font-size:clamp(28px,3.4vw,44px);font-weight:800;line-height:1.24;letter-spacing:-.05em;color:#FFFFFF;text-wrap:balance}
+body.notion .verdict.excluded{padding:0;border:0;background:none;font-size:clamp(20px,2vw,24px);line-height:1.45;color:#FCD34D}
+body.notion .verdict-note{margin-top:12px;font-size:14px;color:#C4C4CC}
+body.notion .figures{display:block;margin-top:28px}
+body.notion .figure,
+body.notion .figure.highlight,
+body.notion .figures.is-reference .figure,
+body.notion .figures.is-reference .figure.highlight{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 16px;
+  padding:0 0 22px;border:0;border-radius:0;background:none;
+}
+body.notion .figure dt,body.notion .figure.highlight dt{font-size:15px;color:#E4E4E7}
+body.notion .figure dd,body.notion .figure.highlight dd{grid-column:2;margin:0;font-size:clamp(22px,2.3vw,30px);font-weight:800;color:#FFFFFF;text-align:right}
+body.notion .figure .sub,body.notion .figure.highlight .sub{grid-column:2;margin:0;text-align:right;font-size:13.5px;color:#C4C4CC}
+body.notion .figure::after{
+  content:"";grid-column:1 / -1;margin-top:8px;height:18px;
+  background:linear-gradient(#FFFFFF,#FFFFFF) no-repeat 0 0 / calc(var(--share,0) * 100%) 100%,#3A3A40;
+}
+body.notion .figure:nth-child(2)::after{background-image:linear-gradient(#A1A1AA,#A1A1AA)}
+body.notion .figure.highlight{padding:18px 0;border-top:1px solid #3F3F46}
+body.notion .figure.highlight::after{content:none}
+body.notion .figures.is-reference .figure dd{color:#A1A1AA}
+body.notion .figures.is-reference .figure .sub{color:#FCD34D}
+body.notion .breakeven{margin:0;padding:18px 0 0;border:0;border-top:1px solid #3F3F46;border-radius:0;background:none}
+body.notion .breakeven dt{font-size:14px;color:#C4C4CC}
+body.notion .breakeven dd{font-size:21px;color:#FFFFFF}
+body.notion .breakeven .be-detail{font-size:13.5px;color:#C4C4CC}
+body.notion .breakeven .be-hint{font-size:14px;color:#FFFFFF}
+body.notion .result-badges{font-size:13.5px;color:#FCD34D}
+body.notion .result-sources{margin-top:18px;font-size:13px;color:#C4C4CC}
+body.notion .result-sources a{color:#FFFFFF;text-decoration:underline;text-underline-offset:3px}
+body.notion #resultBody :focus-visible{outline-color:#FFFFFF}
+body.notion .result-error{font-size:14.5px}
+
+/* 확인 사항·임베드: 계산이 끝난 뒤에 읽는 글 */
+body.notion .notice,body.notion .embed-box{min-width:0;margin-top:0;padding:16px 0 0;border:0;border-top:1px solid var(--line-2);border-radius:0;background:none}
+body.notion .notice h3,body.notion .embed-box .embed-head strong{font-size:17px;font-weight:750;letter-spacing:-.03em}
+body.notion .notice ul{font-size:14px}
+body.notion .embed-box .embed-more,body.notion .embed-box .embed-desc{font-size:14px}
+body.notion .embed-box .embed-more{display:inline-flex;align-items:center;min-height:44px}
+body.notion .embed-box .embed-code{font-size:13px;padding:14px}
+body.notion .embed-box .btn-secondary.embed-copy{min-height:48px;font-size:15px}
+body.notion .embed-box .embed-status{font-size:14px}
+
+/* 표·질문·자료팩 */
+body.notion .panel.table-panel,body.notion .faq,body.notion .pack-panel{margin-top:clamp(48px,6vw,84px)}
+body.notion .ts-fold > summary{min-height:72px;padding:10px 0;border:0;border-top:3px solid var(--ink);border-bottom:1px solid var(--line-2);border-radius:0;box-shadow:none}
+body.notion .ts-fold > summary:hover,body.notion .faq summary:hover{background:none;text-decoration:underline;text-underline-offset:5px}
+body.notion .ts-fold > summary h2,body.notion .faq h2,body.notion .pack-panel h2{font-size:clamp(26px,3.3vw,40px);font-weight:800;letter-spacing:-.05em;line-height:1.2}
+body.notion .ts-fold-hint{font-size:15px;color:var(--ink)}
+body.notion .section-sub{font-size:15px}
+body.notion .table-wrap{border:0;border-radius:0;box-shadow:none}
+body.notion table.price-table caption{padding:10px 0;font-size:14px}
+body.notion table.price-table th{background:none;border-bottom:2px solid var(--ink);font-size:13.5px;color:var(--ink)}
+body.notion table.price-table th:nth-child(n+2):nth-last-child(n+4){text-align:right}
+body.notion #planTable th{text-align:left}
+body.notion #planTable th:nth-child(3){text-align:right}
+body.notion table.price-table td{font-size:14.5px}
+body.notion table.price-table th:first-child,body.notion table.price-table td:first-child{padding-left:0}
+body.notion .sub-table-title{font-size:22px}
+body.notion .faq-list{border:0;border-top:3px solid var(--ink);border-radius:0;box-shadow:none}
+body.notion .faq summary{min-height:64px;padding:14px 0;font-size:17px}
+body.notion .faq summary::after,body.notion .ts-fold-hint::after{font-size:24px;font-weight:400;color:var(--ink)}
+body.notion .faq details p{padding:0 0 22px;max-width:70ch;font-size:15.5px}
+body.notion .pack-panel{padding:22px 0 0;border:0;border-top:3px solid var(--ink);border-radius:0;box-shadow:none;text-align:left}
+body.notion .pack-panel .pack-desc{margin:0;font-size:16px}
+body.notion .btn-primary{min-height:52px;padding:0 24px;font-size:16px}
+body.notion .pack-thanks{margin-left:0;font-size:14.5px}
+body.notion .pack-sub{font-size:14px}
+body.notion .site-footer{text-align:left;font-size:14px}
+body.notion .site-footer .wrap{align-items:flex-start}
+body.notion .footer-nav{justify-content:flex-start;font-size:14.5px}
+body.notion .footer-meta{font-size:13px}
+body.notion .site-footer .hub-link{align-self:flex-start;font-size:14.5px;text-decoration:underline;text-underline-offset:4px}
+
+@media (min-width:1024px){
+  body.notion .calc-grid{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);grid-template-rows:auto auto 1fr auto;gap:20px clamp(32px,4.4vw,64px)}
+  body.notion .inputs-panel{grid-column:1;grid-row:1 / 4}
+  /* 입력 칸과 같은 격자를 나눠 쓴다. 겹치는 왼쪽 칸은 입력이 그대로 눌리게 통과시킨다 */
+  body.notion .result-panel{grid-column:1 / -1;grid-row:1 / 5;grid-template-columns:subgrid;grid-template-rows:subgrid;gap:inherit;pointer-events:none}
+  body.notion .result-panel > *{pointer-events:auto}
+  body.notion .result-panel > h2{grid-column:2;grid-row:1}
+  body.notion .result-error{grid-column:2;grid-row:2}
+  body.notion #resultBody{grid-column:2;grid-row:3;align-self:start;position:sticky;top:80px}
+  body.notion .notice{grid-column:1;grid-row:4;margin-top:20px}
+  body.notion .embed-box{grid-column:2;grid-row:4;margin-top:20px}
+}
+@media (max-width:720px){
+  body.notion .hero{padding-top:18px}
+  body.notion h1{font-size:clamp(36px,10.6vw,56px)}
+  body.notion .topbar-in{row-gap:0}
+  body.notion .data-badge{min-height:24px;padding:0;font-size:13px}
+  body.notion .inputs-panel > h2,body.notion .result-panel > h2{margin:0;padding:12px 0 0;font-size:24px}
+  body.notion .result-panel > h2{margin-top:20px}
+  body.notion #resultBody{margin:0 -16px;border-radius:0}
+  body.notion .faq summary{padding:12px 0}
+  body.notion .faq details p{padding:0 0 20px}
+  body.notion .ts-fold > summary h2,body.notion .faq h2{font-size:26px}
+}
+@media (max-width:760px){
+  body.notion table.price-table tr{padding:14px 0;margin:0;border:0;border-top:1px solid var(--line-2);border-radius:0}
+  body.notion table.price-table td::before{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  body.notion *,body.notion *::before,body.notion *::after{transition:none !important}
+}
   </style>
 </head>
 <body class="notion">
@@ -664,7 +831,7 @@ body.notion .site-footer .hub-link:hover{text-decoration:underline;text-underlin
     </div>
     <section class="hero">
       <p class="eyebrow">LLM 구독 vs API · 손익분기 계산</p>
-      <h1>내 사용량으론, 구독이 쌀까 API가 쌀까?</h1>
+      <h1>내 사용량으론, <span>구독이 쌀까 API가 쌀까?</span></h1>
       <p class="lede">한 달에 쓰는 토큰량을 넣으면 모델별 예상 비용을 원화로 바로 계산해요.</p>
     </section>
 
@@ -675,7 +842,7 @@ body.notion .site-footer .hub-link:hover{text-decoration:underline;text-underlin
     <div class="calc-grid">
       <!-- ===== 입력 ===== -->
       <section class="panel inputs-panel" aria-labelledby="inputTitle">
-        <h2 id="inputTitle">1. 사용량 입력</h2>
+        <h2 id="inputTitle">사용량 입력</h2>
 
         <div class="mode-tabs" role="tablist" aria-label="사용량 입력 방식">
           <button type="button" class="mode-tab active" id="tabEasy" role="tab" aria-selected="true" aria-controls="panelEasy">대화량으로 계산 (쉬운 모드)</button>
@@ -814,7 +981,7 @@ body.notion .site-footer .hub-link:hover{text-decoration:underline;text-underlin
 
       <!-- ===== 결과 ===== -->
       <section class="panel result-panel" aria-labelledby="resultTitle" id="resultPanel">
-        <h2 id="resultTitle">2. 비교 결과</h2>
+        <h2 id="resultTitle">비교 결과</h2>
 
         <div id="resultError" class="result-error" role="alert" hidden></div>
 
@@ -1024,6 +1191,13 @@ body.notion .site-footer .hub-link:hover{text-decoration:underline;text-underlin
       var cells = document.querySelectorAll('#priceTableBody td.num, #planTableBody td.num');
       for (var i = 0; i < cells.length; i++) splitNumCell(cells[i]);
     }
+    // 1-1) 결과 막대: 화면에 표시된 두 원화 금액의 비율만 길이로 옮긴다(계산은 하지 않음).
+    function drawBars() {
+      var cells = [document.getElementById('apiCostKrw'), document.getElementById('subCostKrw')];
+      var v = cells.map(function (el) { return parseFloat(((el && el.textContent) || '').replace(/[^\d.]/g, '')) || 0; });
+      var max = Math.max(v[0], v[1]);
+      cells.forEach(function (el, i) { if (el) el.parentNode.style.setProperty('--share', max ? v[i] / max : 0); });
+    }
     // 2) 모바일에서 상단바가 2줄로 접혀도 드롭다운이 상단바 아래에서 열리게.
     function placeMenu() {
       var dd = document.querySelector('.nav-dd'); var bar = document.querySelector('header.topbar');
@@ -1035,11 +1209,13 @@ body.notion .site-footer .hub-link:hover{text-decoration:underline;text-underlin
         document.documentElement.style.removeProperty('--ts-nav-top');
       }
     }
-    document.addEventListener('DOMContentLoaded', function () { runDecimal(); placeMenu(); });
+    document.addEventListener('DOMContentLoaded', function () { runDecimal(); placeMenu(); drawBars(); });
     if (window.MutationObserver) {
       var mo = new MutationObserver(runDecimal);
       var pt = document.getElementById('priceTableBody'); var pl = document.getElementById('planTableBody');
       if (pt) mo.observe(pt, { childList: true });
+      var fg = document.getElementById('figures');
+      if (fg) new MutationObserver(drawBars).observe(fg, { childList: true, characterData: true, subtree: true });
       if (pl) mo.observe(pl, { childList: true });
     }
     var dd0 = document.querySelector('.nav-dd');

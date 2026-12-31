@@ -1,0 +1,58 @@
+/* 1호 하위 페이지 공용 톤 (v2-17) — 첫 화면과 같은 차콜·Pretendard·가는 선.
+   각 페이지 <style> 뒤에 온다. */
+@font-face{font-family:'Pretendard Variable';font-style:normal;font-weight:45 920;font-display:swap;src:url('./fonts/PretendardVariable.woff2') format('woff2-variations')}
+:root{
+  --bg:#fff; --surface:#fff; --surface-soft:#F4F4F2; --ink:#18181B; --ink-soft:#3F3F46; --muted:#5F5F68;
+  --line:rgba(15,23,42,.13); --line-strong:rgba(15,23,42,.22);
+  --blue:#18181B; --blue-dark:#3730A3; --blue-soft:#F4F4F2; --blue-ring:#A5A2D8; --shadow:none;
+  --font:'Pretendard Variable','Pretendard','Noto Sans KR','Hiragino Sans','Yu Gothic UI','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;
+}
+body{background:#fff; letter-spacing:-.015em}
+.site-header{padding:12px 0 0}
+.brand-mark{border-radius:8px}
+.back-link,.related a{min-height:44px; padding:0; border:0; border-radius:0; background:none; color:var(--ink); font-size:15px; text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:1px}
+.back-link:hover,.related a:hover{color:var(--blue-dark); text-decoration-thickness:2px}
+.related{gap:0 22px}
+.crumbs{font-size:13px; margin:10px 0 clamp(20px,4vw,40px)}
+.crumbs a{display:inline-flex; align-items:center; min-height:28px}
+h1{font-size:clamp(34px,6.2vw,62px); line-height:1.14; font-weight:800; letter-spacing:-.05em; margin-bottom:18px; text-wrap:balance}
+h2{font-size:clamp(25px,3.4vw,34px); line-height:1.24; letter-spacing:-.045em; margin:clamp(44px,6vw,64px) 0 14px; padding-top:14px; border-top:3px solid var(--ink)}
+h3{font-size:18px; letter-spacing:-.03em; margin-bottom:6px}
+.lede{padding:0; border:0; border-radius:0; background:none; font-size:clamp(17px,2vw,20px); line-height:1.65; color:var(--ink)}
+p,.steps,.src{font-size:16px}
+.small,.lang-note{font-size:14px}
+.card,.fact,.qa{padding:0; border:0; border-radius:0; background:none}
+.qa{padding:16px 0; margin:0; border-top:1px solid var(--line)}
+.qa:first-child{border-top:0}
+.qa p{font-size:15.5px}
+.fact-grid{gap:18px 28px}
+.fact{padding-top:12px; border-top:1px solid var(--line-strong)}
+.fact dt{font-size:14px}
+.fact dd{font-size:21px; letter-spacing:-.03em}
+.fact dd small{font-size:14px; letter-spacing:0}
+.table-wrap{border:0; border-radius:0}
+table{font-size:15px}
+th{background:none; color:var(--ink); border-bottom:2px solid var(--ink)}
+th.num,td.num{text-align:right}
+th:first-child,td:first-child{padding-left:0}
+.muted{font-size:13.5px}
+.cta{min-height:56px; border-radius:10px; font-size:17px; box-shadow:none}
+.cta:hover,.copy-btn:hover{background:#35353B}
+.copy-btn{min-height:48px; font-size:15px}
+.verify-badge{padding:0; border:0; border-radius:0; background:none; font-size:14px}
+.verify-badge a{display:inline-flex; align-items:center; min-height:44px}
+.lang-switch{gap:4px 18px}
+.lang-switch a{min-height:44px; padding:0; border:0; border-radius:0; background:none; font-size:15px; text-underline-offset:6px}
+.lang-switch a[aria-current="page"]{background:none; color:var(--ink); text-decoration:underline; text-decoration-thickness:2px}
+.embed-code{border:0; font-size:14px}
+.embed-preview{border-radius:0}
+.badge-ok{font-size:13px}
+.disclaimer,.disclaimer p,.site-footer .wrap{font-size:13px; padding-left:0}
+.site-footer .wrap{padding:0 16px}
+.foot-links a{display:inline-flex; align-items:center; min-height:44px}
+@media (min-width:720px){ .site-footer .wrap{padding:0 24px} }
+th,td{overflow-wrap:break-word}
+tbody th[scope="row"]{border-bottom:1px solid var(--line)}
+@media (max-width:719px){
+  .table-wrap.wide tbody th[scope="row"],.table-wrap.wide thead th:first-child{width:168px; min-width:168px; max-width:168px}
+}
